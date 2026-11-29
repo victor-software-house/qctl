@@ -35,10 +35,14 @@ The `--` in `#USAGE mount` is mise's completion bootstrap.
 | `hook` | — | Install git hooks for this ledger |
 | `schema` | — | Write schema/tasks.schema.json from the ledger types |
 | `instructions` | — | Print the installed-version operator contract |
+| `completion` | — | Print the script that loads shell completion for this command |
 
 Use the consumer's mise-provisioned task when it exists. Call `qctl` directly
 only when the repository has no mounted task. Do not invent aliases for
 rejected commands.
+
+Load shell completion at shell start with `source <(qctl completion zsh)`,
+`source <(qctl completion bash)`, or `qctl completion fish | source`.
 
 ## Sources of truth
 

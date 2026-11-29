@@ -4,6 +4,7 @@
 use std::path::PathBuf;
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
+use ctl_core::completion::CompletionCommand;
 use ctl_core::{ColorLong, EnvPrefix, FormatLong};
 
 use crate::schema::Reason;
@@ -69,6 +70,9 @@ pub enum Command {
     Schema(SchemaArgs),
     /// Print the installed-version operator contract.
     Instructions,
+    /// ctl-core's `completion <shell>` verb.
+    #[command(flatten)]
+    Completion(CompletionCommand),
 }
 
 /// Arguments of `qctl fmt`.

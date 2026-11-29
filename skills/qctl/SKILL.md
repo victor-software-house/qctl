@@ -53,6 +53,7 @@ The `--` in `#USAGE mount` is mise's completion bootstrap.
 | `hook` | — | Install git hooks for this ledger |
 | `schema` | — | Write schema/tasks.schema.json from the ledger types |
 | `instructions` | — | Print the installed-version operator contract |
+| `completion` | — | Print the script that loads shell completion for this command |
 
 ## Establish the contract
 

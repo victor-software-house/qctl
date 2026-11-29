@@ -5,6 +5,7 @@
 
 use anyhow::Result;
 use ctl_core::prelude::{App, ExitCode};
+use ctl_core::shell;
 use qctl::cli::{Cli, Command, HookCommand};
 use qctl::report::Report;
 use qctl::{check, edit, format, hooks, ledger, mutate, schema};
@@ -16,8 +17,15 @@ mod operator_docs;
 
 fn main() -> ExitCode {
     App::<Cli>::new("qctl")
+        .completion()
         .mounted_as("q")
-        .view(|cli| cli.format.view(cli.color.color()))
+        .view(|cli| {
+            if matches!(cli.command, Command::Completion(_)) {
+                shell::view(cli.format.format)
+            } else {
+                cli.format.view(cli.color.color())
+            }
+        })
         .run(execute)
 }
 
@@ -43,5 +51,6 @@ fn execute(cli: Cli) -> Result<Report> {
         Command::Instructions => Ok(Report::Instructions {
             markdown: INSTRUCTIONS.to_owned(),
         }),
+        Command::Completion(command) => Ok(Report::Script(command.script("qctl")?)),
     }
 }

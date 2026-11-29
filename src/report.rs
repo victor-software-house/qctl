@@ -1,6 +1,7 @@
 //! What each verb returns. A report is data: `presentation` renders it as
 //! pretty text, and `--format json` serializes it as it stands.
 
+use ctl_core::shell::Script;
 use serde::Serialize;
 
 use crate::schema::{ArchivedTask, HorizonTask, Ledger, QueuedTask};
@@ -139,6 +140,8 @@ pub enum Report {
         /// The contract, as Markdown.
         markdown: String,
     },
+    /// `completion`: the script that loads shell completion.
+    Script(Script),
 }
 
 /// The list `add` wrote a row on.
