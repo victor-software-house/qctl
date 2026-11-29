@@ -28,6 +28,22 @@ fn each_shell_registers_qctl_through_complete() {
 }
 
 #[test]
+fn json_output_is_one_tagged_script_record() {
+    let output = run(&["completion", "zsh", "--format", "json"], &[]);
+    assert!(output.status.success(), "{}", stderr(&output));
+    let record: serde_json::Value =
+        serde_json::from_slice(&output.stdout).unwrap_or_else(|error| panic!("{error}"));
+    assert_eq!(record["type"], "script", "{record}");
+    assert_eq!(record["shell"], "zsh", "{record}");
+    assert!(
+        record["text"]
+            .as_str()
+            .is_some_and(|text| text.contains("COMPLETE")),
+        "{record}"
+    );
+}
+
+#[test]
 fn complete_offers_start_and_status_for_a_prefix() {
     let output = run(
         &["--", "qctl", "st"],
