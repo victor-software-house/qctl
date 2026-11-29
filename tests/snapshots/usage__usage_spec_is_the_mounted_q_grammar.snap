@@ -274,3 +274,12 @@ cmd schema display_order=14 args_override_self=#false help="Write schema/tasks.s
     complete out type=path
 }
 cmd instructions display_order=15 args_override_self=#false help="Print the installed-version operator contract" unknown_flags=error
+cmd completion display_order=16 args_override_self=#false help="Print the script that loads shell completion for this command" unknown_flags=error {
+    arg <SHELL> help="Shell to load completion into: bash, zsh, or fish" {
+        choices {
+            choice bash help=Bash
+            choice zsh help=Zsh
+            choice fish help=Fish
+        }
+    }
+}

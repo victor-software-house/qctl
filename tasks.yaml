@@ -132,6 +132,20 @@ queue:
       - Output already takes several formats, and input should match them. The shared parsing belongs in ctl-core.
       - This waits on ctl-core ledger row `CTC-043`, which takes every command's input as JSON or YAML from a file or stdin.
       - 2026-11-27, QCTL-060 carries add and edit from one document; a batch of rows stays here.
+
+  - id: QCTL-061
+    title: Print the completion registration for bash, zsh and fish
+    scope: >-
+      Cargo.toml, src/cli.rs, src/main.rs, src/report.rs, src/presentation.rs,
+      tests/completion.rs, skills/qctl, src/instructions.md
+    outcome: >-
+      qctl prints its completion registration for bash, zsh and fish from ctl-core's
+      verb
+    blocked_by: []
+    acceptance:
+      - tests/completion.rs runs the binary with completion bash, zsh and fish and each script registers qctl through COMPLETE, and COMPLETE=bash qctl -- qctl st offers start and status.
+    notes:
+      - 2026-11-29, the ctl release path installs through mise packslip, which completes each CLI through its completion verb; qctl had none, so completion zsh exited 2.
 horizon:
   - id: QCTL-019
     title: Resolve a foreign blocker instead of only recording it

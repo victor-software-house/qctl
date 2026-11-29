@@ -53,6 +53,7 @@ impl Present for Report {
                 snippet,
             } => hook(path, *outcome, snippet.as_deref()),
             Self::Instructions { markdown } => Document::new().verbatim(markdown.clone()),
+            Self::Script(script) => script.present(),
         }
     }
 
@@ -86,7 +87,8 @@ impl Present for Report {
             | Self::Formatted { .. }
             | Self::HookInstalled { .. }
             | Self::SchemaWritten { .. }
-            | Self::Instructions { .. } => Outcome::Success,
+            | Self::Instructions { .. }
+            | Self::Script(_) => Outcome::Success,
         }
     }
 }

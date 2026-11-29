@@ -13,6 +13,9 @@ Use the consumer's mise-provisioned task when it exists. Call `qctl` directly
 only when the repository has no mounted task. Do not invent aliases for
 rejected commands.
 
+Load shell completion at shell start with `source <(qctl completion zsh)`,
+`source <(qctl completion bash)`, or `qctl completion fish | source`.
+
 ## Sources of truth
 
 - `tasks.yaml` is the durable queue, archive, and horizon.
