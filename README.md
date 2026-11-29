@@ -45,7 +45,7 @@ pins the tool and the task include to the same release:
 ```toml
 [task_config]
 includes = [
-  "git::https://github.com/victor-software-house/qctl.git//tasks/q?ref=v0.8.0-rc.1",
+  "git::https://github.com/victor-software-house/qctl.git//tasks/q?ref=v0.8.0-rc.2",
   "mise-tasks",
 ]
 ```
@@ -56,7 +56,7 @@ Install:
 cargo install qctl --locked
 # or through mise, which installs, locks and completes the signed release:
 mise use packslip:victor-software-house/qctl
-mise x packslip:victor-software-house/qctl@0.8.0-rc.1 -- qctl --version
+mise x packslip:victor-software-house/qctl@0.8.0-rc.2 -- qctl --version
 ```
 
 Each release carries five tarballs: macOS arm64, and glibc and musl builds for Linux x64 and arm64.

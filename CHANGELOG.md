@@ -1,5 +1,10 @@
 # Changelog
 
+## qctl 0.8.0-rc.2
+
+- Add the `completion <shell>` verb for bash, zsh and fish, from ctl-core's `completion` feature ([#204](https://github.com/victor-software-house/qctl/pull/204)).
+- Releases carry five tarballs, a glibc and a musl build for Linux x64 and arm64 (`qctl_<version>_linux_x64_musl.tar.gz` and `qctl_<version>_linux_arm64_musl.tar.gz` are the musl ones) beside macOS arm64, and a signed `packslip.sigstore.json`, so `mise use packslip:victor-software-house/qctl` installs, locks and completes qctl and links its skill. `completion` also takes `powershell` (alias `pwsh`) and `elvish` ([#206](https://github.com/victor-software-house/qctl/pull/206)).
+
 ## qctl 0.8.0-rc.1
 
 - qctl builds on ctl-core 0.8.0-rc.2, and `add` and `edit` take a row from a document.
