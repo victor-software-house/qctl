@@ -166,9 +166,9 @@ queue:
       the skill and serves completions; the github backend does none of that.
     blocked_by: []
     acceptance:
-      - No served file, example or doc names github:victor-software-house/qctl.
+      - No served file, example or doc installs qctl through the github backend.
       - tasks/q/q installs qctl through packslip:victor-software-house/qctl.
-      - 'The verctl pin, the release workflow pin and the ver include name verctl 0.8.6-rc.13 or later through packslip, and the locks hold no github: entry for a ctl CLI.'
+      - 'The verctl pin, the release workflow pin and the ver include name verctl 0.8.6-rc.14 or later through packslip, and the locks hold no github: entry for a ctl CLI.'
     notes:
       - '2026-11-29, ruled for every ctl repository: the packslip backend replaces github: for ctl CLIs (operator, 2026-11-29).'
 horizon:
