@@ -9,7 +9,7 @@ lockfile = true
 # the release you copy is not in that tarball yet — pin the release that carries
 # the verb you copied.
 [tools]
-"github:victor-software-house/qctl" = "0.8.0-rc.2"
+"packslip:victor-software-house/qctl" = "0.8.0-rc.2"
 
 [task_config]
 includes = [
