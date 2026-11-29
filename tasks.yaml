@@ -146,6 +146,16 @@ queue:
       - tests/completion.rs runs the binary with completion bash, zsh and fish and each script registers qctl through COMPLETE, and COMPLETE=bash qctl -- qctl st offers start and status.
     notes:
       - 2026-11-29, the ctl release path installs through mise packslip, which completes each CLI through its completion verb; qctl had none, so completion zsh exited 2.
+
+  - id: QCTL-062
+    title: Release qctl as glibc and musl builds with a signed packslip
+    scope: "qctl: release"
+    outcome: "qctl releases the way verctl does: glibc and musl Linux builds for x64 and arm64 beside macOS arm64, and a signed packslip, so mise installs, locks and completes it through its packslip backend"
+    blocked_by: []
+    acceptance:
+      - The next release publishes five tarballs and packslip.sigstore.json, and mise x packslip:victor-software-house/qctl@<version> -- qctl --version installs it.
+    notes:
+      - 2026-11-29, qctl moves to ctl-core 0.8.0-rc.3 so completion also prints PowerShell and elvish scripts, which the packslip lists.
 horizon:
   - id: QCTL-019
     title: Resolve a foreign blocker instead of only recording it

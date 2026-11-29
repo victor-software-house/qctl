@@ -54,9 +54,15 @@ Install:
 
 ```sh
 cargo install qctl --locked
-# or the native tarball:
-mise x github:victor-software-house/qctl@0.8.0-rc.1 -- qctl --version
+# or through mise, which installs, locks and completes the signed release:
+mise use packslip:victor-software-house/qctl
+mise x packslip:victor-software-house/qctl@0.8.0-rc.1 -- qctl --version
 ```
+
+Each release carries five tarballs: macOS arm64, and glibc and musl builds for Linux x64 and arm64.
+The Linux names are `qctl_<version>_linux_x64.tar.gz`, `qctl_<version>_linux_x64_musl.tar.gz`, and the `arm64` pair.
+It also carries `packslip.sigstore.json`, a signed manifest of the tarballs, the shell completions (bash, zsh, fish, PowerShell and elvish) and the `qctl` skill.
+mise picks the glibc build on a glibc host, and falls back to the musl build when the host's glibc is older or absent.
 
 Do not name this `taskctl` (existing Go Make alternative) or `pi-tasks`
 (different VSH TypeScript product).

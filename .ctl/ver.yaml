@@ -11,28 +11,57 @@ packages:
     # Breaking output changes ship as candidates, such as 0.8.0-rc.1.
     prerelease: rc
 
+# GitHub's hosted Linux runners, free for a public repo. The arm64 one builds
+# the linux-arm64 tarball natively; the x64 one is the built-in linux-x64
+# machine, named so the musl targets can use it.
 runners:
   x64:
-    labels: [ubuntu-latest]
+    labels: [ubuntu-26.04]
+  arm64:
+    labels: [ubuntu-26.04-arm]
+
+# The committed packslip manifest: the qctl executable, its completions and its
+# skill. The release signs it into packslip.sigstore.json, so mise's packslip
+# backend installs, locks and completes qctl.
+packslip: .ctl/packslip.toml
 
 # One key per host binary; the name is the job, the tarball, and the platform.
-# darwin-arm64 and linux-x64 are built-in records, so the runner labels, os,
-# arch, and triple come from verctl — this repo is public, so those defaults
-# are the free hosted runners it wants. linux-arm64 is cross-built on the x64
-# runner and linked by rust-lld (.cargo/config.toml). PR CI never builds these.
+# Five tarballs: glibc and musl builds for Linux x64 and arm64, and macOS
+# arm64. mise picks the glibc build on a glibc host and falls back to the musl
+# build when the host's glibc is older or absent. darwin-arm64 and linux-x64
+# are built-in records, so the runner labels, os, arch, and triple come from
+# verctl — this repo is public, so those defaults are the free hosted runners
+# it wants. linux-arm64 builds natively on the arm64 runner. The musl targets
+# write their own tarball names, so they do not clash with the glibc ones of
+# the same os and arch. qctl is pure Rust, so a musl build needs no musl C
+# compiler: linux-arm64-musl is cross-built on the x64 runner and linked by
+# rust-lld (.cargo/config.toml). PR CI never builds these.
 # The build is a task in mise.release.toml: the stock cargo build, and the
-# ledger schema attached to the Release from linux-x64. A custom build drops
-# verctl's stock prepare, so prepare adds the target's standard library.
+# ledger schema attached to the Release from the x86_64 glibc build. A custom
+# build drops verctl's stock prepare, so prepare adds the target's standard
+# library.
 assets:
   prepare: [rustup, target, add, "{triple}"]
   build: [mise, run, "release:qctl", "{triple}"]
   darwin-arm64: {}
   linux-x64: {}
   linux-arm64:
+    runner: arm64
+    os: linux
+    arch: arm64
+    triple: aarch64-unknown-linux-gnu
+  linux-x64-musl:
+    runner: x64
+    os: linux
+    arch: x64
+    triple: x86_64-unknown-linux-musl
+    tarball: "{bin}_{version}_linux_x64_musl.tar.gz"
+  linux-arm64-musl:
     runner: x64
     os: linux
     arch: arm64
     triple: aarch64-unknown-linux-musl
+    tarball: "{bin}_{version}_linux_arm64_musl.tar.gz"
 
 # tasks/q/q and examples/mise.toml are served from .ctl/templates, so they need
 # no entry here: a rendered file cannot drift. README is written by hand, and
@@ -45,7 +74,7 @@ patterns:
     match: 'qctl.git//tasks/q?ref=v{version}"'
     occurrences: once
   install:
-    match: "github:victor-software-house/qctl@{version} --"
+    match: "packslip:victor-software-house/qctl@{version} --"
     occurrences: once
   skill:
     match: "version: {version}"

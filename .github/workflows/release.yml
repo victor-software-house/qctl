@@ -3,8 +3,9 @@ name: Release
 # verctl's reusable release workflow, on every push to main and on demand.
 # It plans every version commit not yet fully released and publishes each at
 # that commit, whatever main's HEAD is now, builds the tarballs its Release
-# lacks (the linux-x64 build also attaches the ledger schema), then opens or
-# updates the Version PR on verctl/release/main.
+# lacks (the linux-x64 build also attaches the ledger schema), signs them into
+# packslip.sigstore.json, then opens or updates the Version PR on
+# verctl/release/main.
 on:
   push:
     branches: [main]
@@ -26,7 +27,8 @@ jobs:
       contents: write # tags, Releases, assets, and verctl/release/main without the App
       pull-requests: write # the Version PR without the App
       id-token: write # crates.io trusted publishing
-    uses: victor-software-house/verctl/.github/workflows/release.yml@3b57e9f87dabf6322c6f50f48e10b11d19b58029 # v0.8.6-rc.11
+      attestations: write # attest the tarballs signed into the packslip
+    uses: victor-software-house/verctl/.github/workflows/release.yml@a38374c24b22478be47a1015fb1474ba871b3660 # v0.8.6-rc.12
     with:
       mise-version: 2026.11.6
       mise-env: ci,release
