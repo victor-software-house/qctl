@@ -15,6 +15,9 @@ rejected commands.
 
 Load shell completion at shell start with `source <(qctl completion zsh)`,
 `source <(qctl completion bash)`, or `qctl completion fish | source`.
+In PowerShell, add `qctl completion powershell | Out-String | Invoke-Expression`
+to `$PROFILE`; in elvish, add `eval (qctl completion elvish | slurp)` to
+`~/.config/elvish/rc.elv`.
 
 ## Sources of truth
 

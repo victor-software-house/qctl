@@ -128,7 +128,7 @@ clap = { version = "4.6.6", default-features = false, features = [
   # A parse error suggests the nearest flag or verb.
   "suggestions",
 ] }
-ctl-core = { version = "=0.8.0-rc.2", default-features = false, features = [
+ctl-core = { version = "=0.8.0-rc.3", default-features = false, features = [
   "app",
   "completion",
   "input",
@@ -147,7 +147,7 @@ time = { version = "0.3.44", features = ["formatting", "macros", "parsing"] }
 yamled = "0.0.14"
 
 [dev-dependencies]
-ctl-core = { version = "=0.8.0-rc.2", default-features = false, features = [
+ctl-core = { version = "=0.8.0-rc.3", default-features = false, features = [
   "surface",
 ] }
 insta = { version = "1.48.0", features = ["filters"] }

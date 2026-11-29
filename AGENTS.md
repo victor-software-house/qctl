@@ -73,10 +73,16 @@ Rust policy CLI for in-repo `tasks.yaml` work queues.
   them.
 - `.github/workflows/release.yml` calls verctl's reusable release workflow on
   every push to `main`: it publishes each version commit not yet fully
-  released to crates.io, builds the tarballs (the linux-x64 build attaches
-  `schema/tasks.schema.json`, task `release:qctl` in `mise.release.toml`), and
-  opens the Version PR on `verctl/release/main`. Only the operator merges the
-  Version PR, so no release happens on its own. Bump its pin
+  released to crates.io, builds five tarballs (macOS arm64, and glibc and musl
+  builds for Linux x64 and arm64; the `_musl` names are `qctl_<version>_linux_x64_musl.tar.gz`
+  and `..._linux_arm64_musl.tar.gz`; the x86_64 glibc build attaches
+  `schema/tasks.schema.json`, task `release:qctl` in `mise.release.toml`), signs them
+  into `packslip.sigstore.json` from `.ctl/packslip.toml`, and opens the Version PR
+  on `verctl/release/main`. mise picks the glibc build on a glibc host and falls
+  back to musl when the host's glibc is older or absent; `mise use
+  packslip:victor-software-house/qctl` installs, locks and completes the signed
+  release. The caller job grants `attestations: write` for the signing. Only the
+  operator merges the Version PR, so no release happens on its own. Bump its pin
   with the verctl pin in `mise.release.toml` and the `ver` include in
   `mise.toml`.
 - This repo's release declarations live in `.ctl/ver.yaml`; `.ctl/` is the
