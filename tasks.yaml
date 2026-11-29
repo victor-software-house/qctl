@@ -156,6 +156,21 @@ queue:
       - The next release publishes five tarballs and packslip.sigstore.json, and mise x packslip:victor-software-house/qctl@<version> -- qctl --version installs it.
     notes:
       - 2026-11-29, qctl moves to ctl-core 0.8.0-rc.3 so completion also prints PowerShell and elvish scripts, which the packslip lists.
+
+  - id: QCTL-063
+    title: "Install qctl and verctl through the packslip backend, not github:"
+    scope: "qctl: release"
+    outcome: >-
+      Every mise pin of a ctl CLI in this repository, and in what it serves, uses the
+      packslip backend, which reads the signed manifest, verifies the signature, links
+      the skill and serves completions; the github backend does none of that.
+    blocked_by: []
+    acceptance:
+      - No served file, example or doc installs qctl through the github backend.
+      - tasks/q/q installs qctl through packslip:victor-software-house/qctl.
+      - 'The verctl pin, the release workflow pin and the ver include name verctl 0.8.6-rc.14 or later through packslip, and the locks hold no github: entry for a ctl CLI.'
+    notes:
+      - '2026-11-29, ruled for every ctl repository: the packslip backend replaces github: for ctl CLIs (operator, 2026-11-29).'
 horizon:
   - id: QCTL-019
     title: Resolve a foreign blocker instead of only recording it
