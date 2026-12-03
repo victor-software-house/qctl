@@ -243,7 +243,7 @@ fn rejects_ids_outside_the_bounded_space_without_enumerating_them() {
         "},
     )
     .expect("write");
-    assert!(load(&path).is_err(), "validated load must refuse the id");
+    let _ = load(&path).expect_err("validated load must refuse the id");
     let ledger = read(&path).expect("parse without validation");
     let found = graph_errors(&ledger, &path, None);
     assert!(
@@ -305,7 +305,7 @@ fn next_id_ignores_an_already_invalid_overflowing_id() {
         "},
     )
     .expect("write");
-    assert!(load(&path).is_err(), "validated load must refuse the id");
+    let _ = load(&path).expect_err("validated load must refuse the id");
     let ledger = read(&path).expect("parse without validation");
     assert_eq!(next_id(&ledger).expect("next id"), "QCTL-001");
 }

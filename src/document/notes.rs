@@ -22,6 +22,7 @@ mod tests {
     fn a_note_is_one_item_per_line_without_blank_lines() {
         assert_eq!(lines("Short context."), ["Short context."]);
         assert_eq!(
+            // ast-grep-ignore: no-escaped-newline -- TODO(QCTL-064)
             lines("Lead: the design.\n1. First.\n\n  \n2. Second."),
             ["Lead: the design.", "1. First.", "2. Second."]
         );
@@ -29,6 +30,7 @@ mod tests {
             lines("First.\r\nSecond.\rThird."),
             ["First.", "Second.", "Third."]
         );
+        // ast-grep-ignore: no-escaped-newline -- TODO(QCTL-064)
         assert_eq!(lines(" \n\n"), [" \n\n"]);
     }
 }

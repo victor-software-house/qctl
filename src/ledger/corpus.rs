@@ -13,8 +13,8 @@ enum Status {
 }
 
 impl fmt::Display for Status {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
-        formatter.write_str(match self {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
             Self::Queue => "queue",
             Self::Archive => "archive",
             Self::Horizon => "horizon",

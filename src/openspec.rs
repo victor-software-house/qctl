@@ -42,7 +42,7 @@ impl<'a> Named<'a> {
     #[must_use]
     pub fn name(self) -> &'a str {
         match self {
-            Self::Open { name, .. } | Self::Archived { name } => name,
+            Self::Open { name, file: _ } | Self::Archived { name } => name,
         }
     }
 }
@@ -195,7 +195,7 @@ pub fn moved(layout: &Layout, root: &Path, plan: &str) -> Option<Moved> {
 #[must_use]
 pub fn left_open<'a>(ledger: &'a Ledger, layout: &Layout, id: &str) -> Option<&'a str> {
     let task = ledger.queue.iter().find(|task| task.id == id)?;
-    let Some(Named::Open { name, .. }) = task.plan.as_deref().and_then(named) else {
+    let Some(Named::Open { name, file: _ }) = task.plan.as_deref().and_then(named) else {
         return None;
     };
     (layout.is_open(name) && !still_wanted(ledger, name, Some(id))).then_some(name)
@@ -204,7 +204,7 @@ pub fn left_open<'a>(ledger: &'a Ledger, layout: &Layout, id: &str) -> Option<&'
 /// Whether a queued or horizon row other than `except` names open change
 /// `name`.
 fn still_wanted(ledger: &Ledger, name: &str, except: Option<&str>) -> bool {
-    let names = |plan: Option<&str>| matches!(plan.and_then(named), Some(Named::Open { name: named, .. }) if named == name);
+    let names = |plan: Option<&str>| matches!(plan.and_then(named), Some(Named::Open { name: named, file: _ }) if named == name);
     ledger
         .queue
         .iter()
@@ -225,7 +225,7 @@ fn still_wanted(ledger: &Ledger, name: &str, except: Option<&str>) -> bool {
 pub fn problems(ledger: &Ledger, layout: &Layout) -> Vec<String> {
     let mut problems = Vec::new();
     for task in &ledger.archive {
-        let Some(Named::Open { name, .. }) = task.plan.as_deref().and_then(named) else {
+        let Some(Named::Open { name, file: _ }) = task.plan.as_deref().and_then(named) else {
             continue;
         };
         if layout.is_open(name)
@@ -245,7 +245,7 @@ pub fn problems(ledger: &Ledger, layout: &Layout) -> Vec<String> {
         .chain(ledger.archive.iter().map(|task| task.plan.as_deref()))
         .chain(ledger.horizon.iter().map(|task| task.plan.as_deref()))
         .filter_map(|plan| match plan.and_then(named) {
-            Some(Named::Open { name, .. }) => Some(name),
+            Some(Named::Open { name, file: _ }) => Some(name),
             _ => None,
         })
         .collect();

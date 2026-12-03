@@ -19,7 +19,9 @@ use crate::schema::{self, ArchiveOrder};
 pub use crate::schema::{Ledger, VERSION};
 
 /// The schema qctl was built with, generated from [`crate::schema`].
-pub const CANONICAL_SCHEMA: &str = include_str!("../schema/tasks.schema.json");
+pub const CANONICAL_SCHEMA: &str =
+    // ast-grep-ignore: include-parent-path -- TODO(QCTL-064)
+    include_str!("../schema/tasks.schema.json");
 
 /// The ledger file: `--file` or `QCTL_FILE`, else `tasks.yaml`.
 #[must_use]
@@ -279,7 +281,7 @@ pub fn graph_errors(ledger: &Ledger, root: &Path, layout: Option<&Layout>) -> Ve
 fn missing_plan(plan: &str, parent: &Path, layout: Option<&Layout>) -> String {
     let change = openspec::named(plan).map_or(plan, openspec::Named::name);
     match layout.and_then(|layout| openspec::moved(layout, parent, plan)) {
-        Some(Moved::To { folder, .. }) => format!(
+        Some(Moved::To { folder, plan: _ }) => format!(
             "missing plan {plan}; change {change} was archived to {folder}/; run qctl close-from-openspec"
         ),
         Some(Moved::Ambiguous(folders)) => format!(

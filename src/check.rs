@@ -52,15 +52,17 @@ pub fn run(args: &CheckArgs) -> Result<Report> {
             let at = placed.as_ref().and_then(|document| {
                 document.locate_nearest(&yamled::Path::from_pointer(&pointer).ok()?)
             });
-            match at {
-                Some(at) => format!(
-                    "{}:{}:{}: {pointer}: {error}",
-                    input.name(),
-                    at.line,
-                    at.column
-                ),
-                None => format!("{}: {pointer}: {error}", input.name()),
-            }
+            at.map_or_else(
+                || format!("{}: {pointer}: {error}", input.name()),
+                |at| {
+                    format!(
+                        "{}:{}:{}: {pointer}: {error}",
+                        input.name(),
+                        at.line,
+                        at.column
+                    )
+                },
+            )
         })
         .collect();
 
@@ -137,14 +139,14 @@ fn trailer_errors(ledger: &Ledger, path: &Path, layout: Option<&Layout>) -> Vec<
         // `close-from-git` will not archive the last row of an open change, so
         // pointing back at it would leave the row stuck; name the ways out.
         let left_open = layout.and_then(|layout| openspec::left_open(ledger, layout, &id));
-        errors.push(match left_open {
-            Some(change) => format!(
-                "{id} is closed by {sha} but its change {change} is still open; archive the change with openspec archive and run qctl close-from-openspec, or run qctl archive {id} --keep-change-open REASON"
-            ),
-            None => format!(
-                "{id} is closed by {sha} but still queued; archive it (Closes/Completes trailer)"
-            ),
-        });
+        errors.push(left_open.map_or_else(
+            || format!("{id} is closed by {sha} but still queued; archive it (Closes/Completes trailer)"),
+            |change| {
+                format!(
+                    "{id} is closed by {sha} but its change {change} is still open; archive the change with openspec archive and run qctl close-from-openspec, or run qctl archive {id} --keep-change-open REASON"
+                )
+            },
+        ));
     }
     errors
 }

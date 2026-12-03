@@ -532,7 +532,7 @@ pub fn close_from_openspec(args: &LedgerArgs) -> Result<Report> {
     let mut to_repoint = Vec::new();
     for task in &ledger.archive {
         match moved(task.plan.as_deref()) {
-            Some(Moved::To { plan, .. }) => to_repoint.push((task.id.clone(), plan)),
+            Some(Moved::To { plan, folder: _ }) => to_repoint.push((task.id.clone(), plan)),
             Some(Moved::Ambiguous(_)) => left.push(task.id.clone()),
             None => {}
         }

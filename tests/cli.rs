@@ -306,6 +306,7 @@ fn fmt_check_refuses_a_lost_row_separator() {
     let fixed = qctl(&["fmt", "-f", path]);
     assert!(fixed.status.success(), "{}", stderr(&fixed));
     assert!(
+        // ast-grep-ignore: no-escaped-newline -- TODO(QCTL-064)
         dir.read().contains("acceptance: [a]\n\n  - id: QCTL-002"),
         "{}",
         dir.read()
@@ -467,6 +468,7 @@ fn add_writes_notes_blockers_plan_and_links() {
         "{body}"
     );
     assert!(
+        // ast-grep-ignore: no-escaped-newline -- TODO(QCTL-064)
         body.contains("blocked_by:\n      - QCTL-001") || body.contains("blocked_by: [QCTL-001]"),
         "{body}"
     );
@@ -1223,7 +1225,7 @@ fn variables_set_flags_under_the_command_line() {
         .output()
         .expect("run qctl");
     assert!(pretty.status.success(), "{}", stderr(&pretty));
-    assert!(serde_json::from_slice::<serde_json::Value>(&pretty.stdout).is_err());
+    let _ = serde_json::from_slice::<serde_json::Value>(&pretty.stdout).unwrap_err();
 }
 
 /// `QCTL_FILE` names the ledger; the retired `TASKS_LEDGER` does not.

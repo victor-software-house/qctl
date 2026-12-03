@@ -40,6 +40,7 @@ fn list(items: &str) -> String {
         .lines()
         .map(|line| format!("  {line}"))
         .collect();
+    // ast-grep-ignore: no-escaped-newline -- TODO(QCTL-064)
     format!("\n{}", indented.join("\n"))
 }
 
