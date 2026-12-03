@@ -59,7 +59,7 @@ fn every_field_of_every_row_kind_is_accepted() {
     let dir = LedgerDir::empty();
     dir.plant("docs/plan.md", "# The plan\n");
     let (ok, complaint) = check_in(&dir, WHOLE);
-    // ast-grep-ignore: no-escaped-newline
+    // ast-grep-ignore: no-escaped-newline -- TODO(QCTL-064)
     assert!(ok, "refused:\n{complaint}");
 }
 
@@ -300,7 +300,7 @@ fn reports_every_defect_in_one_pass() {
     ] {
         assert!(
             complaint.contains(expected),
-            // ast-grep-ignore: no-escaped-newline
+            // ast-grep-ignore: no-escaped-newline -- TODO(QCTL-064)
             "no {expected} in:\n{complaint}"
         );
     }

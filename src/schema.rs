@@ -11,11 +11,6 @@
 //! in the queue, `active` is `queue[0]` — are not here. A JSON Schema cannot
 //! express them, so they stay Rust checks in [`crate::ledger::graph_errors`].
 
-#![expect(
-    clippy::disallowed_macros,
-    reason = "schemars' JsonSchema derive expands concat!; the ban is for hand-written strings"
-)]
-
 use std::path::{Component, Path, PathBuf};
 use std::sync::LazyLock;
 use std::{fmt, fs};
@@ -521,13 +516,13 @@ pub enum Reason {
 }
 
 impl fmt::Display for Reason {
-    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let word = match self {
             Self::Research => "research",
             Self::Evaluation => "evaluation",
             Self::Deferred => "deferred",
         };
-        formatter.write_str(word)
+        f.write_str(word)
     }
 }
 

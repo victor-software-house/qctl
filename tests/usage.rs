@@ -44,7 +44,7 @@ fn template_mount_is_ctl_core() {
     let directives = ctl_core::mount_directives("q");
     assert!(
         template.contains(&directives),
-        // ast-grep-ignore: no-escaped-newline
+        // ast-grep-ignore: no-escaped-newline -- TODO(QCTL-064)
         "template must carry ctl_core::mount_directives(\"q\"):\n{directives}\n\n{template}"
     );
 }

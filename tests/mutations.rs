@@ -53,7 +53,7 @@ fn a_verb_changes_only_what_it_must(
     let output = qctl(&args);
     assert!(
         output.status.success(),
-        // ast-grep-ignore: no-escaped-newline
+        // ast-grep-ignore: no-escaped-newline -- TODO(QCTL-064)
         "qctl {line} refused the ledger:\n{}",
         stderr(&output)
     );
@@ -65,7 +65,7 @@ fn a_verb_changes_only_what_it_must(
     let checked = qctl(&["check", "--file", &path, "--no-git"]);
     assert!(
         checked.status.success(),
-        // ast-grep-ignore: no-escaped-newline
+        // ast-grep-ignore: no-escaped-newline -- TODO(QCTL-064)
         "check refuses what qctl {line} wrote:\n{}",
         stderr(&checked)
     );
@@ -111,7 +111,7 @@ fn marked(before: &str, after: &str) -> String {
         body.push(mark);
         body.push_str(change.value());
     }
-    // ast-grep-ignore: no-escaped-newline
+    // ast-grep-ignore: no-escaped-newline -- TODO(QCTL-064)
     format!("# -{removed} +{added}\n{body}")
 }
 

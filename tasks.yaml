@@ -171,6 +171,20 @@ queue:
       - 'The verctl pin, the release workflow pin and the ver include name verctl 0.8.6-rc.14 or later through packslip, and the locks hold no github: entry for a ctl CLI.'
     notes:
       - '2026-11-29, ruled for every ctl repository: the packslip backend replaces github: for ctl CLIs (operator, 2026-11-29).'
+
+  - id: QCTL-064
+    title: Resolve deferred template v0.0.175 Rust lint baselines and ast-grep ignores
+    scope: .copier-answers.yml, clippy.toml, src/, tests/
+    outcome: >-
+      All template v0.0.175 Rust pattern, structure, and clippy rules pass at default
+      settings with no pre-existing suppressions.
+    blocked_by: []
+    acceptance:
+      - 'Every ast-grep-ignore comment and clippy.toml max-fn-params-bools override added in PR #212 is resolved and removed.'
+      - All .copier-answers.yml Rust rule overrides return to template defaults.
+    notes:
+      - 'Tracks deferred baselines from template v0.0.175 rollout (PR #212): rust_single_integration_binary=false, rust_structure_max_dir_files=15, rust_no_escaped_quote=false, rust_placeholder_names=false, rust_inline_test_max_lines=88, rust_embedded_text_max_lines=42, and rust_asset_modules covering src/main.rs and src/ledger.rs.'
+      - Tracks clippy.toml max-fn-params-bools=2 override and 27 scoped ast-grep-ignore comments (26 no-escaped-newline, 1 include-parent-path).
 horizon:
   - id: QCTL-019
     title: Resolve a foreign blocker instead of only recording it

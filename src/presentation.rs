@@ -11,22 +11,26 @@ impl Present for Report {
         match self {
             Self::Status { path, ledger } => status(path, ledger),
             Self::Check { path, problems } => check(path, problems),
-            Self::Show { task, .. } => show(task),
-            Self::Initialized { path, .. } | Self::SchemaWritten { path } => wrote(path),
-            Self::Added { id, .. } => Document::new().paragraph(Text::new().id(id)),
-            Self::Started { id, .. } => {
+            Self::Show { task, path: _ } => show(task),
+            Self::Initialized { path, prefix: _ } | Self::SchemaWritten { path } => wrote(path),
+            Self::Added {
+                id,
+                path: _,
+                destination: _,
+            } => Document::new().paragraph(Text::new().id(id)),
+            Self::Started { id, path: _ } => {
                 Document::new().paragraph(Text::new().success("active").then("  ").id(id))
             }
-            Self::Archived { id, .. } => {
+            Self::Archived { id, path: _ } => {
                 Document::new().paragraph(Text::new().success("archived").then("  ").id(id))
             }
-            Self::Parked { id, .. } => {
+            Self::Parked { id, path: _ } => {
                 Document::new().paragraph(Text::new().success("parked").then("  ").id(id))
             }
-            Self::Edited { id, .. } => {
+            Self::Edited { id, path: _ } => {
                 Document::new().paragraph(Text::new().success("edited").then("  ").id(id))
             }
-            Self::Promoted { id, .. } => {
+            Self::Promoted { id, path: _ } => {
                 Document::new().paragraph(Text::new().success("queued").then("  ").id(id))
             }
             Self::ClosedFromGit {
@@ -59,35 +63,66 @@ impl Present for Report {
 
     fn outcome(&self) -> Outcome {
         match self {
-            Self::Check { problems, .. } if !problems.is_empty() => Outcome::Error,
+            Self::Check { problems, path: _ } if !problems.is_empty() => Outcome::Error,
             Self::ClosedFromGit {
-                retry_push: true, ..
+                retry_push: true,
+                path: _,
+                archived: _,
+                refused: _,
             }
             | Self::Formatted {
                 changed: true,
                 check: true,
-                ..
+                path: _,
+                differences: _,
             }
             | Self::HookInstalled {
                 outcome: HookOutcome::NeedsConfiguration | HookOutcome::ForceNotApplicable,
-                ..
+                path: _,
+                snippet: _,
             } => Outcome::Error,
-            Self::Status { .. }
-            | Self::Check { .. }
-            | Self::Show { .. }
-            | Self::Initialized { .. }
-            | Self::Added { .. }
-            | Self::Started { .. }
-            | Self::Archived { .. }
-            | Self::Parked { .. }
-            | Self::Edited { .. }
-            | Self::Promoted { .. }
-            | Self::ClosedFromGit { .. }
-            | Self::ClosedFromOpenspec { .. }
-            | Self::Formatted { .. }
-            | Self::HookInstalled { .. }
-            | Self::SchemaWritten { .. }
-            | Self::Instructions { .. }
+            Self::Status { path: _, ledger: _ }
+            | Self::Check {
+                path: _,
+                problems: _,
+            }
+            | Self::Show { path: _, task: _ }
+            | Self::Initialized { path: _, prefix: _ }
+            | Self::Added {
+                path: _,
+                id: _,
+                destination: _,
+            }
+            | Self::Started { path: _, id: _ }
+            | Self::Archived { path: _, id: _ }
+            | Self::Parked { path: _, id: _ }
+            | Self::Edited { path: _, id: _ }
+            | Self::Promoted { path: _, id: _ }
+            | Self::ClosedFromGit {
+                path: _,
+                archived: _,
+                refused: _,
+                retry_push: _,
+            }
+            | Self::ClosedFromOpenspec {
+                path: _,
+                archived: _,
+                repointed: _,
+                left: _,
+            }
+            | Self::Formatted {
+                path: _,
+                changed: _,
+                check: _,
+                differences: _,
+            }
+            | Self::HookInstalled {
+                path: _,
+                outcome: _,
+                snippet: _,
+            }
+            | Self::SchemaWritten { path: _ }
+            | Self::Instructions { markdown: _ }
             | Self::Script(_) => Outcome::Success,
         }
     }

@@ -101,7 +101,7 @@ fn check_refuses_whatever_a_verb_refuses(#[case] ledger: &str) {
     let (ok, complaint) = check_in(&dir, ledger);
     assert!(
         !ok,
-        // ast-grep-ignore: no-escaped-newline
+        // ast-grep-ignore: no-escaped-newline -- TODO(QCTL-064)
         "the verb refused this and check did not:\n{ledger}\n{complaint}"
     );
 }
