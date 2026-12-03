@@ -1,2 +1,2 @@
-# The reviewer is the task's own tool, at the library's version; CI never reviews.
-"snapshots" = { description = "Read and accept what a verb wrote, one scenario at a time", tools = { "github:mitsuhiko/insta" = { version = "1.48.0", exe = "cargo-insta" } }, run = "cargo insta review" }
+# The reviewer is pinned in mise.dev.toml, at the library's version; CI never reviews.
+"snapshots" = { description = "Read and accept what a verb wrote, one scenario at a time", run = "cargo insta review" }

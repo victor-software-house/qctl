@@ -306,6 +306,7 @@ fn fmt_check_refuses_a_lost_row_separator() {
     let fixed = qctl(&["fmt", "-f", path]);
     assert!(fixed.status.success(), "{}", stderr(&fixed));
     assert!(
+        // ast-grep-ignore: no-escaped-newline
         dir.read().contains("acceptance: [a]\n\n  - id: QCTL-002"),
         "{}",
         dir.read()
@@ -467,6 +468,7 @@ fn add_writes_notes_blockers_plan_and_links() {
         "{body}"
     );
     assert!(
+        // ast-grep-ignore: no-escaped-newline
         body.contains("blocked_by:\n      - QCTL-001") || body.contains("blocked_by: [QCTL-001]"),
         "{body}"
     );

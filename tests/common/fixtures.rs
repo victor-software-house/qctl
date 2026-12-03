@@ -170,6 +170,7 @@ pub(crate) fn check_in(dir: &LedgerDir, body: &str) -> (bool, String) {
 
 pub(crate) fn accepted(body: &str) {
     let (ok, complaint) = check(body);
+    // ast-grep-ignore: no-escaped-newline
     assert!(ok, "refused:\n{complaint}");
 }
 
@@ -177,9 +178,11 @@ pub(crate) fn accepted(body: &str) {
 /// where is a bug report, not a message.
 pub(crate) fn refused(body: &str, field: &str) {
     let (ok, complaint) = check(body);
+    // ast-grep-ignore: no-escaped-newline
     assert!(!ok, "accepted, but should not have been:\n{body}");
     assert!(
         complaint.contains(field),
+        // ast-grep-ignore: no-escaped-newline
         "the complaint never names {field:?}:\n{complaint}"
     );
 }

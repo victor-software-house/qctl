@@ -167,6 +167,7 @@ fn tidied(source: &str) -> String {
         }
     }
     if !preserve_trailing_block_blanks {
+        // ast-grep-ignore: no-escaped-newline
         while out.ends_with("\n\n") {
             out.pop();
         }
@@ -343,6 +344,7 @@ fn rewrite_v3_notes(source: &str) -> Result<String> {
 
 fn paragraphs(notes: &str) -> Vec<String> {
     notes
+        // ast-grep-ignore: no-escaped-newline
         .split("\n\n")
         .map(str::trim)
         .filter(|item| !item.is_empty())
@@ -358,7 +360,9 @@ mod tests {
 
     #[test]
     fn tidied_keeps_block_scalar_contents_opaque() {
+        // ast-grep-ignore: no-escaped-newline
         let source = "notes:\n  - |2+\n      leading  \n      \n\n    next\narchive: []\n\n\n";
+        // ast-grep-ignore: no-escaped-newline
         let expected = "notes:\n  - |2+\n      leading  \n      \n\n    next\narchive: []\n";
         assert_eq!(tidied(source), expected);
     }
@@ -377,7 +381,9 @@ mod tests {
 
     #[test]
     fn tidied_collapses_trailing_blanks_after_a_stripped_block() {
+        // ast-grep-ignore: no-escaped-newline
         let source = "notes:\n  - |2-\n    literal\n\n\narchive: []\n";
+        // ast-grep-ignore: no-escaped-newline
         let expected = "notes:\n  - |2-\n    literal\n\narchive: []\n";
         assert_eq!(tidied(source), expected);
     }

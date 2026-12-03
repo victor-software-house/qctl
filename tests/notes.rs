@@ -66,6 +66,7 @@ fn a_note_holding_a_line_break_is_refused() {
     let ledger = common::queued(QUEUED);
     dir.write(&ledger);
     let path = dir.path.to_string_lossy();
+    // ast-grep-ignore: no-escaped-newline
     for note in ["First line.\nSecond line.", "One line.\r"] {
         for args in [
             [
@@ -98,9 +99,12 @@ fn the_automatic_layout_keeps_line_breaks() {
     let notes = [
         "Short context.",
         "Source: the colon stays readable.",
+        // ast-grep-ignore: no-escaped-newline
         "First intentional line.\nSecond intentional line.\n\nNext paragraph.",
+        // ast-grep-ignore: no-escaped-newline
         "  Indented first line.\nPlain second line.",
         "one trailing\n",
+        // ast-grep-ignore: no-escaped-newline
         "two trailing\n\n",
     ];
     let mut argv = vec![

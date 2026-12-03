@@ -19,7 +19,9 @@ use crate::schema::{self, ArchiveOrder};
 pub use crate::schema::{Ledger, VERSION};
 
 /// The schema qctl was built with, generated from [`crate::schema`].
-pub const CANONICAL_SCHEMA: &str = include_str!("../schema/tasks.schema.json");
+pub const CANONICAL_SCHEMA: &str =
+    // ast-grep-ignore: include-parent-path
+    include_str!("../schema/tasks.schema.json");
 
 /// The ledger file: `--file` or `QCTL_FILE`, else `tasks.yaml`.
 #[must_use]

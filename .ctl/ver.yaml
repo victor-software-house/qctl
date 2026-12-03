@@ -23,7 +23,8 @@ runners:
 # The committed packslip manifest: the qctl executable, its completions and its
 # skill. The release signs it into packslip.sigstore.json, so mise's packslip
 # backend installs, locks and completes qctl.
-packslip: .ctl/packslip.toml
+packslip:
+  manifest: .ctl/packslip.toml
 
 # One key per host binary; the name is the job, the tarball, and the platform.
 # Five tarballs: glibc and musl builds for Linux x64 and arm64, and macOS
