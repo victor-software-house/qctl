@@ -1,5 +1,9 @@
 # Changelog
 
+## qctl 0.8.0-rc.5
+
+- Upgrade `ctl-core` from `0.8.0-rc.7` to stable `0.8.0` ([#216](https://github.com/victor-software-house/qctl/pull/216)).
+
 ## qctl 0.8.0-rc.4
 
 - Upgrade `ctl-core` to `0.8.0-rc.7`, picking up OSC 8 terminal hyperlinks, JSONC input and `.config/` discovery support, and the shared command catalog chassis ([#213](https://github.com/victor-software-house/qctl/pull/213)).
