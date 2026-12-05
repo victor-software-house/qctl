@@ -9,10 +9,10 @@ lockfile = true
 # the release you copy is not in that tarball yet — pin the release that carries
 # the verb you copied.
 [tools]
-"packslip:victor-software-house/qctl" = "0.8.0-rc.3"
+"packslip:victor-software-house/qctl" = "0.8.0-rc.4"
 
 [task_config]
 includes = [
-  "git::https://github.com/victor-software-house/qctl.git//tasks/q?ref=v0.8.0-rc.3",
+  "git::https://github.com/victor-software-house/qctl.git//tasks/q?ref=v0.8.0-rc.4",
   "mise-tasks",
 ]
