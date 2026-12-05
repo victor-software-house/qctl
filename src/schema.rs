@@ -17,7 +17,7 @@ use std::{fmt, fs};
 
 use garde::Validate;
 use regex::Regex;
-use schemars::{JsonSchema, schema_for};
+use schemars::schema_for;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
@@ -79,7 +79,7 @@ pattern!(
 );
 
 /// One repository's work queue.
-#[derive(Debug, Serialize, Deserialize, JsonSchema, Validate)]
+#[derive(Debug, Serialize, Deserialize, schemars::JsonSchema, Validate)]
 #[serde(deny_unknown_fields)]
 #[schemars(
     title = "qctl work queue",
@@ -129,7 +129,7 @@ pub struct Ledger {
 }
 
 /// A task on the queue.
-#[derive(Debug, Serialize, Deserialize, JsonSchema, Validate)]
+#[derive(Debug, Serialize, Deserialize, schemars::JsonSchema, Validate)]
 #[serde(deny_unknown_fields)]
 pub struct QueuedTask {
     /// This task's id, unique for the life of the repository.
@@ -187,7 +187,7 @@ pub struct QueuedTask {
 }
 
 /// A task that has left the queue, either shipped or deliberately dropped.
-#[derive(Debug, Serialize, Deserialize, JsonSchema, Validate)]
+#[derive(Debug, Serialize, Deserialize, schemars::JsonSchema, Validate)]
 #[serde(deny_unknown_fields)]
 pub struct ArchivedTask {
     /// The id it held on the queue, never reused after this.
@@ -254,7 +254,7 @@ pub struct ArchivedTask {
 }
 
 /// Work that is mapped but has no place on the queue yet.
-#[derive(Debug, Serialize, Deserialize, JsonSchema, Validate)]
+#[derive(Debug, Serialize, Deserialize, schemars::JsonSchema, Validate)]
 #[serde(deny_unknown_fields)]
 pub struct HorizonTask {
     /// Its id, drawn from the same sequence as the queue's.
@@ -320,7 +320,7 @@ pub struct HorizonTask {
 ///
 /// This is meant to grow. A new option is a new field with a default, so
 /// `schema_version` does not move.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, JsonSchema, Validate)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema, Validate)]
 #[serde(deny_unknown_fields, default)]
 pub struct Style {
     /// The fixed offset `completed` is written in. Stamps carry no offset of
@@ -385,7 +385,7 @@ impl Default for Style {
 }
 
 /// How a list item is laid out.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum ListItems {
     /// Every item on one line, plain or quoted. A verb refuses a note that
@@ -398,7 +398,7 @@ pub enum ListItems {
 }
 
 /// Which quotes a string gets when it cannot be written plain.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(rename_all = "snake_case")]
 pub enum Quotes {
     /// yamled chooses: single quotes for text without an apostrophe, double
@@ -412,7 +412,7 @@ pub enum Quotes {
 }
 
 /// One of a ledger's three lists.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum Section {
     /// Short-term work, in priority order.
@@ -458,7 +458,9 @@ impl ArchiveOrder {
 }
 
 /// What order the archive is kept in.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, JsonSchema)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, schemars::JsonSchema,
+)]
 #[serde(rename_all = "snake_case")]
 pub enum ArchiveOrder {
     /// Most recently completed first, which is what `check` requires.
@@ -469,7 +471,9 @@ pub enum ArchiveOrder {
 }
 
 /// How rows in a list are set apart.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, JsonSchema)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize, schemars::JsonSchema,
+)]
 #[serde(rename_all = "snake_case")]
 pub enum RowSpacing {
     /// However the file has them. `fmt` still collapses a run of blank lines.
@@ -494,7 +498,7 @@ fn all_three_lists<C>(order: &[Section], _: &C) -> garde::Result {
 }
 
 /// How a task left the queue.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum Disposition {
     /// The outcome was reached.
@@ -504,7 +508,7 @@ pub enum Disposition {
 }
 
 /// Why a task sits on the horizon instead of the queue.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(rename_all = "lowercase")]
 pub enum Reason {
     /// Facts are missing.

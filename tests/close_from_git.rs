@@ -64,11 +64,7 @@ fn git_hook(root: &Path) -> PathBuf {
     .expect("utf-8");
     let hook = hook.trim();
     let path = PathBuf::from(hook);
-    if path.is_absolute() {
-        path
-    } else {
-        root.join(path)
-    }
+    if path.is_absolute() { path } else { root.join(path) }
 }
 
 fn sha(root: &Path) -> String {

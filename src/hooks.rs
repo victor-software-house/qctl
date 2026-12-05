@@ -154,11 +154,7 @@ fn install_git_hook(root: &Path, rel: &str, force: bool) -> Result<Report> {
     let reported = reported.trim();
     let hook = {
         let path = PathBuf::from(reported);
-        if path.is_absolute() {
-            path
-        } else {
-            root.join(path)
-        }
+        if path.is_absolute() { path } else { root.join(path) }
     };
     if hook.exists() && !force {
         anyhow::bail!("{} already exists (pass --force)", hook.display());

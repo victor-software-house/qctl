@@ -3,4 +3,6 @@
 # `release:qctl` lives in mise-tasks/release/qctl.sh.
 
 [tools]
-"packslip:victor-software-house/verctl" = "0.9.1"
+"packslip:victor-software-house/verctl" = { version = "0.10.0-rc.3", lazy = true, lazy_bins = [
+  "ver",
+] }

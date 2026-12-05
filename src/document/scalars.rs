@@ -174,11 +174,7 @@ impl Strings<'_> {
         let split = node.style() == Style::BlockSequence && self.layout == ListItems::Line;
         for (at, item) in items.iter().enumerate() {
             let path = list.clone().index(at);
-            let lines = if key == "notes" {
-                notes::lines(item)
-            } else {
-                vec![item.as_str()]
-            };
+            let lines = if key == "notes" { notes::lines(item) } else { vec![item.as_str()] };
             let block = self.styled(&path, &[Style::Literal, Style::Folded]);
             if !split || (!block && lines == [item.as_str()]) {
                 self.scalar(&path, item)?;
