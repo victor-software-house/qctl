@@ -185,6 +185,20 @@ queue:
     notes:
       - 'Tracks deferred baselines from template v0.0.175 rollout (PR #212): rust_single_integration_binary=false, rust_structure_max_dir_files=15, rust_no_escaped_quote=false, rust_placeholder_names=false, rust_inline_test_max_lines=88, rust_embedded_text_max_lines=42, and rust_asset_modules covering src/main.rs and src/ledger.rs.'
       - Tracks clippy.toml max-fn-params-bools=2 override and 27 scoped ast-grep-ignore comments (26 no-escaped-newline, 1 include-parent-path).
+
+  - id: QCTL-065
+    title: Validate referenced task IDs against active ledger rows
+    scope: qctl
+    outcome: >-
+      A qctl check mode accepts task IDs found in source comments and exits non-zero
+      when any referenced ID is missing or archived in tasks.yaml.
+    blocked_by: []
+    acceptance:
+      - A dedicated subcommand or check mode accepts one or more task IDs (via arguments or standard input) and checks them against tasks.yaml.
+      - Active queue and horizon IDs pass; archived IDs and unknown IDs under the ledger prefix fail with clear file/line-friendly diagnostics and JSON output.
+      - Fixture tests cover active queue, active horizon, archived, unknown, and foreign-prefix IDs.
+    notes:
+      - '2026-12-05, operator decision: code comments may reference task IDs only inside TODO(ID)/FIXME(ID) workarounds, and linters should ask qctl to verify every referenced ID still exists and is not archived.'
 horizon:
   - id: QCTL-019
     title: Resolve a foreign blocker instead of only recording it
