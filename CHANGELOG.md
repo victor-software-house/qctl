@@ -1,5 +1,9 @@
 # Changelog
 
+## qctl 0.8.0-rc.4
+
+- Upgrade `ctl-core` to `0.8.0-rc.7`, picking up OSC 8 terminal hyperlinks, JSONC input and `.config/` discovery support, and the shared command catalog chassis ([#213](https://github.com/victor-software-house/qctl/pull/213)).
+
 ## qctl 0.8.0-rc.3
 
 - The served `q` task and `examples/mise.toml` install qctl through mise's `packslip:victor-software-house/qctl` backend instead of `github:`, so the install verifies the signed manifest, links the skill and serves completions ([#207](https://github.com/victor-software-house/qctl/pull/207)).
