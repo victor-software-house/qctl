@@ -199,6 +199,16 @@ queue:
       - Fixture tests cover active queue, active horizon, archived, unknown, and foreign-prefix IDs.
     notes:
       - '2026-12-05, operator decision: code comments may reference task IDs only inside TODO(ID)/FIXME(ID) workarounds, and linters should ask qctl to verify every referenced ID still exists and is not archived.'
+
+  - id: QCTL-066
+    title: Adopt declarative test fixtures, insta snapshots, and rust_declarative_tests
+    scope: tests/, Cargo.toml, .copier-answers.yml
+    outcome: >-
+      Replace imperative TempDir/fs::write and contains-chain assertions with
+      ctl-fixture builders and insta snapshots so rust_declarative_tests can stay enabled.
+    blocked_by: []
+    acceptance:
+      - rust_declarative_tests is true in .copier-answers.yml and mise run lint:patterns passes with zero errors.
 horizon:
   - id: QCTL-019
     title: Resolve a foreign blocker instead of only recording it
