@@ -30,12 +30,19 @@ A zone word after that minute SHALL stay as written.
 
 ### Requirement: A note that opens with a date and no time is refused
 
-`qctl add` and `qctl edit` SHALL refuse a note text that opens with a `YYYY-MM-DD` date that exists and no minute after it, SHALL name the `YYYY-MM-DD HH:MM` rule, and SHALL write nothing.
+`qctl add` and `qctl edit` SHALL refuse a note text that opens with a `YYYY-MM-DD` date that exists and is not followed by a space and a minute that exists, SHALL name the `YYYY-MM-DD HH:MM` rule, and SHALL write nothing.
+A day joined to its time by `T`, as `completed` is written, SHALL be refused the same way.
 
 #### Scenario: A bare date is refused
 
 - **WHEN** `qctl edit QCTL-001 -n "2026-12-06, the nightly job failed"` runs
-- **THEN** it exits non-zero, the error says the note opens with a date and no time and names `YYYY-MM-DD HH:MM`
+- **THEN** it exits non-zero, and the error says the note opens with a date but not with `YYYY-MM-DD HH:MM`
+- **AND** `tasks.yaml` is unchanged
+
+#### Scenario: A stamp in the shape of completed is refused
+
+- **WHEN** `qctl edit QCTL-001 -n "2026-12-06T15:20, the nightly job failed"` runs
+- **THEN** it exits non-zero, and the error says a space goes between the day and the time
 - **AND** `tasks.yaml` is unchanged
 
 ### Requirement: Notes already in a ledger are left alone

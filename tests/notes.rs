@@ -383,7 +383,7 @@ fn a_note_keeps_its_own_minute_and_a_day_alone_is_refused() {
             let output = qctl(&argv);
             assert!(!output.status.success(), "{args:?} was accepted");
             let error = stderr(&output);
-            assert!(error.contains("opens with a date and no time"), "{error}");
+            assert!(error.contains("opens with a date but not with"), "{error}");
             assert!(error.contains("YYYY-MM-DD HH:MM"), "{error}");
             assert_eq!(dir.read(), ledger);
         }

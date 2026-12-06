@@ -95,12 +95,13 @@ pub(crate) fn completed(moment: OffsetDateTime) -> Result<String> {
 /// A note that already opens with a full minute keeps it, so a reading taken
 /// earlier records when it was taken; a zone word after that minute, such as
 /// `2026-12-06 15:20 BRT`, stays as written. A note that opens with a date
-/// and no time is refused: a day alone is the stamp this rule replaces.
+/// in any other way, such as a day alone or `2026-12-06T15:20`, is refused:
+/// a day alone is the stamp this rule replaces.
 ///
 /// # Errors
 ///
-/// Fails on a note that opens with a date and no time, or when the minute does
-/// not format.
+/// Fails on a note that opens with a date but not with `YYYY-MM-DD HH:MM`, or
+/// when the minute does not format.
 pub(crate) fn notes(notes: &[String], moment: OffsetDateTime) -> Result<Vec<String>> {
     let minute = moment
         .format(format_description!("[year]-[month]-[day] [hour]:[minute]"))
@@ -110,7 +111,7 @@ pub(crate) fn notes(notes: &[String], moment: OffsetDateTime) -> Result<Vec<Stri
         .map(|note| match opening(note) {
             Opening::Minute => Ok(note.clone()),
             Opening::Day => bail!(
-                "note {note:?} opens with a date and no time: leave the date out and qctl writes the minute it was taken, or open it with the full \"YYYY-MM-DD HH:MM\""
+                "note {note:?} opens with a date but not with \"YYYY-MM-DD HH:MM\": leave the date out and qctl writes the minute it was taken, or open it with that full minute, a space between the day and the time"
             ),
             Opening::Text => Ok(format!("{minute}, {note}")),
         })
@@ -122,7 +123,7 @@ pub(crate) fn notes(notes: &[String], moment: OffsetDateTime) -> Result<Vec<Stri
 enum Opening {
     /// A minute that exists: `2026-12-06 15:20`, then anything but a digit.
     Minute,
-    /// A day that exists with no minute after it.
+    /// A day that exists, not followed by a space and a minute that exists.
     Day,
     /// Anything else.
     Text,
@@ -192,6 +193,7 @@ mod tests {
         assert_eq!(opening("2026-12-06 15:205 is not a minute"), Opening::Day);
         assert_eq!(opening("2026-12-06 25:00, no such hour"), Opening::Day);
         assert_eq!(opening("2026-12-06: a day"), Opening::Day);
+        assert_eq!(opening("2026-12-06T15:20, as completed"), Opening::Day);
         assert_eq!(opening("2026-02-31 is no day"), Opening::Text);
         assert_eq!(opening("Version 2026.12 shipped"), Opening::Text);
         assert_eq!(opening("short"), Opening::Text);
