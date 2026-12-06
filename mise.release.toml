@@ -6,3 +6,5 @@
 "packslip:victor-software-house/verctl" = { version = "0.10.0-rc.3", lazy = true, lazy_bins = [
   "ver",
 ] }
+# The release run signs the tarballs into packslip.sigstore.json with this.
+packslip = { version = "1.11.6", lazy = true, lazy_bins = ["packslip"] }
