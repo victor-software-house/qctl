@@ -18,6 +18,16 @@ The stamp SHALL carry no offset of its own.
 - **WHEN** `qctl add -t t -s s -o o -a a -n "First."` runs on a ledger that declares `style: {timezone: "+05:30"}`
 - **THEN** the new row's note opens with the minute the verb ran in `+05:30`, followed by `, First.`
 
+### Requirement: An empty note is refused
+
+`qctl add` and `qctl edit` SHALL refuse a note whose text is empty or only whitespace, before stamping it, and SHALL write nothing.
+
+#### Scenario: An empty note is refused
+
+- **WHEN** `qctl edit QCTL-001 -n ""` runs
+- **THEN** it exits non-zero, and the error says the note is empty
+- **AND** `tasks.yaml` is unchanged
+
 ### Requirement: A note that opens with its own minute keeps it
 
 A note text that opens with a full `YYYY-MM-DD HH:MM` that exists, followed by anything but a digit, SHALL be written as given.

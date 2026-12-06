@@ -113,8 +113,11 @@ time is refused. Existing notes are never rewritten.
 
 `style.timezone`, a fixed UTC offset such as `-03:00`, has no default: a
 ledger without it reads, but every verb that writes refuses it and names the
-line to add. `qctl init` writes it from `-z/--timezone`, or from the machine's
-offset now.
+line to add. A ledger with archived rows adds `timezone: "+00:00"`, the zone
+its `completed` stamps were written in; another offset reinterprets them.
+The pre-push hook's `close-from-git` may be the first verb to refuse.
+`qctl init` writes the key from `-z/--timezone`, or from the machine's offset
+now.
 
 ## Mutate
 

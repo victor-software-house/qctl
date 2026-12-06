@@ -7,11 +7,11 @@
 
 use std::path::Path;
 
-use anyhow::{Context, Result, bail};
+use anyhow::{Context, Result, bail, ensure};
 use time::macros::format_description;
 use time::{Date, OffsetDateTime, PrimitiveDateTime, UtcOffset};
 
-use crate::schema::Style;
+use crate::schema::Ledger;
 
 /// The offset a ledger's stamps are written in. A ledger that declares none
 /// still reads, but nothing may write a stamp into it.
@@ -20,16 +20,41 @@ use crate::schema::Style;
 ///
 /// Fails when the ledger has no `style.timezone`, naming the key and the line
 /// to add, or when the value is not an offset from UTC.
-pub(crate) fn zone(path: &Path, style: &Style) -> Result<UtcOffset> {
-    let Some(zone) = style.timezone.as_deref() else {
-        let here = UtcOffset::current_local_offset().unwrap_or(UtcOffset::UTC);
+pub(crate) fn zone(path: &Path, ledger: &Ledger) -> Result<UtcOffset> {
+    let Some(zone) = ledger.style.timezone.as_deref() else {
         bail!(
-            "{path} declares no style.timezone, the UTC offset qctl writes its stamps in: add the line `timezone: \"{here}\"` under `style:`, starting that block if the file has none",
+            "{path} declares no style.timezone, the UTC offset qctl writes its stamps in: {hint}",
             path = path.display(),
-            here = offset_text(here)?,
+            hint = missing_zone_hint(ledger)?,
         );
     };
     offset(zone)
+}
+
+/// The line a ledger without a zone should add, and why.
+///
+/// Before `style.timezone` had to be declared, a ledger that left it out
+/// wrote `completed` in `+00:00`. An archive with rows holds those stamps,
+/// so any other offset would move every one of them and leave the archive out
+/// of order against the next stamp. A ledger with an empty archive has no
+/// stamp to keep, so the machine's offset is offered when the system reports
+/// one, and an example otherwise.
+fn missing_zone_hint(ledger: &Ledger) -> Result<String> {
+    const LINE: &str = "under `style:`, starting that block if the file has none";
+    if !ledger.archive.is_empty() {
+        return Ok(format!(
+            "add the line `timezone: \"+00:00\"` {LINE}. Its archive's completed stamps were written in +00:00, and any other offset reinterprets every one of them"
+        ));
+    }
+    let Ok(here) = UtcOffset::current_local_offset() else {
+        return Ok(format!(
+            "add a line such as `timezone: \"-03:00\"` {LINE}, with the offset the ledger's stamps should be written in"
+        ));
+    };
+    Ok(format!(
+        "add the line `timezone: \"{here}\"` {LINE}, this machine's offset now, or the offset the ledger's stamps should be written in",
+        here = offset_text(here)?,
+    ))
 }
 
 /// An offset as a ledger spells it: `-03:00`, `+00:00`.
@@ -51,8 +76,7 @@ pub(crate) fn offset(text: &str) -> Result<UtcOffset> {
 ///
 /// # Errors
 ///
-/// Fails when the system does not say, which on Unix includes a process that
-/// already runs more than one thread.
+/// Fails when the system does not report an offset.
 pub(crate) fn machine_offset() -> Result<UtcOffset> {
     UtcOffset::current_local_offset()
         .context("read this machine's UTC offset; pass --timezone, such as -03:00")
@@ -100,20 +124,26 @@ pub(crate) fn completed(moment: OffsetDateTime) -> Result<String> {
 ///
 /// # Errors
 ///
-/// Fails on a note that opens with a date but not with `YYYY-MM-DD HH:MM`, or
-/// when the minute does not format.
+/// Fails on an empty note, on a note that opens with a date but not with
+/// `YYYY-MM-DD HH:MM`, or when the minute does not format.
 pub(crate) fn notes(notes: &[String], moment: OffsetDateTime) -> Result<Vec<String>> {
     let minute = moment
         .format(format_description!("[year]-[month]-[day] [hour]:[minute]"))
         .context("format the minute a note was taken")?;
     notes
         .iter()
-        .map(|note| match opening(note) {
+        .map(|note| {
+            ensure!(
+                !note.trim().is_empty(),
+                "a note is empty: pass its text after -n/--note"
+            );
+            match opening(note) {
             Opening::Minute => Ok(note.clone()),
             Opening::Day => bail!(
                 "note {note:?} opens with a date but not with \"YYYY-MM-DD HH:MM\": leave the date out and qctl writes the minute it was taken, or open it with that full minute, a space between the day and the time"
             ),
             Opening::Text => Ok(format!("{minute}, {note}")),
+            }
         })
         .collect()
 }
@@ -185,6 +215,15 @@ mod tests {
         let moment = datetime!(2026-12-06 18:20 UTC);
         let error = notes(&["2026-12-06, the dream job failed".to_owned()], moment).unwrap_err();
         assert!(error.to_string().contains("YYYY-MM-DD HH:MM"), "{error}");
+    }
+
+    #[test]
+    fn an_empty_note_is_refused_before_it_is_stamped() {
+        let moment = datetime!(2026-12-06 18:20 UTC);
+        for empty in ["", "   "] {
+            let error = notes(&[empty.to_owned()], moment).unwrap_err();
+            assert!(error.to_string().contains("a note is empty"), "{error}");
+        }
     }
 
     #[test]

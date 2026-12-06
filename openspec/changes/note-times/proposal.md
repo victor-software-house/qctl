@@ -46,4 +46,7 @@ Queue row: `QCTL-067` names this change.
    It adds no direct dependency.
 3. Schema: `schema/tasks.schema.json` drops the `+00:00` default of `timezone`.
 4. Contracts: `src/instructions.md`, `skills/qctl/SKILL.md`, the templates under `.ctl/operator/`, and `AGENTS.md`.
-5. Consumers: each ledger without `style.timezone` adds `timezone: "-03:00"`, or its own offset, under `style:` once, in the pull request that takes the release.
+5. Consumers: each ledger without `style.timezone` adds one line under `style:`, in the pull request that takes the release.
+   A ledger with archived rows adds `timezone: "+00:00"`, the zone its `completed` stamps were written in, because another offset reinterprets them and `check` then reports the archive out of order.
+   A ledger with an empty archive adds the offset its stamps should be written in.
+   Where the pre-push hook runs `close-from-git`, the first refusal can come from that hook.

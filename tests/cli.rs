@@ -156,6 +156,56 @@ fn check_takes_an_old_note_without_a_time() {
     "}));
 }
 
+/// A ledger that left out `style.timezone` wrote `completed` in `+00:00`, the
+/// old default. With archived rows, the refusal asks for that offset, since
+/// any other one would misread every stamp already written.
+#[test]
+fn a_ledger_with_archived_rows_and_no_zone_is_told_to_keep_utc() {
+    let ledger = indoc! {"
+        schema_version: 6
+        prefix: QCTL
+        active: QCTL-002
+        queue:
+          - id: QCTL-002
+            title: t
+            scope: s
+            outcome: o
+            blocked_by: []
+            acceptance:
+              - a
+        archive:
+          - id: QCTL-001
+            title: done
+            scope: s
+            completed: 2026-12-06T18:00:00
+            outcome: o
+            evidence: [landed]
+        horizon: []
+    "};
+    let dir = LedgerDir::empty();
+    dir.write(ledger);
+    let path = dir.path.to_string_lossy();
+    for args in [
+        ["add", "-t", "t", "-s", "s", "-o", "o", "-a", "a"].as_slice(),
+        ["archive", "QCTL-002", "-e", "Done."].as_slice(),
+    ] {
+        let mut argv = args.to_vec();
+        argv.extend(["-f", &path]);
+        let output = qctl(&argv);
+        assert!(!output.status.success(), "{args:?} was accepted");
+        let error = stderr(&output);
+        assert!(
+            error.contains(r#"add the line `timezone: "+00:00"`"#),
+            "{args:?}: {error}"
+        );
+        assert!(
+            error.contains("reinterprets every one of them"),
+            "{args:?}: {error}"
+        );
+        assert_eq!(dir.read(), ledger, "{args:?}");
+    }
+}
+
 #[test]
 fn init_refuses_overwrite_without_force() {
     let dir = LedgerDir::empty();

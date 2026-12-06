@@ -360,16 +360,20 @@ fn a_note_opens_with_the_minute_it_was_added_in_the_ledgers_zone() {
 
 /// A note that already opens with its minute keeps it, also with a zone word
 /// after that minute. One that opens with a day and no time is refused, and
-/// nothing is written.
+/// so is an empty one, which would otherwise hold only the stamp; nothing is
+/// written.
 #[test]
 fn a_note_keeps_its_own_minute_and_a_day_alone_is_refused() {
     let dir = LedgerDir::empty();
     let ledger = common::queued(QUEUED);
     dir.write(&ledger);
     let path = dir.path.to_string_lossy();
-    for note in [
-        "2026-12-06, the dream job failed",
-        "2026-12-06: the dream job failed",
+    let dated = r#"opens with a date but not with "YYYY-MM-DD HH:MM""#;
+    for (note, refusal) in [
+        ("2026-12-06, the dream job failed", dated),
+        ("2026-12-06: the dream job failed", dated),
+        ("", "a note is empty"),
+        ("   ", "a note is empty"),
     ] {
         for args in [
             [
@@ -383,8 +387,7 @@ fn a_note_keeps_its_own_minute_and_a_day_alone_is_refused() {
             let output = qctl(&argv);
             assert!(!output.status.success(), "{args:?} was accepted");
             let error = stderr(&output);
-            assert!(error.contains("opens with a date but not with"), "{error}");
-            assert!(error.contains("YYYY-MM-DD HH:MM"), "{error}");
+            assert!(error.contains(refusal), "{args:?}: {error}");
             assert_eq!(dir.read(), ledger);
         }
     }
