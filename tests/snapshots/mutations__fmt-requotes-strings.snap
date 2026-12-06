@@ -6,8 +6,10 @@ description: qctl fmt
  # yaml-language-server: $schema=./schema/tasks.schema.json
  schema_version: 6
 -prefix: "DEMO"
--active: 'DEMO-001'
 +prefix: DEMO
+ style:
+   timezone: "+00:00"
+-active: 'DEMO-001'
 +active: DEMO-001
  queue:
    - id: DEMO-001

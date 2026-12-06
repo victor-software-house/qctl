@@ -70,20 +70,26 @@ fn a_verb_changes_only_what_it_must(
         stderr(&checked)
     );
 
-    // The instant `archive` and `close-from-openspec` stamp is the one value a
-    // case cannot pin, so it is the one held loosely — on a line that verb
-    // wrote, in a case that runs it.
+    // The instant `archive` and `close-from-openspec` stamp, and the minute
+    // `add` and `edit` open a note with, are the values a case cannot pin, so
+    // they are the ones held loosely — on a line that verb wrote, in a case
+    // that runs it.
     // `fmt` only ever moves a stamp somebody else wrote, and a filter that
     // could not tell the difference would stop asserting the value it moved.
-    let stamped = argv
-        .first()
-        .is_some_and(|verb| verb == "archive" || verb == "close-from-openspec");
+    let verb = argv.first().map(String::as_str);
+    let filters = match verb {
+        Some("archive" | "close-from-openspec") => vec![(
+            r"(?m)^(\+\s*completed: )\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$",
+            "${1}[NOW]",
+        )],
+        Some("add" | "edit") => vec![(
+            r#"(?m)^(\+\s*- ['"]?)\d{4}-\d{2}-\d{2} \d{2}:\d{2}, "#,
+            "${1}[NOW], ",
+        )],
+        _ => Vec::new(),
+    };
     insta::with_settings!({
-        filters => if stamped {
-            vec![(r"(?m)^(\+\s*completed: )\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$", "${1}[NOW]")]
-        } else {
-            Vec::new()
-        },
+        filters => filters,
         description => format!("qctl {line}"),
         omit_expression => true,
     }, {

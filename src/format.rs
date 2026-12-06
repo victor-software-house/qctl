@@ -19,6 +19,7 @@ use ctl_core::input::Input;
 use crate::cli::FmtArgs;
 use crate::document::{Document, KeyShape, must_still_parse, rename_row_keys};
 use crate::ledger::{Ledger, checked, resolve_path, schema_version};
+use crate::mutate::stamp;
 use crate::report::Report;
 use crate::schema::{ArchiveOrder, ArchivedTask, RowSpacing, Section, Style, VERSION};
 
@@ -230,7 +231,8 @@ fn push_blank(out: &mut String, blank_run: &mut usize, after_key: bool) {
 /// # Errors
 ///
 /// Fails when the file cannot be read or written, when an older file cannot
-/// be upgraded, when the ledger is not
+/// be upgraded, when a run that writes finds no `style.timezone`, when the
+/// ledger is not
 /// [`checked`], or when it cannot be
 /// [`normalized`].
 pub fn run(args: &FmtArgs) -> Result<Report> {
@@ -238,6 +240,9 @@ pub fn run(args: &FmtArgs) -> Result<Report> {
     let original = fs::read_to_string(&path).with_context(|| format!("read {}", path.display()))?;
     let source = upgrade(&original)?;
     let ledger = checked(&Input::new(path.display().to_string(), source.as_str()))?;
+    if !args.check {
+        stamp::zone(&path, &ledger.style)?;
+    }
     let wanted = normalized(&source, &ledger)?;
 
     if original == wanted {

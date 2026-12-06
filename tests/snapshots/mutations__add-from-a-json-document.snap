@@ -6,6 +6,8 @@ description: qctl add --input tests/fixtures/mutations/add-from-a-json-document/
  # yaml-language-server: $schema=./schema/tasks.schema.json
  schema_version: 6
  prefix: DEMO
+ style:
+   timezone: "+00:00"
  active: null
 -queue: []
 +queue:
@@ -18,6 +20,6 @@ description: qctl add --input tests/fixtures/mutations/add-from-a-json-document/
 +      - It holds.
 +      - It holds twice.
 +    notes:
-+      - The evidence lives here.
++      - [NOW], The evidence lives here.
  archive: []
  horizon: []

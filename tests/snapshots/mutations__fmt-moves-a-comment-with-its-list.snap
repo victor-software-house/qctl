@@ -8,6 +8,7 @@ description: qctl fmt
  prefix: DEMO
  
  style:
+   timezone: "+00:00"
    section_order: [queue, horizon, archive]
  
  active: null

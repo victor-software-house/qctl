@@ -37,7 +37,7 @@ The `--` in `#USAGE mount` is mise's completion bootstrap.
 
 | Command | Aliases | Purpose |
 |:--|:--|:--|
-| `init` | — | Write a tasks.yaml for a prefix. Does not copy a schema file |
+| `init` | — | Write a tasks.yaml for a prefix and the offset its stamps are written in. Does not copy a schema file |
 | `status` | — | Print the active task and the priority-ordered queue |
 | `check` | — | Validate schema, graph, git trailers, and agreement with `openspec` changes |
 | `add` | — | Add a task to the queue, or to the horizon |
@@ -131,9 +131,18 @@ step. Put the procedure in `plan` and supporting context in `notes`.
 `notes` is an ordered list; each repeated `-n/--note` is one item. Use separate
 items for distinct facts. Every item is one line unless the ledger declares
 `style.list_items: auto`, so a note holding a line break is refused: pass each
-line as its own `-n/--note`. Follow a note's date with a comma, not a colon,
-so it stays unquoted; do not rewrite existing notes for this. Qctl does not
-mechanically wrap sentences.
+line as its own `-n/--note`. Qctl does not mechanically wrap sentences.
+
+`add` and `edit` open each note with the minute it is added, in the ledger's
+`style.timezone`, followed by a comma: `2026-12-06 15:20, found in review`.
+Do not type the date. A note that opens with its own `YYYY-MM-DD HH:MM` keeps
+it, also with a zone word after it, and a note that opens with a date and no
+time is refused. Existing notes are never rewritten.
+
+`style.timezone`, a fixed UTC offset such as `-03:00`, has no default: a
+ledger without it reads, but every verb that writes refuses it and names the
+line to add. `qctl init` writes it from `-z/--timezone`, or from the machine's
+offset now.
 
 ## Mutate
 

@@ -97,7 +97,8 @@ pub struct Ledger {
     pub prefix: String,
 
     /// How this ledger is written. A file that says nothing here gets the
-    /// defaults, which are the shape qctl already wrote.
+    /// defaults, which are the shape qctl already wrote, and no
+    /// `timezone`, which every verb that writes needs.
     #[serde(default)]
     #[garde(dive)]
     pub style: Style,
@@ -310,27 +311,35 @@ pub struct HorizonTask {
 
 /// How a ledger is written, declared by the ledger itself.
 ///
-/// Every option has a default, so a file with no `style` block is valid. The
-/// first options default to what qctl already wrote. [`Style::list_items`]
-/// and [`Style::quotes`] default to one line per item and yamled's choice of
-/// quotes, which changes the shape of a ledger written before them; its first
-/// `qctl fmt` brings it into that shape. `qctl fmt` applies these; a verb
-/// writes any new text in them and, unless [`Style::normalize_on_write`] says
-/// otherwise, leaves the rest of the file alone.
+/// Every option but [`Style::timezone`] has a default, so a file with no
+/// `style` block is valid, though no verb writes to it until it names its
+/// zone. The first options default to what qctl already wrote.
+/// [`Style::list_items`] and [`Style::quotes`] default to one line per item and
+/// yamled's choice of quotes, which changes the shape of a ledger written
+/// before them; its first `qctl fmt` brings it into that shape. `qctl fmt`
+/// applies these; a verb writes any new text in them and, unless
+/// [`Style::normalize_on_write`] says otherwise, leaves the rest of the file
+/// alone.
 ///
 /// This is meant to grow. A new option is a new field with a default, so
 /// `schema_version` does not move.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema, Validate)]
 #[serde(deny_unknown_fields, default)]
 pub struct Style {
-    /// The fixed offset `completed` is written in. Stamps carry no offset of
+    /// The fixed offset qctl writes its stamps in: `completed`, and the
+    /// minute that opens each note a verb adds. Stamps carry no offset of
     /// their own — this is where they say what zone they are.
+    ///
+    /// It has no default. A ledger without it reads, but every verb that
+    /// writes it refuses, naming the line to add; `qctl init` writes it.
     ///
     /// Changing it does not rewrite the stamps already written: nothing records
     /// which zone an existing stamp was taken in, so `fmt` cannot know, and
     /// guessing would move a moment. Change it deliberately, or not at all.
+    #[serde(skip_serializing_if = "Option::is_none")]
     #[garde(pattern(*ZONE))]
-    pub timezone: String,
+    #[schemars(extend("type" = "string"))]
+    pub timezone: Option<String>,
 
     /// The order the lists appear in the file. All three, once each, in
     /// whatever order reads best here.
@@ -372,7 +381,7 @@ pub struct Style {
 impl Default for Style {
     fn default() -> Self {
         Self {
-            timezone: "+00:00".to_owned(),
+            timezone: None,
             section_order: vec![Section::Queue, Section::Archive, Section::Horizon],
             indent: 2,
             archive_order: ArchiveOrder::NewestFirst,

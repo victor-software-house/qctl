@@ -6,6 +6,8 @@ description: "qctl park DEMO-001 --reason research --open \"The fact is missing.
  # yaml-language-server: $schema=./schema/tasks.schema.json
  schema_version: 6
  prefix: DEMO
+ style:
+   timezone: "+00:00"
  active: null
 -queue:
 +queue: []

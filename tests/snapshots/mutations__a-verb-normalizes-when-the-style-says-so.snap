@@ -8,6 +8,7 @@ description: qctl start DEMO-002
  prefix: DEMO
  
  style:
+   timezone: "+00:00"
    normalize_on_write: true
  
 -active: DEMO-001

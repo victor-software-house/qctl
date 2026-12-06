@@ -209,6 +209,20 @@ queue:
     blocked_by: []
     acceptance:
       - rust_declarative_tests is true in .copier-answers.yml and mise run lint:patterns passes with zero errors.
+
+  - id: QCTL-067
+    title: Stamp each note with its minute in the ledger's zone
+    scope: qctl add, edit, init, and fmt
+    outcome: >-
+      A note qctl writes says when it was taken, to the minute, in the zone the
+      ledger declares once. No verb writes a stamp into a ledger that has not declared its
+      zone.
+    blocked_by: []
+    acceptance:
+      - add -n and edit -n open each note with YYYY-MM-DD HH:MM in the offset style.timezone names.
+      - A ledger without style.timezone passes status, check, and show, and every verb that writes it refuses and names the line to add.
+      - qctl init writes style.timezone.
+    plan: openspec/changes/note-times/proposal.md
 horizon:
   - id: QCTL-019
     title: Resolve a foreign blocker instead of only recording it

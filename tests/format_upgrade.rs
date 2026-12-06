@@ -34,6 +34,8 @@ fn fmt_rewrites_v3_scalar_notes_into_a_list() {
     dir.write(indoc! {"
         schema_version: 3
         prefix: QCTL
+        style:
+          timezone: \"+00:00\"
         active: null
         queue:
           - id: QCTL-001
@@ -65,6 +67,8 @@ fn fmt_rewrites_v3_scalar_notes_into_a_list() {
 const SCHEMA_5: &str = indoc! {"
     schema_version: 5
     prefix: QCTL
+    style:
+      timezone: \"+00:00\"
     active: null
     queue: []
     archive: []

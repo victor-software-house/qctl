@@ -102,6 +102,8 @@ pub(crate) fn stderr(output: &Output) -> String {
 pub(crate) const MINIMAL: &str = indoc! {"
     schema_version: 6
     prefix: QCTL
+    style:
+      timezone: \"+00:00\"
     active: null
     queue: []
     archive: []
@@ -113,6 +115,8 @@ pub(crate) fn queued(row: &str) -> String {
     formatdoc! {"
         schema_version: 6
         prefix: QCTL
+        style:
+          timezone: \"+00:00\"
         active: null
         queue:
         {row}
@@ -125,6 +129,8 @@ pub(crate) fn archived(row: &str) -> String {
     formatdoc! {"
         schema_version: 6
         prefix: QCTL
+        style:
+          timezone: \"+00:00\"
         active: null
         queue: []
         archive:
@@ -137,6 +143,8 @@ pub(crate) fn on_the_horizon(row: &str) -> String {
     formatdoc! {"
         schema_version: 6
         prefix: QCTL
+        style:
+          timezone: \"+00:00\"
         active: null
         queue: []
         archive: []

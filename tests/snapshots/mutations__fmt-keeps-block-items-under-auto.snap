@@ -7,6 +7,7 @@ description: qctl fmt
  schema_version: 6
  prefix: DEMO
  style:
+   timezone: "+00:00"
    list_items: auto
  active: DEMO-001
  queue:

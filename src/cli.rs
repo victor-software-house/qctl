@@ -35,7 +35,8 @@ pub struct Cli {
 /// The verbs.
 #[derive(Debug, Subcommand)]
 pub enum Command {
-    /// Write a tasks.yaml for a prefix. Does not copy a schema file.
+    /// Write a tasks.yaml for a prefix and the offset its stamps are written
+    /// in. Does not copy a schema file.
     Init(InitArgs),
     /// Print the active task and the priority-ordered queue.
     Status(LedgerArgs),
@@ -171,6 +172,11 @@ pub struct InitArgs {
     /// Overwrite an existing ledger.
     #[arg(short = 'F', long)]
     pub force: bool,
+    /// The fixed UTC offset the ledger's stamps are written in, such as
+    /// `-03:00`, written as `style.timezone`. Without it, this machine's
+    /// offset now.
+    #[arg(short = 'z', long)]
+    pub timezone: Option<String>,
 }
 
 /// Arguments of `qctl add`.
@@ -196,7 +202,10 @@ pub struct AddArgs {
     #[arg(short = 'P', long)]
     pub patch: Option<String>,
     /// Repeatable note item, one line each unless the ledger's
-    /// `style.list_items` is `auto`.
+    /// `style.list_items` is `auto`. qctl opens it with the minute it is
+    /// added, in the ledger's `style.timezone`: `2026-12-06 15:20, text`. A
+    /// note that opens with its own `YYYY-MM-DD HH:MM` keeps it, and one that
+    /// opens with a date and no time is refused.
     #[arg(short = 'n', long = "note")]
     pub note: Vec<String>,
     /// Repeatable blocker id. Each must sit earlier than the new row.
@@ -338,7 +347,10 @@ pub struct EditArgs {
     #[arg(short = 'a', long = "acceptance")]
     pub acceptance: Vec<String>,
     /// Repeatable note item to append, one line each unless the ledger's
-    /// `style.list_items` is `auto`.
+    /// `style.list_items` is `auto`. qctl opens it with the minute it is
+    /// added, in the ledger's `style.timezone`: `2026-12-06 15:20, text`. A
+    /// note that opens with its own `YYYY-MM-DD HH:MM` keeps it, and one that
+    /// opens with a date and no time is refused.
     #[arg(short = 'n', long = "note")]
     pub note: Vec<String>,
     /// Repeatable URI to append.
