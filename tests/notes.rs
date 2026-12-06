@@ -7,6 +7,8 @@ mod common;
 use common::{LedgerDir, qctl, stderr};
 use ctl_core::input::Input;
 use indoc::indoc;
+use time::OffsetDateTime;
+use time::macros::offset;
 
 #[test]
 fn every_note_is_written_on_its_own_line() {
@@ -26,15 +28,15 @@ fn every_note_is_written_on_its_own_line() {
         "-a",
         "Done: every row passes",
         "-n",
-        "Short context.",
+        "2026-10-15 09:00, Short context.",
         "-n",
-        "2026-10-15: found in review",
+        "2026-10-15 09:00: found in review",
         "-n",
-        "2026-10-15, found in review",
+        "2026-10-15 09:00 BRT, found in review",
         "-n",
-        "2026-10-15: it's blocked on review",
+        "2026-10-15 09:00: it's blocked on review",
         "-n",
-        "Done: every row passes",
+        "2026-10-15 09:00, Done: every row passes",
     ]);
     assert!(output.status.success(), "{}", stderr(&output));
     let body = dir.read();
@@ -46,11 +48,11 @@ fn every_note_is_written_on_its_own_line() {
         "    acceptance:",
         "      - 'Done: every row passes'",
         "    notes:",
-        "      - Short context.",
-        "      - '2026-10-15: found in review'",
-        "      - 2026-10-15, found in review",
-        r#"      - "2026-10-15: it's blocked on review""#,
-        "      - 'Done: every row passes'",
+        "      - 2026-10-15 09:00, Short context.",
+        "      - '2026-10-15 09:00: found in review'",
+        "      - 2026-10-15 09:00 BRT, found in review",
+        r#"      - "2026-10-15 09:00: it's blocked on review""#,
+        "      - '2026-10-15 09:00, Done: every row passes'",
     ];
     assert_eq!(
         written.get(..expected.len()),
@@ -97,15 +99,15 @@ fn the_automatic_layout_keeps_line_breaks() {
     dir.write(AUTO);
     let path = dir.path.to_string_lossy();
     let notes = [
-        "Short context.",
-        "Source: the colon stays readable.",
+        "2026-10-15 09:00, Short context.",
+        "2026-10-15 09:00, Source: the colon stays readable.",
         // ast-grep-ignore: no-escaped-newline -- TODO(QCTL-064)
-        "First intentional line.\nSecond intentional line.\n\nNext paragraph.",
+        "2026-10-15 09:00, First intentional line.\nSecond intentional line.\n\nNext paragraph.",
         // ast-grep-ignore: no-escaped-newline -- TODO(QCTL-064)
-        "  Indented first line.\nPlain second line.",
-        "one trailing\n",
+        "2026-10-15 09:00, Plain first line.\n  Indented second line.",
+        "2026-10-15 09:00, one trailing\n",
         // ast-grep-ignore: no-escaped-newline -- TODO(QCTL-064)
-        "two trailing\n\n",
+        "2026-10-15 09:00, two trailing\n\n",
     ];
     let mut argv = vec![
         "add", "-f", &path, "-t", "t", "-s", "s", "-o", "o", "-a", "a",
@@ -120,16 +122,16 @@ fn the_automatic_layout_keeps_line_breaks() {
         .collect();
     let expected = [
         "    notes:",
-        "      - Short context.",
-        "      - 'Source: the colon stays readable.'",
+        "      - 2026-10-15 09:00, Short context.",
+        "      - '2026-10-15 09:00, Source: the colon stays readable.'",
         "      - |-",
-        "        First intentional line.",
+        "        2026-10-15 09:00, First intentional line.",
         "        Second intentional line.",
         "",
         "        Next paragraph.",
-        "      - |2-",
-        "          Indented first line.",
-        "        Plain second line.",
+        "      - |-",
+        "        2026-10-15 09:00, Plain first line.",
+        "          Indented second line.",
     ];
     assert_eq!(
         written.get(..expected.len()),
@@ -150,6 +152,7 @@ fn single_quotes_when_the_ledger_asks() {
         schema_version: 6
         prefix: QCTL
         style:
+          timezone: \"+00:00\"
           quotes: single
         active: null
         queue:
@@ -170,12 +173,12 @@ fn single_quotes_when_the_ledger_asks() {
         "-f",
         &path,
         "-n",
-        "2026-10-15: it's blocked",
+        "2026-10-15 09:00: it's blocked",
     ]);
     assert!(output.status.success(), "{}", stderr(&output));
     let body = dir.read();
     assert!(
-        has_line(&body, "      - '2026-10-15: it''s blocked'"),
+        has_line(&body, "      - '2026-10-15 09:00: it''s blocked'"),
         "{body}"
     );
 }
@@ -186,6 +189,8 @@ fn edit_uses_the_same_item_writer() {
     dir.write(indoc! {"
         schema_version: 6
         prefix: QCTL
+        style:
+          timezone: \"+00:00\"
         active: null
         queue:
           - id: QCTL-001
@@ -207,7 +212,7 @@ fn edit_uses_the_same_item_writer() {
         "-f",
         &path,
         "-n",
-        "Context: added.",
+        "2026-10-15 09:00, Context: added.",
         "-a",
         "It's checked: yes",
     ]);
@@ -215,6 +220,8 @@ fn edit_uses_the_same_item_writer() {
     let expected = indoc! {r#"
         schema_version: 6
         prefix: QCTL
+        style:
+          timezone: "+00:00"
         active: null
         queue:
           - id: QCTL-001
@@ -227,7 +234,7 @@ fn edit_uses_the_same_item_writer() {
               - "It's checked: yes"
             notes:
               - Existing.
-              - 'Context: added.'
+              - '2026-10-15 09:00, Context: added.'
         archive: []
         horizon: []
     "#};
@@ -243,6 +250,8 @@ fn fmt_keeps_every_value_and_settles() {
     dir.write(indoc! {r#"
         schema_version: 6
         prefix: "QCTL"
+        style:
+          timezone: "+00:00"
         active: QCTL-001
         queue:
           - id: QCTL-001
@@ -305,6 +314,104 @@ fn fmt_keeps_every_value_and_settles() {
     assert_eq!(dir.read(), once);
 }
 
+/// A note `add` or `edit` writes opens with the minute it was added, in the
+/// zone the ledger declares. The zone here is 5 hours 30 minutes east, so a
+/// stamp taken in UTC or in the machine's zone would not match.
+#[test]
+fn a_note_opens_with_the_minute_it_was_added_in_the_ledgers_zone() {
+    let dir = LedgerDir::empty();
+    dir.write(&common::queued(QUEUED).replace(r#"timezone: "+00:00""#, r#"timezone: "+05:30""#));
+    let path = dir.path.to_string_lossy();
+    let zone = offset!(+05:30);
+    let before = minute(OffsetDateTime::now_utc().to_offset(zone));
+    for args in [
+        [
+            "add",
+            "-t",
+            "t",
+            "-s",
+            "s",
+            "-o",
+            "o",
+            "-a",
+            "a",
+            "-n",
+            "Added by add.",
+        ]
+        .as_slice(),
+        ["edit", "QCTL-001", "-n", "Added by edit."].as_slice(),
+    ] {
+        let mut argv = args.to_vec();
+        argv.extend(["-f", &path]);
+        let output = qctl(&argv);
+        assert!(output.status.success(), "{}", stderr(&output));
+    }
+    let after = minute(OffsetDateTime::now_utc().to_offset(zone));
+    let body = dir.read();
+    for note in ["Added by add.", "Added by edit."] {
+        assert!(
+            [&before, &after]
+                .iter()
+                .any(|taken| has_line(&body, &format!("      - {taken}, {note}"))),
+            "{body}"
+        );
+    }
+}
+
+/// A note that already opens with its minute keeps it, also with a zone word
+/// after that minute. One that opens with a day and no time is refused, and
+/// nothing is written.
+#[test]
+fn a_note_keeps_its_own_minute_and_a_day_alone_is_refused() {
+    let dir = LedgerDir::empty();
+    let ledger = common::queued(QUEUED);
+    dir.write(&ledger);
+    let path = dir.path.to_string_lossy();
+    for note in [
+        "2026-12-06, the dream job failed",
+        "2026-12-06: the dream job failed",
+    ] {
+        for args in [
+            [
+                "add", "-t", "t", "-s", "s", "-o", "o", "-a", "a", "-n", note,
+            ]
+            .as_slice(),
+            ["edit", "QCTL-001", "-n", note].as_slice(),
+        ] {
+            let mut argv = args.to_vec();
+            argv.extend(["-f", &path]);
+            let output = qctl(&argv);
+            assert!(!output.status.success(), "{args:?} was accepted");
+            let error = stderr(&output);
+            assert!(error.contains("opens with a date and no time"), "{error}");
+            assert!(error.contains("YYYY-MM-DD HH:MM"), "{error}");
+            assert_eq!(dir.read(), ledger);
+        }
+    }
+
+    let kept = [
+        "2026-11-30 09:05, measured before the upgrade",
+        "2026-11-30 09:05 BRT, measured before the upgrade",
+    ];
+    let output = qctl(&[
+        "edit", "QCTL-001", "-f", &path, "-n", kept[0], "-n", kept[1],
+    ]);
+    assert!(output.status.success(), "{}", stderr(&output));
+    assert_eq!(strings(&row(&dir.read())["notes"]), kept);
+}
+
+/// `YYYY-MM-DD HH:MM`, the way a note's stamp is written.
+fn minute(moment: OffsetDateTime) -> String {
+    format!(
+        "{:04}-{:02}-{:02} {:02}:{:02}",
+        moment.year(),
+        u8::from(moment.month()),
+        moment.day(),
+        moment.hour(),
+        moment.minute()
+    )
+}
+
 fn has_line(body: &str, wanted: &str) -> bool {
     body.lines().any(|line| line == wanted)
 }
@@ -340,6 +447,7 @@ const AUTO: &str = indoc! {"
     schema_version: 6
     prefix: QCTL
     style:
+      timezone: \"+00:00\"
       list_items: auto
     active: null
     queue: []

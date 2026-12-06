@@ -30,6 +30,12 @@ Rust policy CLI for in-repo `tasks.yaml` work queues.
   A rule that both `check` and the verbs must agree on is stated
   once, as a `#[garde(...)]` attribute — schemars reads those, so a second
   `#[schemars(...)]` copy is drift waiting to happen.
+- Every stamp qctl writes goes through `src/mutate/stamp.rs`: `completed`, and the
+  minute `add` and `edit` open each note with. `style.timezone` has no
+  default, and `mutate::write` and `fmt` refuse a ledger without it, so no
+  verb writes a stamp in a zone nobody chose; reads never ask for it. Each
+  stamping function takes the moment it writes, so a unit test names that
+  moment, and the mutation snapshots hold only a verb's own stamp loosely.
 - Mutations rewrite only the lines they change (QCTL-002). Each scenario in
   `tests/fixtures/mutations/` records what the verb wrote as one marked-up
   file: `-` removed, `+` added. When a change to that output is intended,

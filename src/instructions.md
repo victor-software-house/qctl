@@ -19,7 +19,7 @@ The `--` in `#USAGE mount` is mise's completion bootstrap.
 
 | Command | Aliases | Purpose |
 |:--|:--|:--|
-| `init` | — | Write a tasks.yaml for a prefix. Does not copy a schema file |
+| `init` | — | Write a tasks.yaml for a prefix and the offset its stamps are written in. Does not copy a schema file |
 | `status` | — | Print the active task and the priority-ordered queue |
 | `check` | — | Validate schema, graph, git trailers, and agreement with `openspec` changes |
 | `add` | — | Add a task to the queue, or to the horizon |
@@ -160,20 +160,31 @@ refused, so pass each line as its own `-n/--note`. Under `list_items: auto`, suc
 a note is written as one `|-` literal block. Qctl never inserts mechanical line
 breaks mid-sentence.
 
-Follow a note's date with a comma, not a colon: `2026-10-15, found in review`
-stays plain, while a colon followed by a space, or a space followed by `#`,
-forces YAML quotes. Do not rewrite existing note text for this.
+`add` and `edit` open each `-n/--note` with the minute it is added, in the
+ledger's `style.timezone`, followed by a comma, not a colon:
+`2026-12-06 15:20, found in review`. Do not type the date. A note that already
+opens with a full `YYYY-MM-DD HH:MM`, such as a reading taken earlier, keeps
+that minute, and a zone word after it, such as `2026-12-06 15:20 BRT`, stays
+as written. A note that opens with a date and no time is refused. Notes
+already in a ledger are never rewritten or checked for a stamp.
+
+Inside a note, a colon followed by a space, or a space followed by `#`,
+forces YAML quotes, so prefer a comma. Do not rewrite existing note text for
+this.
 
 ## Style
 
-A ledger declares how it is written, under `style`. Every option is optional,
-so a file with no `style` block is valid. Most defaults are what qctl already
-wrote. `list_items` and `quotes` change the shape of a ledger written before
+A ledger declares how it is written, under `style`. Every option but
+`timezone` has a default, so a file with no `style` block is valid and reads,
+but every verb that writes it, `fmt` included, refuses until it declares
+`timezone`. The refusal names the line to add, such as `timezone: "-03:00"`
+under `style:`. `qctl init` writes it from `-z/--timezone`, or from the
+machine's offset now. Most defaults are what qctl already wrote. `list_items` and `quotes` change the shape of a ledger written before
 them; its first `qctl fmt` brings it into that shape.
 
 | Option | Default | What it decides |
 |:--|:--|:--|
-| `timezone` | `+00:00` | The offset `completed` is written in. Stamps carry no offset of their own. |
+| `timezone` | none, and a verb that writes needs it | The fixed UTC offset, such as `-03:00`, that `completed` and the minute opening each new note are written in. Stamps carry no offset of their own. |
 | `section_order` | `[queue, archive, horizon]` | The order the three lists appear in. |
 | `indent` | `2` | How far a row sits under its list's key. |
 | `archive_order` | `newest_first` | Whether `fmt` sorts the archive or leaves it as written. |

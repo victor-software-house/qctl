@@ -6,6 +6,8 @@ description: "qctl add --title \"Teach it to write\" --scope demo --outcome \"Th
  # yaml-language-server: $schema=./schema/tasks.schema.json
  schema_version: 6
  prefix: DEMO
+ style:
+   timezone: "+00:00"
  active: null
 -queue: []
 +queue:

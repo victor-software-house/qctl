@@ -8,6 +8,7 @@ description: qctl fmt
  prefix: DEMO
  
  style:
+   timezone: "+00:00"
    indent: 2
  
  active: DEMO-001

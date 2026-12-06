@@ -20,6 +20,8 @@ fn ledger(active: &str, queue: &str, archive: &str, horizon: &str) -> String {
     formatdoc! {"
         schema_version: 6
         prefix: DEMO
+        style:
+          timezone: \"+00:00\"
         active: {active}
         queue:{queue}
         archive:{archive}
@@ -381,6 +383,8 @@ fn fmt_upgrades_schema_4_by_one_line() {
     let body = indoc! {"
         schema_version: 4
         prefix: DEMO
+        style:
+          timezone: \"+00:00\"
         active: null
         queue: []
         archive: []

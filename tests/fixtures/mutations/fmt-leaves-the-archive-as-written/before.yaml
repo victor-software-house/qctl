@@ -2,6 +2,7 @@
 schema_version: 6
 prefix: DEMO
 style:
+  timezone: "+00:00"
   archive_order: as_written
 
 active: null

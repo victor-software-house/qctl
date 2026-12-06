@@ -1,11 +1,13 @@
 ---
 source: tests/mutations.rs
-description: "qctl add --title \"Write it on one line\" --scope demo --outcome \"Every item is one line.\" --acceptance \"Done: every row passes\" --acceptance \"It's checked\" --note \"2026-10-15: found in review\" --note \"2026-10-15, found in review\" --note \"It's blocked: on review\" --note \"Done: every row passes\""
+description: "qctl add --title \"Write it on one line\" --scope demo --outcome \"Every item is one line.\" --acceptance \"Done: every row passes\" --acceptance \"It's checked\" --note \"2026-10-15 09:00: found in review\" --note \"2026-10-15 09:00 BRT, found in review\" --note \"It's blocked: on review\" --note \"Done: every row passes\""
 ---
 # -1 +14
  # yaml-language-server: $schema=./schema/tasks.schema.json
  schema_version: 6
  prefix: DEMO
+ style:
+   timezone: "+00:00"
  active: null
 -queue: []
 +queue:
@@ -18,9 +20,9 @@ description: "qctl add --title \"Write it on one line\" --scope demo --outcome \
 +      - 'Done: every row passes'
 +      - It's checked
 +    notes:
-+      - '2026-10-15: found in review'
-+      - 2026-10-15, found in review
-+      - "It's blocked: on review"
-+      - 'Done: every row passes'
++      - '2026-10-15 09:00: found in review'
++      - 2026-10-15 09:00 BRT, found in review
++      - "[NOW], It's blocked: on review"
++      - '[NOW], Done: every row passes'
  archive: []
  horizon: []

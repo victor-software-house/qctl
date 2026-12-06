@@ -31,6 +31,8 @@ fn repo() -> TempDir {
         indoc! {"
             schema_version: 6
             prefix: CTC
+            style:
+              timezone: \"+00:00\"
             active: CTC-001
             queue:
               - id: CTC-001

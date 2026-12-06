@@ -23,6 +23,140 @@ fn init_writes_ledger_without_schema_copy() {
 }
 
 #[test]
+fn init_writes_the_offset_it_is_given() {
+    let dir = LedgerDir::empty();
+    let path = dir.path.to_string_lossy();
+    let output = qctl(&["init", "-p", "frk", "-z", "+05:30", "-f", &path]);
+    assert!(output.status.success(), "{}", stderr(&output));
+    let body = dir.read();
+    assert!(
+        body.contains(indoc! {r#"
+            style:
+              timezone: "+05:30"
+        "#}),
+        "{body}"
+    );
+}
+
+/// Without `--timezone`, `init` writes the machine's offset, and the ledger
+/// it writes takes a note straight away.
+#[test]
+fn init_writes_this_machines_offset_without_one() {
+    let dir = LedgerDir::empty();
+    let path = dir.path.to_string_lossy();
+    let output = qctl(&["init", "-p", "frk", "-f", &path]);
+    assert!(output.status.success(), "{}", stderr(&output));
+    let body = dir.read();
+    let zone = body
+        .lines()
+        .find_map(|line| line.strip_prefix("  timezone: "))
+        .unwrap_or_else(|| panic!("no timezone in {body}"));
+    let offset = zone.trim_matches('"');
+    assert!(
+        offset.len() == 6 && offset.starts_with(['+', '-']) && offset.get(3..4) == Some(":"),
+        "{zone}"
+    );
+    let added = qctl(&[
+        "add", "-f", &path, "-t", "t", "-s", "s", "-o", "o", "-a", "a", "-n", "First.",
+    ]);
+    assert!(added.status.success(), "{}", stderr(&added));
+}
+
+#[test]
+fn init_refuses_a_zone_that_is_not_an_offset() {
+    let dir = LedgerDir::empty();
+    let path = dir.path.to_string_lossy();
+    let output = qctl(&["init", "-p", "frk", "-z", "America/Sao_Paulo", "-f", &path]);
+    assert!(!output.status.success());
+    assert!(
+        stderr(&output).contains("America/Sao_Paulo is not an offset from UTC"),
+        "{}",
+        stderr(&output)
+    );
+    assert!(!dir.path.exists());
+}
+
+/// A ledger with no `style.timezone` still reads. Every verb that writes it
+/// refuses, names the key and the line to add, and leaves the file as it was.
+#[test]
+fn a_ledger_without_a_zone_reads_and_refuses_every_write() {
+    let ledger = indoc! {"
+        schema_version: 6
+        prefix: QCTL
+        active: QCTL-001
+        queue:
+          - id: QCTL-001
+            title: t
+            scope: s
+            outcome: o
+            blocked_by: []
+            acceptance:
+              - a
+        archive: []
+        horizon: []
+    "};
+    let dir = LedgerDir::empty();
+    dir.write(ledger);
+    let path = dir.path.to_string_lossy();
+    for args in [
+        ["status"].as_slice(),
+        ["check", "--no-git"].as_slice(),
+        ["show", "QCTL-001"].as_slice(),
+    ] {
+        let mut argv = args.to_vec();
+        argv.extend(["-f", &path]);
+        let output = qctl(&argv);
+        assert!(output.status.success(), "{args:?}: {}", stderr(&output));
+    }
+    for args in [
+        ["add", "-t", "t", "-s", "s", "-o", "o", "-a", "a"].as_slice(),
+        ["edit", "QCTL-001", "-t", "New"].as_slice(),
+        ["edit", "QCTL-001", "-n", "A note."].as_slice(),
+        ["archive", "QCTL-001", "-e", "Done."].as_slice(),
+        ["park", "QCTL-001", "-r", "research", "-O", "Later."].as_slice(),
+        ["fmt"].as_slice(),
+    ] {
+        let mut argv = args.to_vec();
+        argv.extend(["-f", &path]);
+        let output = qctl(&argv);
+        assert!(!output.status.success(), "{args:?} was accepted");
+        let error = stderr(&output);
+        assert!(
+            error.contains("declares no style.timezone"),
+            "{args:?}: {error}"
+        );
+        assert!(
+            error.contains(r#"add the line `timezone: ""#),
+            "{args:?}: {error}"
+        );
+        assert_eq!(dir.read(), ledger, "{args:?}");
+    }
+}
+
+#[test]
+fn check_refuses_a_zone_name_in_place_of_an_offset() {
+    common::refused(
+        &MINIMAL.replace(r#"timezone: "+00:00""#, "timezone: America/Sao_Paulo"),
+        "timezone",
+    );
+}
+
+/// An old note keeps passing `check` without a time: no rule reads it back.
+#[test]
+fn check_takes_an_old_note_without_a_time() {
+    common::accepted(&common::queued(indoc! {"
+        - id: QCTL-001
+          title: t
+          scope: s
+          outcome: o
+          blocked_by: []
+          acceptance: [a]
+          notes:
+            - 2026-10-15, found in review
+    "}));
+}
+
+#[test]
 fn init_refuses_overwrite_without_force() {
     let dir = LedgerDir::empty();
     dir.write(MINIMAL);
@@ -52,7 +186,7 @@ fn a_schema_error_from_check_names_its_line() {
     "}));
     assert!(!ok, "{complaint}");
     assert!(
-        complaint.contains("tasks.yaml:5:9: /queue/0/id:"),
+        complaint.contains("tasks.yaml:7:9: /queue/0/id:"),
         "{complaint}"
     );
 }
@@ -85,7 +219,7 @@ fn a_duplicate_key_is_refused_on_its_line() {
     let output = qctl(&["status", "-f", dir.path.to_str().unwrap()]);
     assert!(!output.status.success());
     assert!(
-        stderr(&output).contains("tasks.yaml:7:"),
+        stderr(&output).contains("tasks.yaml:9:"),
         "{}",
         stderr(&output)
     );
@@ -243,6 +377,8 @@ fn fmt_check_names_the_line_and_writes_nothing() {
     let untidy = indoc! {"
         schema_version: 6
         prefix: QCTL
+        style:
+          timezone: \"+00:00\"
         active: null
         queue: []
         archive: []
@@ -279,6 +415,7 @@ fn fmt_check_refuses_a_lost_row_separator() {
         schema_version: 6
         prefix: QCTL
         style:
+          timezone: \"+00:00\"
           row_spacing: blank_line
         active: null
         queue:
@@ -324,6 +461,7 @@ fn fmt_moves_lists_around_a_comment_that_belongs_to_none() {
         schema_version: 6
         prefix: QCTL
         style:
+          timezone: \"+00:00\"
           section_order: [queue, horizon, archive]
         active: null
         queue: []
@@ -340,6 +478,7 @@ fn fmt_moves_lists_around_a_comment_that_belongs_to_none() {
         schema_version: 6
         prefix: QCTL
         style:
+          timezone: \"+00:00\"
           section_order: [queue, horizon, archive]
         active: null
         queue: []
@@ -484,6 +623,8 @@ fn add_refuses_a_blocker_that_would_not_sit_earlier() {
     dir.write(indoc! {"
         schema_version: 6
         prefix: QCTL
+        style:
+          timezone: \"+00:00\"
         active: QCTL-001
         queue:
           - id: QCTL-001
@@ -532,6 +673,8 @@ fn add_refuses_to_become_queue_head_while_active_is_set() {
     dir.write(indoc! {"
         schema_version: 6
         prefix: QCTL
+        style:
+          timezone: \"+00:00\"
         active: QCTL-001
         queue:
           - id: QCTL-001
@@ -601,6 +744,8 @@ fn promote_keeps_active_on_the_queue_head() {
     dir.write(indoc! {"
         schema_version: 6
         prefix: QCTL
+        style:
+          timezone: \"+00:00\"
         active: QCTL-001
         queue:
           - id: QCTL-001
@@ -719,6 +864,8 @@ fn park_demotes_a_queued_row_and_writes_a_missing_horizon_key() {
     dir.write(indoc! {"
         schema_version: 6
         prefix: QCTL
+        style:
+          timezone: \"+00:00\"
         active: QCTL-001
         queue:
           - id: QCTL-001
@@ -753,6 +900,8 @@ fn park_reads_its_reason_from_qctl_reason_and_refuses_kind() {
     let body = indoc! {"
         schema_version: 6
         prefix: QCTL
+        style:
+          timezone: \"+00:00\"
         active: null
         queue:
           - id: QCTL-001
@@ -928,6 +1077,8 @@ fn add_to_an_empty_queue_does_not_invent_before() {
     dir.write(indoc! {"
         schema_version: 6
         prefix: QCTL
+        style:
+          timezone: \"+00:00\"
         active: QCTL-099
         queue: []
         archive: []

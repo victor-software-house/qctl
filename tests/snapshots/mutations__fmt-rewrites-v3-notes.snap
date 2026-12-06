@@ -7,6 +7,8 @@ description: qctl fmt
 -schema_version: 3
 +schema_version: 6
  prefix: DEMO
+ style:
+   timezone: "+00:00"
  active: null
  queue:
    - id: DEMO-001

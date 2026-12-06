@@ -14,7 +14,7 @@ use policy::RowKind;
 use crate::cli::{EditArgs, RemoveField};
 use crate::document::Change;
 use crate::ledger::{Ledger, load, resolve_path};
-use crate::mutate;
+use crate::mutate::{self, stamp};
 use crate::report::Report;
 use crate::schema::Style;
 
@@ -30,7 +30,9 @@ use crate::schema::Style;
 /// the row lacks. A queued row may not lose its last acceptance, an archived
 /// row its last evidence, or the active row its place at the front. Last,
 /// `--plan` must name a file next to the ledger, the position must keep every
-/// dependency pointing backward, and the file must write.
+/// dependency pointing backward, and the file must write, which needs the
+/// ledger's `style.timezone`. A note that opens with a date and no time is
+/// refused.
 pub fn run(args: &EditArgs) -> Result<Report> {
     let requested = policy::requested(args);
     ensure!(!requested.is_empty(), "edit needs a field or a position");
@@ -39,12 +41,17 @@ pub fn run(args: &EditArgs) -> Result<Report> {
     mutate::one_line_notes(&ledger.style, &args.note)?;
     let located = locate(&ledger, &args.id)?;
     policy::validate(&requested, located.kind)?;
+    let added_notes = if args.note.is_empty() {
+        Vec::new()
+    } else {
+        stamp::notes(&args.note, stamp::now(stamp::zone(&path, &ledger.style)?))?
+    };
     let row = RowLists::new(&ledger, located);
     let removals = lists::Removals::new(args);
 
     let notes = lists::apply(
         row.notes,
-        &args.note,
+        &added_notes,
         removals.for_field(RemoveField::Note),
         args.reorder_notes.as_deref(),
     )?;

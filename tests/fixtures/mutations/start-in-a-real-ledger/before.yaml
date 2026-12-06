@@ -1,6 +1,8 @@
 # yaml-language-server: $schema=./schema/tasks.schema.json
 schema_version: 6
 prefix: QCTL
+style:
+  timezone: "+00:00"
 active: QCTL-002
 
 queue:

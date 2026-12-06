@@ -5,6 +5,8 @@ description: "qctl archive DEMO-001 --evidence https://example.com/pull/1 --keep
 # -5 +7
  schema_version: 6
  prefix: DEMO
+ style:
+   timezone: "+00:00"
  active: null
 -queue:
 +queue: []

@@ -1,6 +1,8 @@
 //! The verbs that write a ledger: `init`, `add`, `start`, `park`, `promote`,
 //! `archive`, `close-from-git`, and `close-from-openspec`.
 
+pub(crate) mod stamp;
+
 use std::collections::HashSet;
 use std::path::Path;
 use std::{fs, io};
@@ -8,8 +10,6 @@ use std::{fs, io};
 use anyhow::{Context, Result, bail, ensure};
 use ctl_core::input::Input;
 use indoc::formatdoc;
-use time::macros::format_description;
-use time::{OffsetDateTime, UtcOffset};
 
 use crate::cli::{
     AddArgs, ArchiveArgs, CloseFromGitArgs, Disposition, IdArgs, InitArgs, LedgerArgs, ParkArgs,
@@ -27,15 +27,21 @@ use crate::{format, trailers};
 ///
 /// # Errors
 ///
-/// Fails when the prefix does not match `[A-Z][A-Z0-9]{1,7}`, when the file
-/// exists and `--force` is not set, or when the file or its directory cannot
-/// be written.
+/// Fails when the prefix does not match `[A-Z][A-Z0-9]{1,7}`, when
+/// `--timezone` is not an offset from UTC or, without it, this machine's
+/// offset cannot be read, when the file exists and `--force` is not set, or
+/// when the file or its directory cannot be written.
 pub fn init(args: &InitArgs) -> Result<Report> {
     let prefix = args.prefix.to_ascii_uppercase();
     ensure!(
         valid_prefix(&prefix),
         "prefix must match [A-Z][A-Z0-9]{{1,7}}"
     );
+    let zone = match args.timezone.as_deref() {
+        Some(text) => stamp::offset(text)?,
+        None => stamp::machine_offset()?,
+    };
+    let timezone = stamp::offset_text(zone)?;
     let path = resolve_path(&args.ledger);
     if path.exists() && !args.force {
         bail!("{} already exists (pass --force)", path.display());
@@ -50,6 +56,8 @@ pub fn init(args: &InitArgs) -> Result<Report> {
         # yaml-language-server: $schema=https://raw.githubusercontent.com/victor-software-house/qctl/main/schema/tasks.schema.json
         schema_version: {version}
         prefix: {prefix}
+        style:
+          timezone: \"{timezone}\"
         active: null
         queue: []
         archive: []
@@ -100,6 +108,7 @@ fn add_queue(args: &AddArgs) -> Result<Report> {
     let path = resolve_path(&args.ledger);
     let ledger = load(&path)?;
     one_line_notes(&ledger.style, &args.note)?;
+    let notes = stamp::notes(&args.note, stamp::now(stamp::zone(&path, &ledger.style)?))?;
     require_plan(&path, args.plan.as_deref())?;
     let id = next_id(&ledger)?;
     let row = QueuedTask {
@@ -112,7 +121,7 @@ fn add_queue(args: &AddArgs) -> Result<Report> {
         patch: args.patch.clone(),
         plan: args.plan.clone(),
         links: args.links.clone(),
-        notes: args.note.clone(),
+        notes,
     };
 
     let mut ids: Vec<String> = ledger.queue.iter().map(|task| task.id.clone()).collect();
@@ -163,6 +172,7 @@ fn add_horizon(args: &AddArgs) -> Result<Report> {
     let path = resolve_path(&args.ledger);
     let ledger = load(&path)?;
     one_line_notes(&ledger.style, &args.note)?;
+    let notes = stamp::notes(&args.note, stamp::now(stamp::zone(&path, &ledger.style)?))?;
     require_plan(&path, args.plan.as_deref())?;
     let id = next_id(&ledger)?;
     let row = HorizonTask {
@@ -175,7 +185,7 @@ fn add_horizon(args: &AddArgs) -> Result<Report> {
         patch: args.patch.clone(),
         plan: args.plan.clone(),
         links: args.links.clone(),
-        notes: args.note.clone(),
+        notes,
     };
     let mut document = read(&path, &ledger.style)?;
     document.append("horizon", &row)?;
@@ -335,8 +345,8 @@ pub fn promote(args: &PromoteArgs) -> Result<Report> {
 ///
 /// Fails when the ledger does not [`load`], when the id is not queued, when
 /// the row is the last one naming an `openspec` change that is still open and
-/// `--keep-change-open` gives no reason, when the ledger's `timezone` is not
-/// an offset from UTC, or when the file cannot be written.
+/// `--keep-change-open` gives no reason, when the ledger declares no
+/// `style.timezone`, or when the file cannot be written.
 pub fn archive(args: &ArchiveArgs) -> Result<Report> {
     let path = archive_row(args, None)?;
     Ok(Report::Archived {
@@ -368,7 +378,7 @@ fn archive_row(args: &ArchiveArgs, plan: Option<&str>) -> Result<String> {
             id = args.id
         );
     }
-    let now = now_in(&ledger.style.timezone)?;
+    let now = stamp::completed(stamp::now(stamp::zone(&path, &ledger.style)?))?;
 
     let mut changes = vec![
         Change::unset("blocked_by"),
@@ -573,22 +583,6 @@ pub fn close_from_openspec(args: &LedgerArgs) -> Result<Report> {
     })
 }
 
-/// Now, in the zone this ledger declares, written the one way a stamp is
-/// written. No offset: the file says which zone its stamps are in, once.
-fn now_in(zone: &str) -> Result<String> {
-    let offset = UtcOffset::parse(
-        zone,
-        format_description!("[offset_hour sign:mandatory]:[offset_minute]"),
-    )
-    .with_context(|| format!("{zone} is not an offset from UTC"))?;
-    OffsetDateTime::now_utc()
-        .to_offset(offset)
-        .format(format_description!(
-            "[year]-[month]-[day]T[hour]:[minute]:[second]"
-        ))
-        .context("format the moment this row left the queue")
-}
-
 /// The ledger file as a document, written in the style it declares.
 pub(crate) fn read(path: &Path, style: &Style) -> Result<Document> {
     let source = fs::read_to_string(path).with_context(|| path.display().to_string())?;
@@ -615,12 +609,16 @@ pub(crate) fn one_line_notes(style: &Style, notes: &[String]) -> Result<()> {
 /// A ledger whose style asks for it is normalized on the way out. Off by
 /// default, because normalizing touches lines the verb had no business in, and
 /// a diff that shows only the work is worth more than one that is always tidy.
+///
+/// A ledger that declares no `style.timezone` is never written: every verb
+/// that writes reaches this, so none can leave a stamp in a zone nobody chose.
 pub(crate) fn write(path: &Path, document: Document) -> Result<()> {
     let source = document.into_source();
     must_still_parse(&source)?;
     let edited: Ledger = Input::new(path.display().to_string(), source.as_str())
         .parse()
         .context("read back what this verb wrote")?;
+    stamp::zone(path, &edited.style)?;
     let source = if edited.style.normalize_on_write {
         format::normalized(&source, &edited)?
     } else {

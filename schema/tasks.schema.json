@@ -391,7 +391,7 @@
 		},
 		"Style": {
 			"additionalProperties": false,
-			"description": "How a ledger is written, declared by the ledger itself.\n\nEvery option has a default, so a file with no `style` block is valid. The\nfirst options default to what qctl already wrote. [`Style::list_items`]\nand [`Style::quotes`] default to one line per item and yamled's choice of\nquotes, which changes the shape of a ledger written before them; its first\n`qctl fmt` brings it into that shape. `qctl fmt` applies these; a verb\nwrites any new text in them and, unless [`Style::normalize_on_write`] says\notherwise, leaves the rest of the file alone.\n\nThis is meant to grow. A new option is a new field with a default, so\n`schema_version` does not move.",
+			"description": "How a ledger is written, declared by the ledger itself.\n\nEvery option but [`Style::timezone`] has a default, so a file with no\n`style` block is valid, though no verb writes to it until it names its\nzone. The first options default to what qctl already wrote.\n[`Style::list_items`] and [`Style::quotes`] default to one line per item and\nyamled's choice of quotes, which changes the shape of a ledger written\nbefore them; its first `qctl fmt` brings it into that shape. `qctl fmt`\napplies these; a verb writes any new text in them and, unless\n[`Style::normalize_on_write`] says otherwise, leaves the rest of the file\nalone.\n\nThis is meant to grow. A new option is a new field with a default, so\n`schema_version` does not move.",
 			"properties": {
 				"archive_order": {
 					"$ref": "#/$defs/ArchiveOrder",
@@ -442,8 +442,7 @@
 					"uniqueItems": true
 				},
 				"timezone": {
-					"default": "+00:00",
-					"description": "The fixed offset `completed` is written in. Stamps carry no offset of\ntheir own — this is where they say what zone they are.\n\nChanging it does not rewrite the stamps already written: nothing records\nwhich zone an existing stamp was taken in, so `fmt` cannot know, and\nguessing would move a moment. Change it deliberately, or not at all.",
+					"description": "The fixed offset qctl writes its stamps in: `completed`, and the\nminute that opens each note a verb adds. Stamps carry no offset of\ntheir own — this is where they say what zone they are.\n\nIt has no default. A ledger without it reads, but every verb that\nwrites it refuses, naming the line to add; `qctl init` writes it.\n\nChanging it does not rewrite the stamps already written: nothing records\nwhich zone an existing stamp was taken in, so `fmt` cannot know, and\nguessing would move a moment. Change it deliberately, or not at all.",
 					"pattern": "^[+-][0-9]{2}:[0-9]{2}$",
 					"type": "string"
 				}
@@ -510,10 +509,9 @@
 					"queue",
 					"archive",
 					"horizon"
-				],
-				"timezone": "+00:00"
+				]
 			},
-			"description": "How this ledger is written. A file that says nothing here gets the\ndefaults, which are the shape qctl already wrote."
+			"description": "How this ledger is written. A file that says nothing here gets the\ndefaults, which are the shape qctl already wrote, and no\n`timezone`, which every verb that writes needs."
 		}
 	},
 	"required": [

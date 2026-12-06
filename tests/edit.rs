@@ -13,6 +13,8 @@ fn queued_edit_updates_only_requested_fields_and_preserves_flow_lists() {
     dir.write(indoc! {"
         schema_version: 6
         prefix: QCTL
+        style:
+          timezone: \"+00:00\"
         active: QCTL-001
         queue:
           - id: QCTL-001
@@ -72,7 +74,7 @@ fn queued_edit_updates_only_requested_fields_and_preserves_flow_lists() {
     );
     assert!(!body.contains("First note."), "{body}");
     assert!(body.contains("- Second note."), "{body}");
-    assert!(body.contains("- Third note."), "{body}");
+    assert!(body.contains(", Third note."), "{body}");
     assert!(!body.contains("https://old.example/a:b"), "{body}");
     assert!(body.contains("links: [https://new.example]"), "{body}");
     let untouched_after = body.split_once("  - id: QCTL-002").expect("second row").1;
@@ -85,6 +87,8 @@ fn queue_position_revalidates_every_dependency() {
     dir.write(indoc! {"
         schema_version: 6
         prefix: QCTL
+        style:
+          timezone: \"+00:00\"
         active: QCTL-001
         queue:
           - id: QCTL-001
@@ -139,6 +143,8 @@ fn row_kind_policy_is_explicit() {
     dir.write(indoc! {"
         schema_version: 6
         prefix: QCTL
+        style:
+          timezone: \"+00:00\"
         active: null
         queue: []
         archive:
@@ -196,6 +202,8 @@ fn an_archived_row_follows_its_moved_plan() {
     dir.write(indoc! {"
         schema_version: 6
         prefix: QCTL
+        style:
+          timezone: \"+00:00\"
         active: null
         queue: []
         archive:

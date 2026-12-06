@@ -3,6 +3,7 @@ schema_version: 6
 prefix: DEMO
 
 style:
+  timezone: "+00:00"
   section_order: [queue, horizon, archive]
 
 active: null

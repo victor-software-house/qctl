@@ -6,6 +6,8 @@ description: "qctl edit DEMO-001 --note \"An addendum\""
  # yaml-language-server: $schema=./schema/tasks.schema.json
  schema_version: 6
  prefix: DEMO
+ style:
+   timezone: "+00:00"
  active: DEMO-001
  queue:
    - id: DEMO-001
@@ -17,6 +19,6 @@ description: "qctl edit DEMO-001 --note \"An addendum\""
        - It holds.
      notes:
        - Keep this.
-+      - An addendum
++      - [NOW], An addendum
  archive: []
  horizon: []
