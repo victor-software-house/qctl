@@ -177,8 +177,14 @@ this.
 A ledger declares how it is written, under `style`. Every option but
 `timezone` has a default, so a file with no `style` block is valid and reads,
 but every verb that writes it, `fmt` included, refuses until it declares
-`timezone`. The refusal names the line to add, such as `timezone: "-03:00"`
-under `style:`. `qctl init` writes it from `-z/--timezone`, or from the
+`timezone`. The refusal names the line to add under `style:`. A ledger with
+archived rows wrote `completed` in `+00:00`, the old default, so it adds
+`timezone: "+00:00"`: any other offset reinterprets every stamp already
+written, and `check` then finds the archive out of order. A ledger with an
+empty archive takes the offset its stamps should be written in, such as
+`-03:00`. In a repository whose pre-push hook runs `close-from-git`, the
+first refusal can come from that hook, when a pushed commit closes a queued
+id. `qctl init` writes the key from `-z/--timezone`, or from the
 machine's offset now. Most defaults are what qctl already wrote. `list_items` and `quotes` change the shape of a ledger written before
 them; its first `qctl fmt` brings it into that shape.
 

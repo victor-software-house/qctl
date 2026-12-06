@@ -44,7 +44,7 @@ pub fn run(args: &EditArgs) -> Result<Report> {
     let added_notes = if args.note.is_empty() {
         Vec::new()
     } else {
-        stamp::notes(&args.note, stamp::now(stamp::zone(&path, &ledger.style)?))?
+        stamp::notes(&args.note, stamp::now(stamp::zone(&path, &ledger)?))?
     };
     let row = RowLists::new(&ledger, located);
     let removals = lists::Removals::new(args);

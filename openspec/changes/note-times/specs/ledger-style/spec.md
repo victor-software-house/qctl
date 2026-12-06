@@ -26,6 +26,18 @@ Every verb that writes the ledger, `fmt` included, SHALL refuse a ledger without
 - **WHEN** a `tasks.yaml` declares `style: {timezone: America/Sao_Paulo}`
 - **THEN** `qctl check --no-git` fails and names `timezone`
 
+### Requirement: The refusal names the offset existing stamps were written in
+
+When a writing verb refuses a ledger without `style.timezone` whose archive holds rows, the line it names SHALL be `timezone: "+00:00"`, the offset those `completed` stamps were written in, and the error SHALL say that another offset reinterprets them.
+When the archive is empty, the line SHALL carry the machine's offset when the system reports one, and otherwise an example offset that the error does not present as the machine's.
+
+#### Scenario: A ledger with archived rows is told to keep +00:00
+
+- **WHEN** a `tasks.yaml` has no `style.timezone` and its archive holds a row with `completed: 2026-12-06T18:00:00`
+- **AND** `qctl add -t t -s s -o o -a a` runs
+- **THEN** it exits non-zero, the error names the line `timezone: "+00:00"`, and says another offset reinterprets every completed stamp
+- **AND** `tasks.yaml` is unchanged
+
 ### Requirement: init writes the zone
 
 `qctl init` SHALL write `style.timezone`, from `-z/--timezone` (`QCTL_TIMEZONE`) when given, and otherwise from the machine's UTC offset at that moment.

@@ -241,7 +241,7 @@ pub fn run(args: &FmtArgs) -> Result<Report> {
     let source = upgrade(&original)?;
     let ledger = checked(&Input::new(path.display().to_string(), source.as_str()))?;
     if !args.check {
-        stamp::zone(&path, &ledger.style)?;
+        stamp::zone(&path, &ledger)?;
     }
     let wanted = normalized(&source, &ledger)?;
 

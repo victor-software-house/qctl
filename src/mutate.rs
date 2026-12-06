@@ -108,7 +108,7 @@ fn add_queue(args: &AddArgs) -> Result<Report> {
     let path = resolve_path(&args.ledger);
     let ledger = load(&path)?;
     one_line_notes(&ledger.style, &args.note)?;
-    let notes = stamp::notes(&args.note, stamp::now(stamp::zone(&path, &ledger.style)?))?;
+    let notes = stamp::notes(&args.note, stamp::now(stamp::zone(&path, &ledger)?))?;
     require_plan(&path, args.plan.as_deref())?;
     let id = next_id(&ledger)?;
     let row = QueuedTask {
@@ -172,7 +172,7 @@ fn add_horizon(args: &AddArgs) -> Result<Report> {
     let path = resolve_path(&args.ledger);
     let ledger = load(&path)?;
     one_line_notes(&ledger.style, &args.note)?;
-    let notes = stamp::notes(&args.note, stamp::now(stamp::zone(&path, &ledger.style)?))?;
+    let notes = stamp::notes(&args.note, stamp::now(stamp::zone(&path, &ledger)?))?;
     require_plan(&path, args.plan.as_deref())?;
     let id = next_id(&ledger)?;
     let row = HorizonTask {
@@ -378,7 +378,7 @@ fn archive_row(args: &ArchiveArgs, plan: Option<&str>) -> Result<String> {
             id = args.id
         );
     }
-    let now = stamp::completed(stamp::now(stamp::zone(&path, &ledger.style)?))?;
+    let now = stamp::completed(stamp::now(stamp::zone(&path, &ledger)?))?;
 
     let mut changes = vec![
         Change::unset("blocked_by"),
@@ -618,7 +618,7 @@ pub(crate) fn write(path: &Path, document: Document) -> Result<()> {
     let edited: Ledger = Input::new(path.display().to_string(), source.as_str())
         .parse()
         .context("read back what this verb wrote")?;
-    stamp::zone(path, &edited.style)?;
+    stamp::zone(path, &edited)?;
     let source = if edited.style.normalize_on_write {
         format::normalized(&source, &edited)?
     } else {
