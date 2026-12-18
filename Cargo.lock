@@ -1059,7 +1059,7 @@ dependencies = [
 
 [[package]]
 name = "qctl"
-version = "0.8.0-rc.5"
+version = "0.8.0-rc.6"
 dependencies = [
  "anyhow",
  "clap",

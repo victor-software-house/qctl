@@ -1,5 +1,9 @@
 # Changelog
 
+## qctl [0.8.0-rc.6](https://github.com/victor-software-house/qctl/compare/v0.8.0-rc.5...v0.8.0-rc.6) - 2026-12-18
+
+- Update serde_json to 1.0.157 and serde to 1.0.230, clearing RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659 and the yanked serde 1.0.229 ([#224](https://github.com/victor-software-house/qctl/pull/224)).
+
 ## qctl 0.8.0-rc.5
 
 - Upgrade `ctl-core` from `0.8.0-rc.7` to stable `0.8.0` ([#216](https://github.com/victor-software-house/qctl/pull/216)).
