@@ -6,6 +6,8 @@
 use anyhow::Result;
 use ctl_core::prelude::{App, ExitCode};
 use ctl_core::shell;
+#[cfg(target_env = "musl")]
+use mimalloc::MiMalloc;
 use qctl::cli::{Cli, Command, HookCommand};
 use qctl::report::Report;
 use qctl::{check, edit, format, hooks, ledger, mutate, schema};
@@ -14,6 +16,10 @@ const INSTRUCTIONS: &str = include_str!("instructions.md");
 
 #[cfg(test)]
 mod operator_docs;
+
+#[cfg(target_env = "musl")]
+#[global_allocator]
+static GLOBAL: MiMalloc = MiMalloc;
 
 fn main() -> ExitCode {
     App::<Cli>::new("qctl")
