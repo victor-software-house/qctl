@@ -34,9 +34,9 @@ packslip:
 # verctl — this repo is public, so those defaults are the free hosted runners
 # it wants. linux-arm64 builds natively on the arm64 runner. The musl targets
 # write their own tarball names, so they do not clash with the glibc ones of
-# the same os and arch. qctl is pure Rust, so a musl build needs no musl C
-# compiler: linux-arm64-musl is cross-built on the x64 runner and linked by
-# rust-lld (.cargo/config.toml). PR CI never builds these.
+# the same os and arch. The musl builds compile mimalloc from C, so each runs
+# on a runner of its own architecture, where the release workflow installs a
+# native `musl-gcc`. PR CI never builds these.
 # The build is a task in mise.release.toml: the stock cargo build, and the
 # ledger schema attached to the Release from the x86_64 glibc build. A custom
 # build drops verctl's stock prepare, so prepare adds the target's standard
@@ -58,7 +58,7 @@ assets:
     triple: x86_64-unknown-linux-musl
     tarball: "{bin}_{version}_linux_x64_musl.tar.gz"
   linux-arm64-musl:
-    runner: x64
+    runner: arm64
     os: linux
     arch: arm64
     triple: aarch64-unknown-linux-musl
