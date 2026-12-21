@@ -3,17 +3,25 @@
 #[path = "common/fixtures.rs"]
 mod common;
 
+use std::collections::BTreeMap;
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::process::Command;
 use std::{env, fs, iter};
 
+use askama::Template;
 use common::{qctl, stderr, stdout};
 use indoc::indoc;
 
 fn crate_file(relative: &str) -> String {
     fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(relative))
         .unwrap_or_else(|error| panic!("read {relative}: {error}"))
+}
+
+#[derive(Template)]
+#[template(path = "../.config/templates/q.jinja", escape = "none")]
+struct ServedTask {
+    versions: BTreeMap<&'static str, &'static str>,
 }
 
 #[test]
@@ -60,14 +68,13 @@ fn template_mount_is_ctl_core() {
 /// involved.
 #[test]
 fn the_served_task_pipes_json_without_an_escape_byte() {
-    let mut environment = minijinja::Environment::new();
-    environment.set_keep_trailing_newline(true);
-    let task = environment
-        .render_str(
-            &crate_file(".config/templates/q.jinja"),
-            minijinja::context! { versions => minijinja::context! { qctl => "0.0.0" } },
-        )
-        .unwrap_or_else(|error| panic!("render q.jinja: {error}"));
+    let mut task = ServedTask {
+        versions: BTreeMap::from([("qctl", "0.0.0")]),
+    }
+    .render()
+    .unwrap_or_else(|error| panic!("render q.jinja: {error}"));
+    // Askama drops the final newline of a template.
+    task.push('\n');
     let root = tempfile::TempDir::new().unwrap_or_else(|error| panic!("tempdir: {error}"));
     let write = |relative: &str, body: &str| {
         let path = root.path().join(relative);

@@ -1,6 +1,3 @@
-{%- from "ctl/version.md.jinja" import version_line -%}
-{%- from "ctl/invocation.md.jinja" import mounted_invocation -%}
-{%- from "ctl/commands.md.jinja" import command_inventory -%}
 ---
 name: qctl
 description: >-
@@ -11,7 +8,7 @@ description: >-
   replacing Ajv test:ledger. Use when adding, parking, or editing a ledger
   row instead of editing tasks.yaml by hand.
 license: MIT
-{{ version_line(version) }}
+version: {{ version }}
 compatibility: Requires a qctl binary. A repository-mounted mise `q` task may provision an exact version after a GitHub Release exists.
 ---
 
@@ -23,9 +20,20 @@ validation with a copied Ajv test. Do not vendor `tasks.schema.json`.
 `qctl instructions` and `--help` are the installed-version contract. This
 skill is the operator workflow; it does not duplicate the flag grammar.
 
-{{ mounted_invocation(surface, ["status", "check", "check --no-git", "instructions"]) }}
+## Invocation
 
-{{ command_inventory(surface) | trim }}
+```sh
+mise run q status
+mise run q check
+mise run q check --no-git
+mise run q instructions
+```
+
+Never `mise run q --`.
+
+The `--` in `#USAGE mount` is mise's completion bootstrap.
+
+{% include "partials/commands.md.jinja" %}
 
 ## Establish the contract
 

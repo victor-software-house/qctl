@@ -1269,7 +1269,7 @@ fn colorless_flags_render_the_same_document() {
 
 #[test]
 fn every_long_option_has_a_short() {
-    ctl_core::Surface::new::<Cli>("qctl")
+    ctl_core::catalog::CommandCatalog::for_cli::<Cli>("qctl")
         .require_shorts(["--format", "--json", "--stream", "--color", "--no-color"])
         .expect("every other long option has an operator-visible short");
 }
