@@ -7,4 +7,4 @@
   "ver",
 ] }
 # The release run signs the tarballs into packslip.sigstore.json with this.
-packslip = { version = "1.11.6", lazy = true, lazy_bins = ["packslip"] }
+packslip = { version = "v1.12.1", lazy = true, lazy_bins = ["packslip"] }
