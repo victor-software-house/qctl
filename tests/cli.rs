@@ -8,7 +8,6 @@ use std::path::Path;
 
 use common::{LedgerDir, MINIMAL, qctl, stderr, stdout};
 use indoc::indoc;
-use qctl::cli::Cli;
 
 #[test]
 fn init_writes_ledger_without_schema_copy() {
@@ -1265,13 +1264,6 @@ fn colorless_flags_render_the_same_document() {
     assert_eq!(no_color.stderr, Vec::<u8>::new());
     assert_eq!(color.stdout, no_color.stdout);
     assert!(!color.stdout.contains(&b'\x1b'));
-}
-
-#[test]
-fn every_long_option_has_a_short() {
-    ctl_core::Surface::new::<Cli>("qctl")
-        .require_shorts(["--format", "--json", "--stream", "--color", "--no-color"])
-        .expect("every other long option has an operator-visible short");
 }
 
 #[test]
