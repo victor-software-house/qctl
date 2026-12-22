@@ -11,7 +11,9 @@ use std::{env, fs, iter};
 
 use askama::Template;
 use common::{qctl, stderr, stdout};
+use ctl_core::catalog::CommandCatalog;
 use indoc::indoc;
+use qctl::cli::Cli;
 
 fn crate_file(relative: &str) -> String {
     fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(relative))
@@ -44,6 +46,13 @@ fn usage_spec_bare_defaults_to_q() {
     let output = qctl(&["--usage-spec"]);
     assert!(output.status.success(), "{}", stderr(&output));
     assert_eq!(stdout(&output), stdout(&qctl(&["--usage-spec=q"])));
+}
+
+#[test]
+fn every_long_option_has_a_short() {
+    CommandCatalog::for_cli::<Cli>("qctl")
+        .require_shorts(["--format", "--json", "--stream", "--color", "--no-color"])
+        .expect("every other long option has an operator-visible short");
 }
 
 #[test]
