@@ -7,6 +7,7 @@ use std::fs;
 use std::path::Path;
 
 use common::{LedgerDir, MINIMAL, qctl, stderr, stdout};
+use ctl_core::catalog::CommandCatalog;
 use indoc::indoc;
 use qctl::cli::Cli;
 
@@ -1269,7 +1270,7 @@ fn colorless_flags_render_the_same_document() {
 
 #[test]
 fn every_long_option_has_a_short() {
-    ctl_core::catalog::CommandCatalog::for_cli::<Cli>("qctl")
+    CommandCatalog::for_cli::<Cli>("qctl")
         .require_shorts(["--format", "--json", "--stream", "--color", "--no-color"])
         .expect("every other long option has an operator-visible short");
 }
