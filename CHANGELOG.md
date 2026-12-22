@@ -1,5 +1,9 @@
 # Changelog
 
+## qctl [0.8.0-rc.7](https://github.com/victor-software-house/qctl/compare/v0.8.0-rc.6...v0.8.0-rc.7) - 2026-12-22
+
+- Build on `ctl-core` 0.9.0-rc.7: error text on a piped stderr is no longer wrapped, the `Usage:` line of a parse error no longer lists optional flags as required, and a failed run under GitHub Actions also writes an `::error::` annotation unless the output is JSON ([#233](https://github.com/victor-software-house/qctl/pull/233)).
+
 ## qctl [0.8.0-rc.6](https://github.com/victor-software-house/qctl/compare/v0.8.0-rc.5...v0.8.0-rc.6) - 2026-12-18
 
 - Update serde_json to 1.0.157 and serde to 1.0.230, clearing RUSTSEC-2026-0649, RUSTSEC-2026-0650 and RUSTSEC-2026-0659 and the yanked serde 1.0.229 ([#224](https://github.com/victor-software-house/qctl/pull/224)).
