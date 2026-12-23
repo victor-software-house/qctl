@@ -168,7 +168,7 @@ clap = { version = "4.6.6", default-features = false, features = [
   # A parse error names the argument and its valid values.
   "error-context",
 ] }
-ctl-core = { version = "=0.9.0-rc.9", default-features = false, features = [
+ctl-core = { version = "=0.9.0-rc.10", default-features = false, features = [
   "app",
   "completion",
   "describe",
@@ -192,7 +192,7 @@ yamled = "0.0.15"
 mimalloc = { version = "0.1.52", default-features = false }
 
 [dev-dependencies]
-ctl-core = { version = "=0.9.0-rc.9", default-features = false, features = [
+ctl-core = { version = "=0.9.0-rc.10", default-features = false, features = [
   "app",
 ] }
 insta = { version = "1.48.0", features = ["filters"] }
