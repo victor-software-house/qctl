@@ -2,7 +2,7 @@
 
 Rust policy CLI for in-repo `tasks.yaml` work queues.
 
-- Operator contract: `qctl instructions` and `skills/qctl/SKILL.md`.
+- Operator contract: `qctl skill` (`src/skill.rs`), `qctl describe`, and the archive-shipped `share/skills/qctl/SKILL.md` stub.
 - Askama templates under `templates/` keep domain prose, the version line, and the mounted invocation/no-`--` rule, and render the command inventory from ctl-core's Clap-derived `CommandCatalog`. `operator_docs` byte-compares both committed renders; update them with `UPDATE_OPERATOR_DOCS=1 cargo test operator_docs`.
 - This repo's queue is [`tasks.yaml`](tasks.yaml) (`QCTL-###`).
 - `horizon` maps research/evaluations that are not startable. Do not put

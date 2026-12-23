@@ -5,5 +5,9 @@
 # Commit hashes cited in prose, such as `ba09083`, split into short fake words.
 extend-ignore-re = ["\\[`[0-9a-f]{7,40}`\\]", "\\b[0-9a-f]{7,40}\\b"]
 
+[default.extend-words]
+# arbitre lints the workflows.
+arbitre = "arbitre"
+
 [files]
 extend-exclude = ["*.lock", "tests/fixtures/**", "crates/*/tests/fixtures/**"]

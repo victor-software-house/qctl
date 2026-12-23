@@ -1,7 +1,8 @@
 //! The `qctl` command: it parses the arguments, runs one verb from the
-//! library, and prints its report. ctl-core's `App` owns parsing, help, and
-//! output; `qctl instructions` prints the operator contract built into the
-//! binary.
+//! library, and prints its report. ctl-core's `App` owns parsing, help,
+//! output, `describe`, and `skill`.
+
+mod skill;
 
 use anyhow::Result;
 use ctl_core::prelude::{App, ExitCode};
@@ -12,19 +13,15 @@ use qctl::cli::{Cli, Command, HookCommand};
 use qctl::report::Report;
 use qctl::{check, edit, format, hooks, ledger, mutate, schema};
 
-const INSTRUCTIONS: &str = include_str!("instructions.md");
-
-#[cfg(test)]
-mod operator_docs;
-
 #[cfg(target_env = "musl")]
 #[global_allocator]
 static GLOBAL: MiMalloc = MiMalloc;
 
-fn main() -> ExitCode {
+fn app() -> App<Cli> {
     App::<Cli>::new("qctl")
         .completion()
         .mounted_as("q")
+        .skill(skill::doc())
         .view(|cli| {
             if matches!(cli.command, Command::Completion(_)) {
                 shell::view(cli.format.format)
@@ -32,7 +29,10 @@ fn main() -> ExitCode {
                 cli.format.view(cli.color.color())
             }
         })
-        .run(execute)
+}
+
+fn main() -> ExitCode {
+    app().run(execute)
 }
 
 fn execute(cli: Cli) -> Result<Report> {
@@ -54,9 +54,19 @@ fn execute(cli: Cli) -> Result<Report> {
             HookCommand::Install(args) => hooks::install(&args),
         },
         Command::Schema(args) => schema::write(&args),
-        Command::Instructions => Ok(Report::Instructions {
-            markdown: INSTRUCTIONS.to_owned(),
-        }),
         Command::Completion(command) => Ok(Report::Script(command.script("qctl")?)),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::error::Error;
+
+    use super::app;
+
+    #[test]
+    fn skill_passes_contract() -> Result<(), Box<dyn Error>> {
+        app().verify_skill()?;
+        Ok(())
     }
 }

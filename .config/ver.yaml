@@ -42,6 +42,9 @@ packslip:
 # build drops verctl's stock prepare, so prepare adds the target's standard
 # library.
 assets:
+  generated:
+    - path: share/skills/qctl/SKILL.md
+      run: ["{binary}", "skill", "--stub"]
   prepare: [rustup, target, add, "{triple}"]
   build: [mise, run, "release:qctl", "{triple}"]
   darwin-arm64: {}
@@ -77,18 +80,11 @@ patterns:
   install:
     match: "packslip:victor-software-house/qctl@{version} --"
     occurrences: once
-  skill:
-    match: "version: {version}"
-    whole_line: true
-    occurrences: once
 
 pins:
   - file: README.md
     package: qctl
     patterns: [catalog, install]
-  - file: skills/qctl/SKILL.md
-    package: qctl
-    patterns: [skill]
 
 # Maintainers and Apps a changelog never credits (verctl 0.4.0).
 changelog:

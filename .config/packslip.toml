@@ -9,9 +9,8 @@ kind = "completion"
 exec = ["qctl", "completion", "{shell}"]
 shells = ["bash", "zsh", "fish", "powershell", "elvish"]
 
-# The skill at the release commit. Linking it into an agent's skill directory
-# is each consumer's choice.
+# Tier 1 skill stub packed into each release archive from `qctl skill --stub`.
 [[resource]]
 kind = "skill"
 name = "qctl"
-repo = "skills/qctl"
+archive = "share/skills/qctl"

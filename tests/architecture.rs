@@ -17,11 +17,13 @@ fn domain_modules_return_data_and_ctl_core_owns_presentation() {
                 path.display()
             );
         }
+        let relative = path.strip_prefix(root.join("src")).unwrap();
         let name = path.file_name().unwrap().to_string_lossy();
         if matches!(
             name.as_ref(),
-            "main.rs" | "cli.rs" | "operator_docs.rs" | "presentation.rs" | "report.rs"
-        ) {
+            "main.rs" | "cli.rs" | "skill.rs" | "presentation.rs" | "report.rs"
+        ) || relative.starts_with("skill")
+        {
             continue;
         }
         assert!(

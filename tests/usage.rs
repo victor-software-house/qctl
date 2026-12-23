@@ -9,21 +9,15 @@ use std::path::Path;
 use std::process::Command;
 use std::{env, fs, iter};
 
-use askama::Template;
 use common::{qctl, stderr, stdout};
 use ctl_core::catalog::CommandCatalog;
 use indoc::indoc;
+use minijinja::{Environment, context};
 use qctl::cli::Cli;
 
 fn crate_file(relative: &str) -> String {
     fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(relative))
         .unwrap_or_else(|error| panic!("read {relative}: {error}"))
-}
-
-#[derive(Template)]
-#[template(path = "../.config/templates/q.jinja", escape = "none")]
-struct ServedTask {
-    versions: BTreeMap<&'static str, &'static str>,
 }
 
 #[test]
@@ -77,12 +71,19 @@ fn template_mount_is_ctl_core() {
 /// involved.
 #[test]
 fn the_served_task_pipes_json_without_an_escape_byte() {
-    let mut task = ServedTask {
-        versions: BTreeMap::from([("qctl", "0.0.0")]),
-    }
-    .render()
-    .unwrap_or_else(|error| panic!("render q.jinja: {error}"));
-    // Askama drops the final newline of a template.
+    let source = crate_file(".config/templates/q.jinja");
+    let mut env = Environment::new();
+    env.add_template("q.jinja", &source)
+        .unwrap_or_else(|error| panic!("parse q.jinja: {error}"));
+    let mut task = env
+        .get_template("q.jinja")
+        .and_then(|template| {
+            template.render(context! {
+                versions => BTreeMap::from([("qctl", "0.0.0")]),
+            })
+        })
+        .unwrap_or_else(|error| panic!("render q.jinja: {error}"));
+    // MiniJinja drops the final newline of a template.
     task.push('\n');
     let root = tempfile::TempDir::new().unwrap_or_else(|error| panic!("tempdir: {error}"));
     let write = |relative: &str, body: &str| {
