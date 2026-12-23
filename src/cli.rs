@@ -69,8 +69,6 @@ pub enum Command {
     Hook(HookArgs),
     /// Write schema/tasks.schema.json from the ledger types.
     Schema(SchemaArgs),
-    /// Print the installed-version operator contract.
-    Instructions,
     /// ctl-core's `completion <shell>` verb.
     #[command(flatten)]
     Completion(CompletionCommand),

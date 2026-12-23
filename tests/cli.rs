@@ -3,9 +3,6 @@
 #[path = "common/fixtures.rs"]
 mod common;
 
-use std::fs;
-use std::path::Path;
-
 use common::{LedgerDir, MINIMAL, qctl, stderr, stdout};
 use indoc::indoc;
 
@@ -867,13 +864,22 @@ fn start_refuses_blocked_or_horizon() {
 }
 
 #[test]
-fn instructions_prints_the_installed_contract_exactly() {
-    let output = qctl(&["instructions"]);
-    assert!(output.status.success(), "{}", stderr(&output));
-    assert_eq!(output.stderr, Vec::<u8>::new());
-    let expected =
-        fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("src/instructions.md")).unwrap();
-    assert_eq!(output.stdout, expected);
+fn skill_stub_guide_and_topics_render_cleanly() {
+    let stub = qctl(&["skill", "--stub"]);
+    assert!(stub.status.success(), "{}", stderr(&stub));
+    assert_eq!(stub.stderr, Vec::<u8>::new());
+    let stub_text = String::from_utf8(stub.stdout).unwrap();
+    assert!(stub_text.lines().take(2).eq(["---", "name: qctl"]));
+
+    let guide = qctl(&["skill"]);
+    assert!(guide.status.success(), "{}", stderr(&guide));
+    let guide_text = String::from_utf8(guide.stdout).unwrap();
+    assert_eq!(guide_text.lines().next(), Some("# qctl"));
+
+    let topic = qctl(&["skill", "lists"]);
+    assert!(topic.status.success(), "{}", stderr(&topic));
+    let topic_text = String::from_utf8(topic.stdout).unwrap();
+    assert_eq!(topic_text.lines().next(), Some("# qctl skill: lists"));
 }
 
 #[test]

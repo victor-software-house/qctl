@@ -1,7 +1,9 @@
 //! Each report as a ctl-core document, which ctl-core renders as pretty text.
 //! `--format json` serializes the report itself. Nothing here prints.
 
-use ctl_core::{Document, Fields, Notice, NoticeLevel, Outcome, Present, Section, Table, Text};
+use ctl_core::{
+    Column, Document, Fields, Notice, NoticeLevel, Outcome, Present, Section, Table, Text,
+};
 
 use crate::report::{HookOutcome, Report, Task};
 use crate::schema::Ledger;
@@ -19,19 +21,19 @@ impl Present for Report {
                 destination: _,
             } => Document::new().paragraph(Text::new().id(id)),
             Self::Started { id, path: _ } => {
-                Document::new().paragraph(Text::new().success("active").then("  ").id(id))
+                Document::new().paragraph(Text::new().success("active").text("  ").id(id))
             }
             Self::Archived { id, path: _ } => {
-                Document::new().paragraph(Text::new().success("archived").then("  ").id(id))
+                Document::new().paragraph(Text::new().success("archived").text("  ").id(id))
             }
             Self::Parked { id, path: _ } => {
-                Document::new().paragraph(Text::new().success("parked").then("  ").id(id))
+                Document::new().paragraph(Text::new().success("parked").text("  ").id(id))
             }
             Self::Edited { id, path: _ } => {
-                Document::new().paragraph(Text::new().success("edited").then("  ").id(id))
+                Document::new().paragraph(Text::new().success("edited").text("  ").id(id))
             }
             Self::Promoted { id, path: _ } => {
-                Document::new().paragraph(Text::new().success("queued").then("  ").id(id))
+                Document::new().paragraph(Text::new().success("queued").text("  ").id(id))
             }
             Self::ClosedFromGit {
                 path,
@@ -56,7 +58,6 @@ impl Present for Report {
                 outcome,
                 snippet,
             } => hook(path, *outcome, snippet.as_deref()),
-            Self::Instructions { markdown } => Document::new().verbatim(markdown.clone()),
             Self::Script(script) => script.present(),
         }
     }
@@ -122,7 +123,6 @@ impl Present for Report {
                 snippet: _,
             }
             | Self::SchemaWritten { path: _ }
-            | Self::Instructions { markdown: _ }
             | Self::Script(_) => Outcome::Success,
         }
     }
@@ -136,9 +136,12 @@ fn status(path: &str, ledger: &Ledger) -> Document {
             .row("active", Text::new().id(active)),
     );
 
-    let mut queue = Table::new(["priority", "id", "title"])
-        .id_column(1)
-        .stacked_below(80, 2);
+    let mut queue = Table::new([
+        Column::text("priority"),
+        Column::id("id"),
+        Column::text("title"),
+    ])
+    .stacked_below(80, 2);
     for (index, task) in ledger.queue.iter().enumerate() {
         let priority = if ledger.active.as_deref() == Some(task.id.as_str()) {
             format!("{}*", index + 1)
@@ -155,9 +158,12 @@ fn status(path: &str, ledger: &Ledger) -> Document {
     document = document.section(Section::new("queue", queue_body));
 
     if !ledger.horizon.is_empty() {
-        let mut horizon = Table::new(["id", "reason", "title"])
-            .id_column(0)
-            .stacked_below(80, 2);
+        let mut horizon = Table::new([
+            Column::id("id"),
+            Column::text("reason"),
+            Column::text("title"),
+        ])
+        .stacked_below(80, 2);
         for task in &ledger.horizon {
             let reason = task.reason.to_string();
             horizon = horizon.row([task.id.as_str(), reason.as_str(), task.title.as_str()]);
@@ -171,7 +177,7 @@ fn check(path: &str, problems: &[String]) -> Document {
     if problems.is_empty() {
         return Document::new().notice(Notice::new(
             NoticeLevel::Success,
-            Text::new().success("ok").then("  ").token(path),
+            Text::new().success("ok").text("  ").code(path),
         ));
     }
 
@@ -197,7 +203,7 @@ fn show(task: &Task) -> Document {
                 fields = fields.row("patch", patch.as_str());
             }
             Document::new()
-                .heading(Text::new().id(&task.id).then("  ").then(&task.title))
+                .heading(Text::new().id(&task.id).text("  ").text(&task.title))
                 .fields(fields)
         }
         Task::Archived { task } => {
@@ -205,8 +211,8 @@ fn show(task: &Task) -> Document {
             let mut document = Document::new().heading(
                 Text::new()
                     .id(&task.id)
-                    .then("  ")
-                    .then(&task.title)
+                    .text("  ")
+                    .text(&task.title)
                     .muted(format!("  (archived {completed})")),
             );
             if !task.notes.is_empty() {
@@ -218,8 +224,8 @@ fn show(task: &Task) -> Document {
             .heading(
                 Text::new()
                     .id(&task.id)
-                    .then("  ")
-                    .then(&task.title)
+                    .text("  ")
+                    .text(&task.title)
                     .muted(format!("  (horizon {})", task.reason)),
             )
             .fields(
@@ -232,7 +238,7 @@ fn show(task: &Task) -> Document {
 }
 
 fn wrote(path: &str) -> Document {
-    Document::new().paragraph(Text::new().success("wrote").then(" ").token(path))
+    Document::new().paragraph(Text::new().success("wrote").text(" ").code(path))
 }
 
 fn closed_from_git(
@@ -246,7 +252,7 @@ fn closed_from_git(
     }
     let mut document = Document::new().fields(Fields::new().row("ledger", path));
     if !archived.is_empty() {
-        let mut table = Table::new(["archived"]).id_column(0);
+        let mut table = Table::new([Column::id("archived")]);
         for id in archived {
             table = table.row([id.as_str()]);
         }
@@ -257,7 +263,7 @@ fn closed_from_git(
             NoticeLevel::Warning,
             Text::new()
                 .id(id)
-                .then(" stays queued: its OpenSpec change is still open; see qctl check"),
+                .text(" stays queued: its OpenSpec change is still open; see qctl check"),
         ));
     }
     if retry_push {
@@ -278,7 +284,7 @@ fn closed_from_openspec(
     if archived.is_empty() && repointed.is_empty() && left.is_empty() {
         return Document::new();
     }
-    let mut table = Table::new(["id", "result"]).id_column(0);
+    let mut table = Table::new([Column::id("id"), Column::text("result")]);
     for id in archived {
         table = table.row([id.as_str(), "archived, plan repointed"]);
     }
@@ -297,7 +303,7 @@ fn formatted(path: &str, changed: bool, check: bool, differences: &[String]) -> 
     if !changed {
         return Document::new().notice(Notice::new(
             NoticeLevel::Success,
-            Text::new().success("ok").then("  ").token(path),
+            Text::new().success("ok").text("  ").code(path),
         ));
     }
     if !check {
@@ -319,9 +325,9 @@ fn hook(path: &str, outcome: HookOutcome, snippet: Option<&str>) -> Document {
         HookOutcome::AlreadyConfigured => Document::new().paragraph(
             Text::new()
                 .success("lefthook already runs close-from-git")
-                .then(" (")
-                .token(path)
-                .then(")"),
+                .text(" (")
+                .code(path)
+                .text(")"),
         ),
         HookOutcome::Installed => wrote(path),
         HookOutcome::NeedsConfiguration | HookOutcome::ForceNotApplicable => {

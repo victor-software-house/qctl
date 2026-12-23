@@ -135,11 +135,6 @@ pub enum Report {
         /// The schema file.
         path: String,
     },
-    /// `instructions`: the operator contract.
-    Instructions {
-        /// The contract, as Markdown.
-        markdown: String,
-    },
     /// `completion`: the script that loads shell completion.
     Script(Script),
 }
