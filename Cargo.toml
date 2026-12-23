@@ -1,6 +1,6 @@
 [package]
 name = "qctl"
-version = "0.8.0-rc.7"
+version = "0.8.0-rc.8"
 edition = "2024"
 rust-version = "1.100.1"
 description = "Control in-repo YAML work queues"
