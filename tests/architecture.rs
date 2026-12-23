@@ -22,7 +22,7 @@ fn domain_modules_return_data_and_ctl_core_owns_presentation() {
         if matches!(
             name.as_ref(),
             "main.rs" | "cli.rs" | "skill.rs" | "presentation.rs" | "report.rs"
-        ) || relative.starts_with("skill")
+        ) || relative.starts_with("cli")
         {
             continue;
         }

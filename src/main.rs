@@ -2,6 +2,7 @@
 //! library, and prints its report. ctl-core's `App` owns parsing, help,
 //! output, `describe`, and `skill`.
 
+#[path = "cli/skill.rs"]
 mod skill;
 
 use anyhow::Result;
