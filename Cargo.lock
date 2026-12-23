@@ -1104,7 +1104,7 @@ dependencies = [
 
 [[package]]
 name = "qctl"
-version = "0.8.0-rc.7"
+version = "0.8.0-rc.8"
 dependencies = [
  "anyhow",
  "clap",
