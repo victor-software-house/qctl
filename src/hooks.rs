@@ -189,7 +189,7 @@ fn install_git_hook(root: &Path, rel: &str, overwrite: Overwrite) -> Result<Repo
 mod tests {
     use std::path::Path;
 
-    use ctl_fixture::Suite;
+    use ctl_core::fixture::Suite;
     use indoc::indoc;
 
     use super::{canonicalize_ledger, git_hook_body, ledger_rel, lefthook_snippet};
