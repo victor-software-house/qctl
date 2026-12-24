@@ -1,0 +1,33 @@
+---
+source: tests/it/surface.rs
+assertion_line: 7
+expression: __ctl_rendered
+---
+---
+name: qctl
+description: "Operate qctl in-repo YAML work queues: status, check, add, start, archive, park, promote, edit, show, and fmt. Use when a repository has tasks.yaml, mise run q, horizon research/evaluation rows, or when adding, parking, or editing a ledger row instead of editing tasks.yaml by hand."
+license: MIT
+compatibility: Requires a qctl binary; a repository-mounted mise `q` task may provision an exact version.
+allowed-tools: Bash(qctl:*)
+---
+
+# qctl
+
+Operate qctl in-repo YAML work queues: status, check, add, start, archive, park, promote, edit, show, and fmt. Use when a repository has tasks.yaml, mise run q, horizon research/evaluation rows, or when adding, parking, or editing a ledger row instead of editing tasks.yaml by hand.
+
+## Live guide
+
+Run `qctl skill` directly without piping to load the current CLI guide.
+
+Confirm that output ends with `[qctl:skill] end of guide` so you know nothing was truncated.
+
+If tool output is truncated, write it to a temporary file and read it in chunks:
+
+```sh
+qctl skill > "${TMPDIR:-/tmp}/qctl-skill.md"
+```
+
+## Deep dives and exact schemas
+
+- Run `qctl skill <topic>` (or `qctl skill --topics`) for deep-dive reference guides.
+- Run `qctl describe <command> --json` or `qctl <command> --help` for exact flags, defaults, and input schemas.

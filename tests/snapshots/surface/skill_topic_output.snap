@@ -1,0 +1,23 @@
+---
+source: tests/it/surface.rs
+assertion_line: 7
+expression: __ctl_rendered
+---
+# qctl skill: output
+
+Sources of truth, output formats (pretty, tsv, json), and QCTL_* environment bindings
+
+## Sources of truth
+
+- `tasks.yaml` is the durable queue, archive, and horizon. `$schema` points to a pinned qctl release URL; do not vendor `tasks.schema.json`.
+- `qctl check` validates the embedded schema, dependency graph, git trailers (failing if git cannot run; use `--no-git` only for scratch ledgers outside a repo), and sibling `openspec/` state.
+- `qctl skill`, `qctl describe`, and `--help` are the installed-version contract.
+
+## Output formats and environment
+
+- Human output is `pretty` on a TTY and `tsv` when piped; pass `--format pretty` or `QCTL_FORMAT=pretty` to force tables when piped, and `--color never` or `--no-color` to strip ANSI.
+- `--format json` (or `--json`) writes one uncolored JSON report to stdout (errors write JSON to stderr and leave stdout empty). `status --json` emits full ledger state; `check --json` emits a `problems` array.
+- `--quiet` suppresses successful human output only. `-f` is `--file` (format has no `-f`), and `fmt -c` is `--check` (color has no `-c`).
+- Every long flag also reads `QCTL_<LONG>` (such as `QCTL_FILE` or `QCTL_FORMAT`); CLI flags override environment variables, and empty variables count as unset.
+
+[qctl:skill:output] end of topic v<VERSION>

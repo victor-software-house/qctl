@@ -1,0 +1,343 @@
+---
+source: tests/it/surface.rs
+assertion_line: 7
+expression: __ctl_rendered
+---
+# qctl
+
+Operate qctl in-repo YAML work queues: status, check, add, start, archive, park, promote, edit, show, and fmt. Use when a repository has tasks.yaml, mise run q, horizon research/evaluation rows, or when adding, parking, or editing a ledger row instead of editing tasks.yaml by hand.
+
+## Core rules
+
+- Treat `qctl` as the policy owner for `tasks.yaml`. Do not reimplement validation with a copied Ajv test and do not vendor `tasks.schema.json`.
+- Use the repository-mounted `mise run q <verb>` task when present; otherwise invoke `qctl` directly. Never run `mise run q --`.
+- Run `qctl status` then `qctl check` before mutating a ledger.
+- Prefer verbs over hand edits: do not splice a new `- id:` into `tasks.yaml`. `add` creates queue rows, `add --horizon` creates horizon rows, `park` demotes queue to horizon, `archive` strips the closed id from every `blocked_by`, and `edit` updates existing rows.
+- Stop and ask when a task has no short-term start condition (use `horizon`), when `active` would name a horizon id, or when installed `--help` differs from remembered syntax.
+
+## Commands
+
+| Command                    | Summary                                                                                               | Hints                 |
+| -------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------- |
+| `qctl init`                | Write a tasks.yaml for a prefix and the offset its stamps are written in. Does not copy a schema file | none                  |
+| `qctl status`              | Print the active task and the priority-ordered queue                                                  | read-only, idempotent |
+| `qctl check`               | Validate schema, graph, git trailers, and agreement with `openspec` changes                           | read-only, idempotent |
+| `qctl add`                 | Add a task to the queue, or to the horizon                                                            | none                  |
+| `qctl start`               | Make one unblocked queued task active (moves it to queue head)                                        | idempotent            |
+| `qctl archive`             | Move a queued task to the archive                                                                     | none                  |
+| `qctl park`                | Demote a queued task onto the horizon                                                                 | none                  |
+| `qctl promote`             | Move a horizon row onto the queue                                                                     | none                  |
+| `qctl edit`                | Rewrite fields or queue position of an existing row                                                   | none                  |
+| `qctl show`                | Print one queued, archived, or horizon task                                                           | read-only, idempotent |
+| `qctl fmt`                 | Rewrite a ledger into the style it declares. Upgrades schema 3, 4, and 5 to 6                         | idempotent            |
+| `qctl close-from-git`      | Archive queued ids that commit-body trailers closed                                                   | idempotent            |
+| `qctl close-from-openspec` | Archive queued rows whose `openspec` change was archived, and repoint plans                           | idempotent            |
+| `qctl hook install`        | Write `.git/hooks/pre-push` so a push archives closed ids                                             | idempotent            |
+| `qctl schema`              | Write schema/tasks.schema.json from the ledger types                                                  | idempotent            |
+| `qctl completion`          | Print the script that loads shell completion for this command                                         | none                  |
+
+Run `qctl describe <command> --json` or `qctl <command> --help` for exact flags, defaults, and input schemas.
+
+### Inputs
+
+#### `qctl init`
+
+| Key        | Type      | Required | Details                                                                                                                                       |
+| ---------- | --------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `file`     | `string`  | no       | Ledger path. Defaults to `tasks.yaml`                                                                                                         |
+| `force`    | `boolean` | no       | Overwrite an existing ledger; default: false                                                                                                  |
+| `prefix`   | `string`  | yes      | Stable id prefix, such as QCTL, VER, or FRK                                                                                                   |
+| `quiet`    | `boolean` | no       | Suppress successful pretty output; default: false                                                                                             |
+| `timezone` | `string`  | no       | The fixed UTC offset the ledger's stamps are written in, such as `-03:00`, written as `style.timezone`. Without it, this machine's offset now |
+
+#### `qctl status`
+
+| Key     | Type      | Required | Details                                           |
+| ------- | --------- | -------- | ------------------------------------------------- |
+| `file`  | `string`  | no       | Ledger path. Defaults to `tasks.yaml`             |
+| `quiet` | `boolean` | no       | Suppress successful pretty output; default: false |
+
+#### `qctl check`
+
+| Key      | Type      | Required | Details                                                                                                      |
+| -------- | --------- | -------- | ------------------------------------------------------------------------------------------------------------ |
+| `file`   | `string`  | no       | Ledger path. Defaults to `tasks.yaml`                                                                        |
+| `no-git` | `boolean` | no       | Skip the git trailer scan. Needed for a scratch ledger that is not in the current repository; default: false |
+| `quiet`  | `boolean` | no       | Suppress successful pretty output; default: false                                                            |
+
+#### `qctl add`
+
+| Key          | Type      | Required | Details                                                                                                                                                                                                                                                                                                        |
+| ------------ | --------- | -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `acceptance` | `array`   | no       | Repeatable end condition that must be demonstrably true to close the row. Required on the queue; not used on the horizon                                                                                                                                                                                       |
+| `after`      | `string`  | no       | Place the new row immediately after this queued id                                                                                                                                                                                                                                                             |
+| `before`     | `string`  | no       | Place the new row immediately before this queued id                                                                                                                                                                                                                                                            |
+| `blocked-by` | `array`   | no       | Repeatable blocker id. Each must sit earlier than the new row                                                                                                                                                                                                                                                  |
+| `file`       | `string`  | no       | Ledger path. Defaults to `tasks.yaml`                                                                                                                                                                                                                                                                          |
+| `horizon`    | `boolean` | no       | Write a horizon row instead of a queue row; default: false                                                                                                                                                                                                                                                     |
+| `link`       | `array`   | no       | Repeatable URI                                                                                                                                                                                                                                                                                                 |
+| `note`       | `array`   | no       | Repeatable note item, one line each unless the ledger's `style.list_items` is `auto`. qctl opens it with the minute it is added, in the ledger's `style.timezone`: `2026-12-06 15:20, text`. A note that opens with its own `YYYY-MM-DD HH:MM` keeps it, and one that opens with a date and no time is refused |
+| `open`       | `string`  | no       | The missing start condition. Required with --horizon                                                                                                                                                                                                                                                           |
+| `outcome`    | `string`  | yes      | What is true once the task is done                                                                                                                                                                                                                                                                             |
+| `patch`      | `string`  | no       | The forkctl patch the task edits                                                                                                                                                                                                                                                                               |
+| `plan`       | `string`  | no       | A plan file next to the ledger, such as a change proposal                                                                                                                                                                                                                                                      |
+| `quiet`      | `boolean` | no       | Suppress successful pretty output; default: false                                                                                                                                                                                                                                                              |
+| `reason`     | `string`  | no       | Why it waits on the horizon: research, evaluation, or deferred. Required with --horizon                                                                                                                                                                                                                        |
+| `scope`      | `string`  | yes      | The part of the repository the task touches                                                                                                                                                                                                                                                                    |
+| `title`      | `string`  | yes      | One-line name of the task                                                                                                                                                                                                                                                                                      |
+
+#### `qctl start`
+
+| Key     | Type      | Required | Details                                           |
+| ------- | --------- | -------- | ------------------------------------------------- |
+| `file`  | `string`  | no       | Ledger path. Defaults to `tasks.yaml`             |
+| `id`    | `string`  | yes      | The task id, such as QCTL-001                     |
+| `quiet` | `boolean` | no       | Suppress successful pretty output; default: false |
+
+#### `qctl archive`
+
+| Key                | Type      | Required | Details                                                                                                                                           |
+| ------------------ | --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `disposition`      | `string`  | no       | Whether the work was done or dropped; values: completed, dropped; default: "completed"                                                            |
+| `evidence`         | `array`   | yes      | Repeatable evidence line                                                                                                                          |
+| `file`             | `string`  | no       | Ledger path. Defaults to `tasks.yaml`                                                                                                             |
+| `id`               | `string`  | yes      | The queued task id                                                                                                                                |
+| `keep-change-open` | `string`  | no       | Why the `openspec` change the row's plan names stays open after the row is archived. Needed when no other queued or horizon row names that change |
+| `quiet`            | `boolean` | no       | Suppress successful pretty output; default: false                                                                                                 |
+
+#### `qctl park`
+
+| Key      | Type      | Required | Details                                                        |
+| -------- | --------- | -------- | -------------------------------------------------------------- |
+| `file`   | `string`  | no       | Ledger path. Defaults to `tasks.yaml`                          |
+| `id`     | `string`  | yes      | The queued task id                                             |
+| `open`   | `string`  | yes      | The missing start condition                                    |
+| `quiet`  | `boolean` | no       | Suppress successful pretty output; default: false              |
+| `reason` | `string`  | yes      | Why it waits on the horizon: research, evaluation, or deferred |
+
+#### `qctl promote`
+
+| Key          | Type      | Required | Details                                                                           |
+| ------------ | --------- | -------- | --------------------------------------------------------------------------------- |
+| `acceptance` | `array`   | yes      | Repeatable end condition that must be demonstrably true to close the promoted row |
+| `blocked-by` | `array`   | no       | Repeatable blocker id. Each must already sit on the queue                         |
+| `file`       | `string`  | no       | Ledger path. Defaults to `tasks.yaml`                                             |
+| `id`         | `string`  | yes      | The horizon task id                                                               |
+| `quiet`      | `boolean` | no       | Suppress successful pretty output; default: false                                 |
+
+#### `qctl edit`
+
+| Key             | Type      | Required | Details                                                                                                                                                                                                                                                                                                                  |
+| --------------- | --------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `acceptance`    | `array`   | no       | Repeatable end condition that must be demonstrably true to close the row                                                                                                                                                                                                                                                 |
+| `blocked-by`    | `array`   | no       | Repeatable blocker id to append                                                                                                                                                                                                                                                                                          |
+| `evidence`      | `array`   | no       | Repeatable evidence line to append                                                                                                                                                                                                                                                                                       |
+| `file`          | `string`  | no       | Ledger path. Defaults to `tasks.yaml`                                                                                                                                                                                                                                                                                    |
+| `id`            | `string`  | yes      | The task id, on any list                                                                                                                                                                                                                                                                                                 |
+| `link`          | `array`   | no       | Repeatable URI to append                                                                                                                                                                                                                                                                                                 |
+| `note`          | `array`   | no       | Repeatable note item to append, one line each unless the ledger's `style.list_items` is `auto`. qctl opens it with the minute it is added, in the ledger's `style.timezone`: `2026-12-06 15:20, text`. A note that opens with its own `YYYY-MM-DD HH:MM` keeps it, and one that opens with a date and no time is refused |
+| `open`          | `string`  | no       | New missing start condition of a horizon row                                                                                                                                                                                                                                                                             |
+| `outcome`       | `string`  | no       | New outcome                                                                                                                                                                                                                                                                                                              |
+| `patch`         | `string`  | no       | New forkctl patch name                                                                                                                                                                                                                                                                                                   |
+| `plan`          | `string`  | no       | New plan file next to the ledger                                                                                                                                                                                                                                                                                         |
+| `position`      | `string`  | no       | Move this queued row to `front`, `back`, `before:ID`, or `after:ID`                                                                                                                                                                                                                                                      |
+| `quiet`         | `boolean` | no       | Suppress successful pretty output; default: false                                                                                                                                                                                                                                                                        |
+| `reason`        | `string`  | no       | New reason a horizon row waits: research, evaluation, or deferred                                                                                                                                                                                                                                                        |
+| `remove`        | `array`   | no       | Remove one list item as `field:index` or `field:exact text`                                                                                                                                                                                                                                                              |
+| `reorder-notes` | `string`  | no       | Permutation of 1-based note indexes, such as `3,1,2`                                                                                                                                                                                                                                                                     |
+| `scope`         | `string`  | no       | New scope                                                                                                                                                                                                                                                                                                                |
+| `title`         | `string`  | no       | New title                                                                                                                                                                                                                                                                                                                |
+| `unset`         | `array`   | no       | Drop `patch` or `plan`                                                                                                                                                                                                                                                                                                   |
+
+#### `qctl show`
+
+| Key     | Type      | Required | Details                                           |
+| ------- | --------- | -------- | ------------------------------------------------- |
+| `file`  | `string`  | no       | Ledger path. Defaults to `tasks.yaml`             |
+| `id`    | `string`  | yes      | The task id, such as QCTL-001                     |
+| `quiet` | `boolean` | no       | Suppress successful pretty output; default: false |
+
+#### `qctl fmt`
+
+| Key     | Type      | Required | Details                                                                                  |
+| ------- | --------- | -------- | ---------------------------------------------------------------------------------------- |
+| `check` | `boolean` | no       | Say what is not in the declared style and exit non-zero, writing nothing; default: false |
+| `file`  | `string`  | no       | Ledger path. Defaults to `tasks.yaml`                                                    |
+| `quiet` | `boolean` | no       | Suppress successful pretty output; default: false                                        |
+
+#### `qctl close-from-git`
+
+| Key        | Type      | Required | Details                                                                                               |
+| ---------- | --------- | -------- | ----------------------------------------------------------------------------------------------------- |
+| `file`     | `string`  | no       | Ledger path. Defaults to `tasks.yaml`                                                                 |
+| `pre-push` | `boolean` | no       | Read pre-push stdin (`&lt;local-ref> &lt;local-sha> &lt;remote-ref> &lt;remote-sha>`); default: false |
+| `quiet`    | `boolean` | no       | Suppress successful pretty output; default: false                                                     |
+| `range`    | `string`  | no       | `git log` revision range, such as `main..HEAD`. Default: the whole history, same as `check`           |
+
+#### `qctl close-from-openspec`
+
+| Key     | Type      | Required | Details                                           |
+| ------- | --------- | -------- | ------------------------------------------------- |
+| `file`  | `string`  | no       | Ledger path. Defaults to `tasks.yaml`             |
+| `quiet` | `boolean` | no       | Suppress successful pretty output; default: false |
+
+#### `qctl hook install`
+
+| Key     | Type      | Required | Details                                                                                                                       |
+| ------- | --------- | -------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `file`  | `string`  | no       | Ledger path. Defaults to `tasks.yaml`                                                                                         |
+| `force` | `boolean` | no       | Overwrite an existing git pre-push. Rejected when Lefthook is present and does not already run close-from-git; default: false |
+| `quiet` | `boolean` | no       | Suppress successful pretty output; default: false                                                                             |
+
+#### `qctl schema`
+
+| Key     | Type      | Required | Details                                                 |
+| ------- | --------- | -------- | ------------------------------------------------------- |
+| `out`   | `string`  | no       | Where to write it. Defaults to schema/tasks.schema.json |
+| `quiet` | `boolean` | no       | Suppress successful pretty output; default: false       |
+
+#### `qctl completion`
+
+| Key     | Type      | Required | Details                                                                                                            |
+| ------- | --------- | -------- | ------------------------------------------------------------------------------------------------------------------ |
+| `quiet` | `boolean` | no       | Suppress successful pretty output; default: false                                                                  |
+| `shell` | `string`  | yes      | Shell to load completion into: bash, zsh, fish, powershell, or elvish; values: bash, zsh, fish, powershell, elvish |
+
+## Examples
+
+| Task                                                    | Command                                                                                                                       |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Inspect active task and queue                           | `mise run q status`                                                                                                           |
+| Validate schema, graph, git trailers, and OpenSpec sync | `mise run q check`                                                                                                            |
+| Add a queued task                                       | `mise run q add -t 'Document schema' -s docs -o 'Every row field is documented.' -a 'The schema page lists every row field.'` |
+| Archive a finished task with evidence                   | `mise run q archive QCTL-001 -e 'Shipped in PR #1.'`                                                                          |
+
+## Output, input, and environment
+
+- Pass `--json` (or `--format json`) for machine-readable output; JSON never contains ANSI escape codes.
+- Pass `--input <FILE>` (or `--input -` with `--input-format <FORMAT>`) to populate flags from structured input.
+- Environment bindings: `QCTL_COLOR`, `QCTL_FORMAT`, `QCTL_INPUT`, `QCTL_INPUT_FORMAT`, `QCTL_JSON`, `QCTL_QUIET`, `QCTL_STREAM` (command-line flags always win).
+
+## Topics
+
+| Topic      | Command               | Summary                                                                                         |
+| ---------- | --------------------- | ----------------------------------------------------------------------------------------------- |
+| `lists`    | `qctl skill lists`    | Queue, archive, and horizon semantics, IDs, schema v6, acceptance, and timestamped notes        |
+| `style`    | `qctl skill style`    | Ledger style options, required style.timezone, and qctl fmt behavior                            |
+| `openspec` | `qctl skill openspec` | Binding task plan: paths to openspec/changes/ and running close-from-openspec                   |
+| `workflow` | `qctl skill workflow` | Full mutation walkthrough: add, start, archive, park, promote, edit, hooks, and stop conditions |
+| `output`   | `qctl skill output`   | Sources of truth, output formats (pretty, tsv, json), and QCTL_* environment bindings           |
+| `input`    | `qctl skill input`    | Passing structured YAML or JSON arguments via --input and --input-format                        |
+
+## Topic: lists
+
+Queue, archive, and horizon semantics, IDs, schema v6, acceptance, and timestamped notes
+
+| List      | Meaning                                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `queue`   | Short-term work. File order is priority. `active` is `queue[0]` or `null`.                                                     |
+| `archive` | Finished or dropped. Newest `completed` first. IDs are never reused and `notes` stay.                                          |
+| `horizon` | Mapped work with no start condition: `research`, `evaluation`, or `deferred`. Not priority; `active` never names a horizon id. |
+
+### IDs and schema version 6
+
+- IDs are `{prefix}-NNN` (three to six digits) and partition one corpus: every number from `{prefix}-001` through the highest id exists exactly once across queue, archive, and horizon.
+- `schema_version` is `6`. `qctl fmt` upgrades schema 3, 4, and 5 ledgers (renaming horizon `kind` to `reason` and splitting schema 3 scalar notes); other verbs refuse older schemas.
+- Horizon rows require `reason` and `open` (what ends the wait). Promote to the queue with `qctl promote ID -a '...'` once `open` is resolved; never start a horizon id.
+
+### Acceptance and timestamped notes
+
+- **Acceptance** states observable, demonstrably true end conditions written as the resulting state, not implementation steps. Put procedures in `plan` and supporting context in `notes`.
+- `notes` is an ordered list; each repeated `-n/--note` adds one item. Under the default `style.list_items: line`, line breaks inside one note are refused; pass separate `-n/--note` flags.
+- `add` and `edit` prepend the current minute in `style.timezone` followed by a comma (`2026-12-06 15:20, found in review`). Do not type the date; an explicit `YYYY-MM-DD HH:MM` is preserved, while a bare date without time is refused.
+- Prefer commas over `: ` or ` #` in new notes so YAML stays unquoted.
+
+## Topic: style
+
+Ledger style options, required style.timezone, and qctl fmt behavior
+
+Every option under `style` has a default except `timezone`. A ledger without it still reads, but every writing verb refuses until `style.timezone` is set. Ledgers with existing archived rows should declare `timezone: "+00:00"` so prior `completed` stamps keep their original zone. `qctl init` writes it from `-z/--timezone` or the host offset.
+
+| Option               | Default                     | Meaning                                                                               |
+| -------------------- | --------------------------- | ------------------------------------------------------------------------------------- |
+| `timezone`           | `required`                  | Fixed UTC offset (such as `-03:00`) for `completed` and new note stamps.              |
+| `section_order`      | `[queue, archive, horizon]` | Order of the three top-level lists.                                                   |
+| `indent`             | `2`                         | Row indentation under each list key.                                                  |
+| `archive_order`      | `newest_first`              | Whether `fmt` sorts archive rows or preserves file order.                             |
+| `row_spacing`        | `as_written`                | Keep one blank line between rows (`blank_line`) or preserve existing spacing.         |
+| `normalize_on_write` | `false`                     | Normalize the whole file on every verb or only touched lines.                         |
+| `list_items`         | `line`                      | Single-line items (`line`) or literal `\|-` blocks when containing newlines (`auto`). |
+| `quotes`             | `auto`                      | Quote style when plain YAML is invalid: `auto`, `single`, or `double`.                |
+
+`qctl fmt` rewrites the ledger into its declared style without adding keys or altering values. `qctl fmt --check` exits non-zero and prints differing lines without writing, suitable for hooks. Changing `timezone` never rewrites existing timestamps.
+
+## Topic: openspec
+
+Binding task plan: paths to openspec/changes/ and running close-from-openspec
+
+A row names an OpenSpec change only through its `plan:` path under `openspec/changes/<name>/` or `openspec/changes/archive/<YYYY-MM-DD>-<name>/`. Mentions in notes do not bind a change. One change may serve several rows; each row names at most one.
+
+### Checks beside openspec/
+
+1. A finished row whose change is still open, unless another queued or horizon row still names it or the row sets `keep_change_open`.
+2. A `plan:` path pointing at a change since archived, reporting the archive folder and fix command.
+3. An open change that no row's `plan:` names.
+
+### Archiving and syncing
+
+- No flag disables OpenSpec checks. `qctl archive` refuses the last queued row of an open change unless you archive the change first or pass `-K/--keep-change-open REASON`. `close-from-git` leaves such rows queued and reports them refused.
+- After `openspec archive`, run `qctl close-from-openspec` to archive queued rows whose change moved (recording the archive folder as evidence) and repoint every referencing `plan:` path.
+- `close-from-openspec` refuses while `active` names a row it would archive, leaves horizon rows and doubly-archived changes alone, and never invokes `openspec` directly.
+
+## Topic: workflow
+
+Full mutation walkthrough: add, start, archive, park, promote, edit, hooks, and stop conditions
+
+1. Run `qctl status` then `qctl check` before any mutation.
+2. `qctl add` appends a queued row and prints its new id. Repeatable `-n/--note`, `-b/--blocked-by`, `-l/--plan` (must exist next to the ledger), and `-L/--link` set optional fields. `-A/--after ID` and `-B/--before ID` control placement; blockers must sit earlier in the queue. `-H/--horizon -r REASON -O OPEN` adds a horizon row instead.
+3. `qctl start ID` requires an unblocked queued id and makes it `queue[0]` and `active`. When the row carries `patch:`, select that forkctl patch before editing.
+4. `qctl archive ID -e EVIDENCE` moves a queued row to archive (`-d dropped` for dropped work) and removes the id from every `blocked_by`. `qctl close-from-git` archives rows closed by `Closes PREFIX-NNN` or `Completes: PREFIX-NNN` commit-body trailers (`-r/--range` or `-u/--pre-push`); it exits non-zero after writing so the update can be committed without amending.
+5. `qctl hook install` prints the `mise run q close-from-git` snippet for `lefthook.yml` (exiting non-zero until configured; never edits Lefthook config), or installs `.git/hooks/pre-push` (`-F/--force` overwrites the git hook only).
+6. `qctl park ID -r REASON -O OPEN` demotes a queued row onto horizon (dropping `acceptance` and `blocked_by`, refusing if another queued row depends on it, and nulling `active` if parked). `qctl promote ID -a '...'` moves a horizon row to the queue tail without making it active.
+7. `qctl edit ID` replaces scalars (`-t/-s/-o`, `-r/-O`, `-P/-l`, `-U/--unset patch|plan`), appends list entries (`-a/-n/-L/-b/-e`), removes via `-x/--remove field:index|exact-text` (`note`, `acceptance`, `link`, `blocked-by`, `evidence`), reorders notes (`-R 3,1,2`), and repositions queued rows (`-p front|back|before:ID|after:ID`). Archived rows accept only plan, note, evidence, and link edits; `id` and `completed` are immutable.
+
+Mutating verbs edit only touched lines so comments, blank lines, folded scalars, and inline lists survive.
+
+## Topic: output
+
+Sources of truth, output formats (pretty, tsv, json), and QCTL_* environment bindings
+
+### Sources of truth
+
+- `tasks.yaml` is the durable queue, archive, and horizon. `$schema` points to a pinned qctl release URL; do not vendor `tasks.schema.json`.
+- `qctl check` validates the embedded schema, dependency graph, git trailers (failing if git cannot run; use `--no-git` only for scratch ledgers outside a repo), and sibling `openspec/` state.
+- `qctl skill`, `qctl describe`, and `--help` are the installed-version contract.
+
+### Output formats and environment
+
+- Human output is `pretty` on a TTY and `tsv` when piped; pass `--format pretty` or `QCTL_FORMAT=pretty` to force tables when piped, and `--color never` or `--no-color` to strip ANSI.
+- `--format json` (or `--json`) writes one uncolored JSON report to stdout (errors write JSON to stderr and leave stdout empty). `status --json` emits full ledger state; `check --json` emits a `problems` array.
+- `--quiet` suppresses successful human output only. `-f` is `--file` (format has no `-f`), and `fmt -c` is `--check` (color has no `-c`).
+- Every long flag also reads `QCTL_<LONG>` (such as `QCTL_FILE` or `QCTL_FORMAT`); CLI flags override environment variables, and empty variables count as unset.
+
+## Topic: input
+
+Passing structured YAML or JSON arguments via --input and --input-format
+
+Every command accepts `--input FILE` (or `--input -` for stdin) and `--input-format yaml|json` (required for stdin; inferred from file extension otherwise). They also read `QCTL_INPUT` and `QCTL_INPUT_FORMAT`.
+
+Keys match long option names and positional ids (`title`, `acceptance`, `note`, `blocked-by`, `id`), and YAML lists supply repeated flags. Precedence is CLI over environment over input document over default; unknown keys fail with file and line.
+
+```yaml
+title: Document the schema
+scope: docs
+outcome: Readers can verify every row field.
+acceptance:
+  - The schema page names every row field.
+note:
+  - The type definitions are authoritative.
+```
+
+Run `qctl add --input row.yaml` to add a row, or `qctl edit ID --input edit.yaml` to edit one.
+
+[qctl:skill] end of guide v<VERSION>

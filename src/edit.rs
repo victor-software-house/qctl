@@ -7,9 +7,10 @@ mod position;
 
 use std::path::Path;
 
-use anyhow::{Result, bail, ensure};
+use anyhow::{Context as _, Result, bail, ensure};
 use fields::ListEdit;
-use policy::RowKind;
+use lists::Removals;
+use policy::RowSection;
 
 use crate::cli::{EditArgs, RemoveField};
 use crate::document::Change;
@@ -40,14 +41,14 @@ pub fn run(args: &EditArgs) -> Result<Report> {
     let ledger = load(&path)?;
     mutate::one_line_notes(&ledger.style, &args.note)?;
     let located = locate(&ledger, &args.id)?;
-    policy::validate(&requested, located.kind)?;
+    policy::validate(&requested, located.section)?;
     let added_notes = if args.note.is_empty() {
         Vec::new()
     } else {
         stamp::notes(&args.note, stamp::now(stamp::zone(&path, &ledger)?))?
     };
-    let row = RowLists::new(&ledger, located);
-    let removals = lists::Removals::new(args);
+    let row = RowLists::new(&ledger, located)?;
+    let removals = Removals::new(args);
 
     let notes = lists::apply(
         row.notes,
@@ -99,7 +100,7 @@ pub fn run(args: &EditArgs) -> Result<Report> {
     }
 
     let changes = fields::changes(args, &path, &changed_lists)?;
-    let destination = if located.kind == RowKind::Queue {
+    let destination = if located.section == RowSection::Queue {
         position::destination(&ledger, args, edited_blockers.as_deref())?
     } else {
         located.index
@@ -107,7 +108,7 @@ pub fn run(args: &EditArgs) -> Result<Report> {
     rewrite_row(
         &path,
         &ledger.style,
-        located.kind.section(),
+        located.section.name(),
         &args.id,
         destination,
         &changes,
@@ -120,26 +121,26 @@ pub fn run(args: &EditArgs) -> Result<Report> {
 
 #[derive(Clone, Copy)]
 struct Located {
-    kind: RowKind,
+    section: RowSection,
     index: usize,
 }
 
 fn locate(ledger: &Ledger, id: &str) -> Result<Located> {
     if let Some(index) = ledger.queue.iter().position(|task| task.id == id) {
         return Ok(Located {
-            kind: RowKind::Queue,
+            section: RowSection::Queue,
             index,
         });
     }
     if let Some(index) = ledger.horizon.iter().position(|task| task.id == id) {
         return Ok(Located {
-            kind: RowKind::Horizon,
+            section: RowSection::Horizon,
             index,
         });
     }
     if let Some(index) = ledger.archive.iter().position(|task| task.id == id) {
         return Ok(Located {
-            kind: RowKind::Archive,
+            section: RowSection::Archive,
             index,
         });
     }
@@ -155,37 +156,46 @@ struct RowLists<'a> {
 }
 
 impl<'a> RowLists<'a> {
-    fn new(ledger: &'a Ledger, located: Located) -> Self {
-        match located.kind {
-            RowKind::Queue => {
-                let row = &ledger.queue[located.index];
-                Self {
+    fn new(ledger: &'a Ledger, located: Located) -> Result<Self> {
+        match located.section {
+            RowSection::Queue => {
+                let row = ledger
+                    .queue
+                    .get(located.index)
+                    .with_context(|| format!("missing queue row at index {}", located.index))?;
+                Ok(Self {
                     notes: &row.notes,
                     links: &row.links,
                     acceptance: Some(&row.acceptance),
                     blocked_by: Some(&row.blocked_by),
                     evidence: None,
-                }
+                })
             }
-            RowKind::Horizon => {
-                let row = &ledger.horizon[located.index];
-                Self {
+            RowSection::Horizon => {
+                let row = ledger
+                    .horizon
+                    .get(located.index)
+                    .with_context(|| format!("missing horizon row at index {}", located.index))?;
+                Ok(Self {
                     notes: &row.notes,
                     links: &row.links,
                     acceptance: None,
                     blocked_by: None,
                     evidence: None,
-                }
+                })
             }
-            RowKind::Archive => {
-                let row = &ledger.archive[located.index];
-                Self {
+            RowSection::Archive => {
+                let row = ledger
+                    .archive
+                    .get(located.index)
+                    .with_context(|| format!("missing archive row at index {}", located.index))?;
+                Ok(Self {
                     notes: &row.notes,
                     links: &row.links,
                     acceptance: None,
                     blocked_by: None,
                     evidence: Some(&row.evidence),
-                }
+                })
             }
         }
     }

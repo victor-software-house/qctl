@@ -1,0 +1,4 @@
+---
+source: tests/it/completion.rs
+---
+complete --keep-order --exclusive --command qctl --arguments "(COMPLETE=fish qctl -- (commandline --current-process --tokenize --cut-at-cursor) (commandline --current-token))"

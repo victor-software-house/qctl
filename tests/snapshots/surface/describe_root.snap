@@ -1,0 +1,4512 @@
+---
+source: tests/it/surface.rs
+assertion_line: 7
+expression: __ctl_rendered
+---
+{
+  "name": "qctl",
+  "version": "<VERSION>",
+  "about": "Control in-repo YAML work queues",
+  "arguments": [
+    {
+      "id": "format",
+      "long": "format",
+      "value_names": [
+        "FORMAT"
+      ],
+      "help": "Output representation",
+      "env": "QCTL_FORMAT",
+      "possible_values": [
+        "pretty",
+        "json",
+        "tsv",
+        "csv",
+        "markdown"
+      ],
+      "requirement": "optional",
+      "scope": "global",
+      "hidden": false,
+      "takes_values": true
+    },
+    {
+      "id": "quiet",
+      "short": "q",
+      "long": "quiet",
+      "value_names": [
+        "QUIET"
+      ],
+      "help": "Suppress successful pretty output",
+      "env": "QCTL_QUIET",
+      "default_values": [
+        "false"
+      ],
+      "requirement": "optional",
+      "scope": "global",
+      "hidden": false,
+      "takes_values": false
+    },
+    {
+      "id": "stream",
+      "long": "stream",
+      "value_names": [
+        "STREAM"
+      ],
+      "help": "Write each record when the command produces it",
+      "env": "QCTL_STREAM",
+      "default_values": [
+        "false"
+      ],
+      "requirement": "optional",
+      "scope": "global",
+      "hidden": false,
+      "takes_values": false
+    },
+    {
+      "id": "json",
+      "long": "json",
+      "help": "Shorthand for `--format json`",
+      "env": "QCTL_JSON",
+      "default_values": [
+        "false"
+      ],
+      "requirement": "optional",
+      "scope": "global",
+      "hidden": false,
+      "takes_values": false
+    },
+    {
+      "id": "color",
+      "long": "color",
+      "value_names": [
+        "COLOR"
+      ],
+      "help": "Pretty-output colour policy. JSON never contains ANSI",
+      "env": "QCTL_COLOR",
+      "default_values": [
+        "auto"
+      ],
+      "possible_values": [
+        "auto",
+        "always",
+        "never"
+      ],
+      "requirement": "optional",
+      "scope": "global",
+      "hidden": false,
+      "takes_values": true
+    },
+    {
+      "id": "no_color",
+      "long": "no-color",
+      "value_names": [
+        "NO_COLOR"
+      ],
+      "help": "Force colourless pretty output. Wins over `--color`",
+      "default_values": [
+        "false"
+      ],
+      "requirement": "optional",
+      "scope": "global",
+      "hidden": false,
+      "takes_values": false
+    },
+    {
+      "id": "input",
+      "long": "input",
+      "value_names": [
+        "FILE"
+      ],
+      "help": "Fill this command's arguments from a document; `-` reads stdin",
+      "env": "QCTL_INPUT",
+      "requirement": "optional",
+      "scope": "global",
+      "hidden": false,
+      "takes_values": true
+    },
+    {
+      "id": "input_format",
+      "long": "input-format",
+      "value_names": [
+        "NAME"
+      ],
+      "help": "The document's format, which stdin needs; a file's extension names it otherwise",
+      "env": "QCTL_INPUT_FORMAT",
+      "possible_values": [
+        "toml",
+        "yaml",
+        "jsonc",
+        "json"
+      ],
+      "requirement": "optional",
+      "scope": "global",
+      "hidden": false,
+      "takes_values": true
+    }
+  ],
+  "groups": [
+    {
+      "path": [
+        "hook"
+      ],
+      "about": "Install git hooks for this ledger",
+      "hidden": false,
+      "inherited_arguments": [
+        {
+          "id": "format",
+          "long": "format",
+          "value_names": [
+            "FORMAT"
+          ],
+          "help": "Output representation",
+          "env": "QCTL_FORMAT",
+          "possible_values": [
+            "pretty",
+            "json",
+            "tsv",
+            "csv",
+            "markdown"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "quiet",
+          "short": "q",
+          "long": "quiet",
+          "value_names": [
+            "QUIET"
+          ],
+          "help": "Suppress successful pretty output",
+          "env": "QCTL_QUIET",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "stream",
+          "long": "stream",
+          "value_names": [
+            "STREAM"
+          ],
+          "help": "Write each record when the command produces it",
+          "env": "QCTL_STREAM",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "json",
+          "long": "json",
+          "help": "Shorthand for `--format json`",
+          "env": "QCTL_JSON",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "color",
+          "long": "color",
+          "value_names": [
+            "COLOR"
+          ],
+          "help": "Pretty-output colour policy. JSON never contains ANSI",
+          "env": "QCTL_COLOR",
+          "default_values": [
+            "auto"
+          ],
+          "possible_values": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "no_color",
+          "long": "no-color",
+          "value_names": [
+            "NO_COLOR"
+          ],
+          "help": "Force colourless pretty output. Wins over `--color`",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "input",
+          "long": "input",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Fill this command's arguments from a document; `-` reads stdin",
+          "env": "QCTL_INPUT",
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "input_format",
+          "long": "input-format",
+          "value_names": [
+            "NAME"
+          ],
+          "help": "The document's format, which stdin needs; a file's extension names it otherwise",
+          "env": "QCTL_INPUT_FORMAT",
+          "possible_values": [
+            "toml",
+            "yaml",
+            "jsonc",
+            "json"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        }
+      ]
+    }
+  ],
+  "commands": [
+    {
+      "path": [
+        "init"
+      ],
+      "about": "Write a tasks.yaml for a prefix and the offset its stamps are written in. Does not copy a schema file",
+      "hidden": false,
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "prefix",
+          "short": "p",
+          "long": "prefix",
+          "value_names": [
+            "PREFIX"
+          ],
+          "help": "Stable id prefix, such as QCTL, VER, or FRK",
+          "env": "QCTL_PREFIX",
+          "requirement": "required",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "file",
+          "short": "f",
+          "long": "file",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Ledger path. Defaults to `tasks.yaml`",
+          "env": "QCTL_FILE",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "force",
+          "short": "F",
+          "long": "force",
+          "value_names": [
+            "FORCE"
+          ],
+          "help": "Overwrite an existing ledger",
+          "env": "QCTL_FORCE",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "timezone",
+          "short": "z",
+          "long": "timezone",
+          "value_names": [
+            "TIMEZONE"
+          ],
+          "help": "The fixed UTC offset the ledger's stamps are written in, such as `-03:00`, written as `style.timezone`. Without it, this machine's offset now",
+          "env": "QCTL_TIMEZONE",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "inherited_arguments": [
+        {
+          "id": "format",
+          "long": "format",
+          "value_names": [
+            "FORMAT"
+          ],
+          "help": "Output representation",
+          "env": "QCTL_FORMAT",
+          "possible_values": [
+            "pretty",
+            "json",
+            "tsv",
+            "csv",
+            "markdown"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "quiet",
+          "short": "q",
+          "long": "quiet",
+          "value_names": [
+            "QUIET"
+          ],
+          "help": "Suppress successful pretty output",
+          "env": "QCTL_QUIET",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "stream",
+          "long": "stream",
+          "value_names": [
+            "STREAM"
+          ],
+          "help": "Write each record when the command produces it",
+          "env": "QCTL_STREAM",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "json",
+          "long": "json",
+          "help": "Shorthand for `--format json`",
+          "env": "QCTL_JSON",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "color",
+          "long": "color",
+          "value_names": [
+            "COLOR"
+          ],
+          "help": "Pretty-output colour policy. JSON never contains ANSI",
+          "env": "QCTL_COLOR",
+          "default_values": [
+            "auto"
+          ],
+          "possible_values": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "no_color",
+          "long": "no-color",
+          "value_names": [
+            "NO_COLOR"
+          ],
+          "help": "Force colourless pretty output. Wins over `--color`",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "input",
+          "long": "input",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Fill this command's arguments from a document; `-` reads stdin",
+          "env": "QCTL_INPUT",
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "input_format",
+          "long": "input-format",
+          "value_names": [
+            "NAME"
+          ],
+          "help": "The document's format, which stdin needs; a file's extension names it otherwise",
+          "env": "QCTL_INPUT_FORMAT",
+          "possible_values": [
+            "toml",
+            "yaml",
+            "jsonc",
+            "json"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "description": "Ledger path. Defaults to `tasks.yaml`",
+            "type": "string",
+            "x-ctl-flag": "--file"
+          },
+          "force": {
+            "default": false,
+            "description": "Overwrite an existing ledger",
+            "type": "boolean",
+            "x-ctl-flag": "--force"
+          },
+          "prefix": {
+            "description": "Stable id prefix, such as QCTL, VER, or FRK",
+            "type": "string",
+            "x-ctl-flag": "--prefix"
+          },
+          "quiet": {
+            "default": false,
+            "description": "Suppress successful pretty output",
+            "type": "boolean",
+            "x-ctl-flag": "--quiet"
+          },
+          "timezone": {
+            "description": "The fixed UTC offset the ledger's stamps are written in, such as `-03:00`, written as `style.timezone`. Without it, this machine's offset now",
+            "type": "string",
+            "x-ctl-flag": "--timezone"
+          }
+        },
+        "required": [
+          "prefix"
+        ],
+        "type": "object"
+      },
+      "hints": {
+        "read_only": false,
+        "destructive": false,
+        "idempotent": false,
+        "open_world": false
+      },
+      "errors": [],
+      "examples": [],
+      "expose": {
+        "cli": true,
+        "usage_spec": true,
+        "describe": true,
+        "skill": true,
+        "mcp": true
+      },
+      "mcp_name": "init",
+      "as_resource": false
+    },
+    {
+      "path": [
+        "status"
+      ],
+      "about": "Print the active task and the priority-ordered queue",
+      "hidden": false,
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "file",
+          "short": "f",
+          "long": "file",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Ledger path. Defaults to `tasks.yaml`",
+          "env": "QCTL_FILE",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "inherited_arguments": [
+        {
+          "id": "format",
+          "long": "format",
+          "value_names": [
+            "FORMAT"
+          ],
+          "help": "Output representation",
+          "env": "QCTL_FORMAT",
+          "possible_values": [
+            "pretty",
+            "json",
+            "tsv",
+            "csv",
+            "markdown"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "quiet",
+          "short": "q",
+          "long": "quiet",
+          "value_names": [
+            "QUIET"
+          ],
+          "help": "Suppress successful pretty output",
+          "env": "QCTL_QUIET",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "stream",
+          "long": "stream",
+          "value_names": [
+            "STREAM"
+          ],
+          "help": "Write each record when the command produces it",
+          "env": "QCTL_STREAM",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "json",
+          "long": "json",
+          "help": "Shorthand for `--format json`",
+          "env": "QCTL_JSON",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "color",
+          "long": "color",
+          "value_names": [
+            "COLOR"
+          ],
+          "help": "Pretty-output colour policy. JSON never contains ANSI",
+          "env": "QCTL_COLOR",
+          "default_values": [
+            "auto"
+          ],
+          "possible_values": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "no_color",
+          "long": "no-color",
+          "value_names": [
+            "NO_COLOR"
+          ],
+          "help": "Force colourless pretty output. Wins over `--color`",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "input",
+          "long": "input",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Fill this command's arguments from a document; `-` reads stdin",
+          "env": "QCTL_INPUT",
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "input_format",
+          "long": "input-format",
+          "value_names": [
+            "NAME"
+          ],
+          "help": "The document's format, which stdin needs; a file's extension names it otherwise",
+          "env": "QCTL_INPUT_FORMAT",
+          "possible_values": [
+            "toml",
+            "yaml",
+            "jsonc",
+            "json"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "description": "Ledger path. Defaults to `tasks.yaml`",
+            "type": "string",
+            "x-ctl-flag": "--file"
+          },
+          "quiet": {
+            "default": false,
+            "description": "Suppress successful pretty output",
+            "type": "boolean",
+            "x-ctl-flag": "--quiet"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "hints": {
+        "read_only": true,
+        "destructive": false,
+        "idempotent": true,
+        "open_world": false
+      },
+      "errors": [],
+      "examples": [],
+      "expose": {
+        "cli": true,
+        "usage_spec": true,
+        "describe": true,
+        "skill": true,
+        "mcp": true
+      },
+      "mcp_name": "status",
+      "as_resource": true
+    },
+    {
+      "path": [
+        "check"
+      ],
+      "about": "Validate schema, graph, git trailers, and agreement with `openspec` changes",
+      "hidden": false,
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "file",
+          "short": "f",
+          "long": "file",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Ledger path. Defaults to `tasks.yaml`",
+          "env": "QCTL_FILE",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "no_git",
+          "short": "g",
+          "long": "no-git",
+          "value_names": [
+            "NO_GIT"
+          ],
+          "help": "Skip the git trailer scan. Needed for a scratch ledger that is not in the current repository",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": false
+        }
+      ],
+      "inherited_arguments": [
+        {
+          "id": "format",
+          "long": "format",
+          "value_names": [
+            "FORMAT"
+          ],
+          "help": "Output representation",
+          "env": "QCTL_FORMAT",
+          "possible_values": [
+            "pretty",
+            "json",
+            "tsv",
+            "csv",
+            "markdown"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "quiet",
+          "short": "q",
+          "long": "quiet",
+          "value_names": [
+            "QUIET"
+          ],
+          "help": "Suppress successful pretty output",
+          "env": "QCTL_QUIET",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "stream",
+          "long": "stream",
+          "value_names": [
+            "STREAM"
+          ],
+          "help": "Write each record when the command produces it",
+          "env": "QCTL_STREAM",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "json",
+          "long": "json",
+          "help": "Shorthand for `--format json`",
+          "env": "QCTL_JSON",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "color",
+          "long": "color",
+          "value_names": [
+            "COLOR"
+          ],
+          "help": "Pretty-output colour policy. JSON never contains ANSI",
+          "env": "QCTL_COLOR",
+          "default_values": [
+            "auto"
+          ],
+          "possible_values": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "no_color",
+          "long": "no-color",
+          "value_names": [
+            "NO_COLOR"
+          ],
+          "help": "Force colourless pretty output. Wins over `--color`",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "input",
+          "long": "input",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Fill this command's arguments from a document; `-` reads stdin",
+          "env": "QCTL_INPUT",
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "input_format",
+          "long": "input-format",
+          "value_names": [
+            "NAME"
+          ],
+          "help": "The document's format, which stdin needs; a file's extension names it otherwise",
+          "env": "QCTL_INPUT_FORMAT",
+          "possible_values": [
+            "toml",
+            "yaml",
+            "jsonc",
+            "json"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "description": "Ledger path. Defaults to `tasks.yaml`",
+            "type": "string",
+            "x-ctl-flag": "--file"
+          },
+          "no-git": {
+            "default": false,
+            "description": "Skip the git trailer scan. Needed for a scratch ledger that is not in the current repository",
+            "type": "boolean",
+            "x-ctl-flag": "--no-git"
+          },
+          "quiet": {
+            "default": false,
+            "description": "Suppress successful pretty output",
+            "type": "boolean",
+            "x-ctl-flag": "--quiet"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "hints": {
+        "read_only": true,
+        "destructive": false,
+        "idempotent": true,
+        "open_world": false
+      },
+      "errors": [],
+      "examples": [],
+      "expose": {
+        "cli": true,
+        "usage_spec": true,
+        "describe": true,
+        "skill": true,
+        "mcp": true
+      },
+      "mcp_name": "check",
+      "as_resource": false
+    },
+    {
+      "path": [
+        "add"
+      ],
+      "about": "Add a task to the queue, or to the horizon",
+      "hidden": false,
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "file",
+          "short": "f",
+          "long": "file",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Ledger path. Defaults to `tasks.yaml`",
+          "env": "QCTL_FILE",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "title",
+          "short": "t",
+          "long": "title",
+          "value_names": [
+            "TITLE"
+          ],
+          "help": "One-line name of the task",
+          "env": "QCTL_TITLE",
+          "requirement": "required",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "scope",
+          "short": "s",
+          "long": "scope",
+          "value_names": [
+            "SCOPE"
+          ],
+          "help": "The part of the repository the task touches",
+          "env": "QCTL_SCOPE",
+          "requirement": "required",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "outcome",
+          "short": "o",
+          "long": "outcome",
+          "value_names": [
+            "OUTCOME"
+          ],
+          "help": "What is true once the task is done",
+          "env": "QCTL_OUTCOME",
+          "requirement": "required",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "acceptance",
+          "short": "a",
+          "long": "acceptance",
+          "value_names": [
+            "ACCEPTANCE"
+          ],
+          "help": "Repeatable end condition that must be demonstrably true to close the row. Required on the queue; not used on the horizon",
+          "env": "QCTL_ACCEPTANCE",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "patch",
+          "short": "P",
+          "long": "patch",
+          "value_names": [
+            "PATCH"
+          ],
+          "help": "The forkctl patch the task edits",
+          "env": "QCTL_PATCH",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "note",
+          "short": "n",
+          "long": "note",
+          "value_names": [
+            "NOTE"
+          ],
+          "help": "Repeatable note item, one line each unless the ledger's `style.list_items` is `auto`. qctl opens it with the minute it is added, in the ledger's `style.timezone`: `2026-12-06 15:20, text`. A note that opens with its own `YYYY-MM-DD HH:MM` keeps it, and one that opens with a date and no time is refused",
+          "env": "QCTL_NOTE",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "blocked_by",
+          "short": "b",
+          "long": "blocked-by",
+          "value_names": [
+            "BLOCKED_BY"
+          ],
+          "help": "Repeatable blocker id. Each must sit earlier than the new row",
+          "env": "QCTL_BLOCKED_BY",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "plan",
+          "short": "l",
+          "long": "plan",
+          "value_names": [
+            "PLAN"
+          ],
+          "help": "A plan file next to the ledger, such as a change proposal",
+          "env": "QCTL_PLAN",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "links",
+          "short": "L",
+          "long": "link",
+          "value_names": [
+            "LINKS"
+          ],
+          "help": "Repeatable URI",
+          "env": "QCTL_LINK",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "after",
+          "short": "A",
+          "long": "after",
+          "value_names": [
+            "AFTER"
+          ],
+          "help": "Place the new row immediately after this queued id",
+          "env": "QCTL_AFTER",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "before",
+          "short": "B",
+          "long": "before",
+          "value_names": [
+            "BEFORE"
+          ],
+          "help": "Place the new row immediately before this queued id",
+          "env": "QCTL_BEFORE",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "horizon",
+          "short": "H",
+          "long": "horizon",
+          "value_names": [
+            "HORIZON"
+          ],
+          "help": "Write a horizon row instead of a queue row",
+          "env": "QCTL_HORIZON",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "reason",
+          "short": "r",
+          "long": "reason",
+          "value_names": [
+            "REASON"
+          ],
+          "help": "Why it waits on the horizon: research, evaluation, or deferred. Required with --horizon",
+          "env": "QCTL_REASON",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "open",
+          "short": "O",
+          "long": "open",
+          "value_names": [
+            "OPEN"
+          ],
+          "help": "The missing start condition. Required with --horizon",
+          "env": "QCTL_OPEN",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "inherited_arguments": [
+        {
+          "id": "format",
+          "long": "format",
+          "value_names": [
+            "FORMAT"
+          ],
+          "help": "Output representation",
+          "env": "QCTL_FORMAT",
+          "possible_values": [
+            "pretty",
+            "json",
+            "tsv",
+            "csv",
+            "markdown"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "quiet",
+          "short": "q",
+          "long": "quiet",
+          "value_names": [
+            "QUIET"
+          ],
+          "help": "Suppress successful pretty output",
+          "env": "QCTL_QUIET",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "stream",
+          "long": "stream",
+          "value_names": [
+            "STREAM"
+          ],
+          "help": "Write each record when the command produces it",
+          "env": "QCTL_STREAM",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "json",
+          "long": "json",
+          "help": "Shorthand for `--format json`",
+          "env": "QCTL_JSON",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "color",
+          "long": "color",
+          "value_names": [
+            "COLOR"
+          ],
+          "help": "Pretty-output colour policy. JSON never contains ANSI",
+          "env": "QCTL_COLOR",
+          "default_values": [
+            "auto"
+          ],
+          "possible_values": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "no_color",
+          "long": "no-color",
+          "value_names": [
+            "NO_COLOR"
+          ],
+          "help": "Force colourless pretty output. Wins over `--color`",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "input",
+          "long": "input",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Fill this command's arguments from a document; `-` reads stdin",
+          "env": "QCTL_INPUT",
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "input_format",
+          "long": "input-format",
+          "value_names": [
+            "NAME"
+          ],
+          "help": "The document's format, which stdin needs; a file's extension names it otherwise",
+          "env": "QCTL_INPUT_FORMAT",
+          "possible_values": [
+            "toml",
+            "yaml",
+            "jsonc",
+            "json"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "acceptance": {
+            "description": "Repeatable end condition that must be demonstrably true to close the row. Required on the queue; not used on the horizon",
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "x-ctl-flag": "--acceptance"
+          },
+          "after": {
+            "description": "Place the new row immediately after this queued id",
+            "type": "string",
+            "x-ctl-flag": "--after"
+          },
+          "before": {
+            "description": "Place the new row immediately before this queued id",
+            "type": "string",
+            "x-ctl-flag": "--before"
+          },
+          "blocked-by": {
+            "description": "Repeatable blocker id. Each must sit earlier than the new row",
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "x-ctl-flag": "--blocked-by"
+          },
+          "file": {
+            "description": "Ledger path. Defaults to `tasks.yaml`",
+            "type": "string",
+            "x-ctl-flag": "--file"
+          },
+          "horizon": {
+            "default": false,
+            "description": "Write a horizon row instead of a queue row",
+            "type": "boolean",
+            "x-ctl-flag": "--horizon"
+          },
+          "link": {
+            "description": "Repeatable URI",
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "x-ctl-flag": "--link"
+          },
+          "note": {
+            "description": "Repeatable note item, one line each unless the ledger's `style.list_items` is `auto`. qctl opens it with the minute it is added, in the ledger's `style.timezone`: `2026-12-06 15:20, text`. A note that opens with its own `YYYY-MM-DD HH:MM` keeps it, and one that opens with a date and no time is refused",
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "x-ctl-flag": "--note"
+          },
+          "open": {
+            "description": "The missing start condition. Required with --horizon",
+            "type": "string",
+            "x-ctl-flag": "--open"
+          },
+          "outcome": {
+            "description": "What is true once the task is done",
+            "type": "string",
+            "x-ctl-flag": "--outcome"
+          },
+          "patch": {
+            "description": "The forkctl patch the task edits",
+            "type": "string",
+            "x-ctl-flag": "--patch"
+          },
+          "plan": {
+            "description": "A plan file next to the ledger, such as a change proposal",
+            "type": "string",
+            "x-ctl-flag": "--plan"
+          },
+          "quiet": {
+            "default": false,
+            "description": "Suppress successful pretty output",
+            "type": "boolean",
+            "x-ctl-flag": "--quiet"
+          },
+          "reason": {
+            "description": "Why it waits on the horizon: research, evaluation, or deferred. Required with --horizon",
+            "type": "string",
+            "x-ctl-flag": "--reason"
+          },
+          "scope": {
+            "description": "The part of the repository the task touches",
+            "type": "string",
+            "x-ctl-flag": "--scope"
+          },
+          "title": {
+            "description": "One-line name of the task",
+            "type": "string",
+            "x-ctl-flag": "--title"
+          }
+        },
+        "required": [
+          "outcome",
+          "scope",
+          "title"
+        ],
+        "type": "object",
+        "x-ctl-conflicts": [
+          [
+            "after",
+            "before"
+          ],
+          [
+            "after",
+            "horizon"
+          ],
+          [
+            "before",
+            "horizon"
+          ]
+        ]
+      },
+      "hints": {
+        "read_only": false,
+        "destructive": false,
+        "idempotent": false,
+        "open_world": false
+      },
+      "errors": [],
+      "examples": [],
+      "expose": {
+        "cli": true,
+        "usage_spec": true,
+        "describe": true,
+        "skill": true,
+        "mcp": true
+      },
+      "mcp_name": "add",
+      "as_resource": false
+    },
+    {
+      "path": [
+        "start"
+      ],
+      "about": "Make one unblocked queued task active (moves it to queue head)",
+      "hidden": false,
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "id",
+          "index": 1,
+          "value_names": [
+            "ID"
+          ],
+          "help": "The task id, such as QCTL-001",
+          "requirement": "required",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "file",
+          "short": "f",
+          "long": "file",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Ledger path. Defaults to `tasks.yaml`",
+          "env": "QCTL_FILE",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "inherited_arguments": [
+        {
+          "id": "format",
+          "long": "format",
+          "value_names": [
+            "FORMAT"
+          ],
+          "help": "Output representation",
+          "env": "QCTL_FORMAT",
+          "possible_values": [
+            "pretty",
+            "json",
+            "tsv",
+            "csv",
+            "markdown"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "quiet",
+          "short": "q",
+          "long": "quiet",
+          "value_names": [
+            "QUIET"
+          ],
+          "help": "Suppress successful pretty output",
+          "env": "QCTL_QUIET",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "stream",
+          "long": "stream",
+          "value_names": [
+            "STREAM"
+          ],
+          "help": "Write each record when the command produces it",
+          "env": "QCTL_STREAM",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "json",
+          "long": "json",
+          "help": "Shorthand for `--format json`",
+          "env": "QCTL_JSON",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "color",
+          "long": "color",
+          "value_names": [
+            "COLOR"
+          ],
+          "help": "Pretty-output colour policy. JSON never contains ANSI",
+          "env": "QCTL_COLOR",
+          "default_values": [
+            "auto"
+          ],
+          "possible_values": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "no_color",
+          "long": "no-color",
+          "value_names": [
+            "NO_COLOR"
+          ],
+          "help": "Force colourless pretty output. Wins over `--color`",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "input",
+          "long": "input",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Fill this command's arguments from a document; `-` reads stdin",
+          "env": "QCTL_INPUT",
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "input_format",
+          "long": "input-format",
+          "value_names": [
+            "NAME"
+          ],
+          "help": "The document's format, which stdin needs; a file's extension names it otherwise",
+          "env": "QCTL_INPUT_FORMAT",
+          "possible_values": [
+            "toml",
+            "yaml",
+            "jsonc",
+            "json"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "description": "Ledger path. Defaults to `tasks.yaml`",
+            "type": "string",
+            "x-ctl-flag": "--file"
+          },
+          "id": {
+            "description": "The task id, such as QCTL-001",
+            "type": "string",
+            "x-ctl-positional": 0
+          },
+          "quiet": {
+            "default": false,
+            "description": "Suppress successful pretty output",
+            "type": "boolean",
+            "x-ctl-flag": "--quiet"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "hints": {
+        "read_only": false,
+        "destructive": false,
+        "idempotent": true,
+        "open_world": false
+      },
+      "errors": [],
+      "examples": [],
+      "expose": {
+        "cli": true,
+        "usage_spec": true,
+        "describe": true,
+        "skill": true,
+        "mcp": true
+      },
+      "mcp_name": "start",
+      "as_resource": false
+    },
+    {
+      "path": [
+        "archive"
+      ],
+      "about": "Move a queued task to the archive",
+      "hidden": false,
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "id",
+          "index": 1,
+          "value_names": [
+            "ID"
+          ],
+          "help": "The queued task id",
+          "requirement": "required",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "file",
+          "short": "f",
+          "long": "file",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Ledger path. Defaults to `tasks.yaml`",
+          "env": "QCTL_FILE",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "evidence",
+          "short": "e",
+          "long": "evidence",
+          "value_names": [
+            "EVIDENCE"
+          ],
+          "help": "Repeatable evidence line",
+          "env": "QCTL_EVIDENCE",
+          "requirement": "required",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "disposition",
+          "short": "d",
+          "long": "disposition",
+          "value_names": [
+            "DISPOSITION"
+          ],
+          "help": "Whether the work was done or dropped",
+          "env": "QCTL_DISPOSITION",
+          "default_values": [
+            "completed"
+          ],
+          "possible_values": [
+            "completed",
+            "dropped"
+          ],
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "keep_change_open",
+          "short": "K",
+          "long": "keep-change-open",
+          "value_names": [
+            "REASON"
+          ],
+          "help": "Why the `openspec` change the row's plan names stays open after the row is archived. Needed when no other queued or horizon row names that change",
+          "env": "QCTL_KEEP_CHANGE_OPEN",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "inherited_arguments": [
+        {
+          "id": "format",
+          "long": "format",
+          "value_names": [
+            "FORMAT"
+          ],
+          "help": "Output representation",
+          "env": "QCTL_FORMAT",
+          "possible_values": [
+            "pretty",
+            "json",
+            "tsv",
+            "csv",
+            "markdown"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "quiet",
+          "short": "q",
+          "long": "quiet",
+          "value_names": [
+            "QUIET"
+          ],
+          "help": "Suppress successful pretty output",
+          "env": "QCTL_QUIET",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "stream",
+          "long": "stream",
+          "value_names": [
+            "STREAM"
+          ],
+          "help": "Write each record when the command produces it",
+          "env": "QCTL_STREAM",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "json",
+          "long": "json",
+          "help": "Shorthand for `--format json`",
+          "env": "QCTL_JSON",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "color",
+          "long": "color",
+          "value_names": [
+            "COLOR"
+          ],
+          "help": "Pretty-output colour policy. JSON never contains ANSI",
+          "env": "QCTL_COLOR",
+          "default_values": [
+            "auto"
+          ],
+          "possible_values": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "no_color",
+          "long": "no-color",
+          "value_names": [
+            "NO_COLOR"
+          ],
+          "help": "Force colourless pretty output. Wins over `--color`",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "input",
+          "long": "input",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Fill this command's arguments from a document; `-` reads stdin",
+          "env": "QCTL_INPUT",
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "input_format",
+          "long": "input-format",
+          "value_names": [
+            "NAME"
+          ],
+          "help": "The document's format, which stdin needs; a file's extension names it otherwise",
+          "env": "QCTL_INPUT_FORMAT",
+          "possible_values": [
+            "toml",
+            "yaml",
+            "jsonc",
+            "json"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "disposition": {
+            "default": "completed",
+            "description": "Whether the work was done or dropped",
+            "enum": [
+              "completed",
+              "dropped"
+            ],
+            "type": "string",
+            "x-ctl-flag": "--disposition"
+          },
+          "evidence": {
+            "description": "Repeatable evidence line",
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "x-ctl-flag": "--evidence"
+          },
+          "file": {
+            "description": "Ledger path. Defaults to `tasks.yaml`",
+            "type": "string",
+            "x-ctl-flag": "--file"
+          },
+          "id": {
+            "description": "The queued task id",
+            "type": "string",
+            "x-ctl-positional": 0
+          },
+          "keep-change-open": {
+            "description": "Why the `openspec` change the row's plan names stays open after the row is archived. Needed when no other queued or horizon row names that change",
+            "type": "string",
+            "x-ctl-flag": "--keep-change-open"
+          },
+          "quiet": {
+            "default": false,
+            "description": "Suppress successful pretty output",
+            "type": "boolean",
+            "x-ctl-flag": "--quiet"
+          }
+        },
+        "required": [
+          "evidence",
+          "id"
+        ],
+        "type": "object"
+      },
+      "hints": {
+        "read_only": false,
+        "destructive": false,
+        "idempotent": false,
+        "open_world": false
+      },
+      "errors": [],
+      "examples": [],
+      "expose": {
+        "cli": true,
+        "usage_spec": true,
+        "describe": true,
+        "skill": true,
+        "mcp": true
+      },
+      "mcp_name": "archive",
+      "as_resource": false
+    },
+    {
+      "path": [
+        "park"
+      ],
+      "about": "Demote a queued task onto the horizon",
+      "hidden": false,
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "id",
+          "index": 1,
+          "value_names": [
+            "ID"
+          ],
+          "help": "The queued task id",
+          "requirement": "required",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "file",
+          "short": "f",
+          "long": "file",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Ledger path. Defaults to `tasks.yaml`",
+          "env": "QCTL_FILE",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "reason",
+          "short": "r",
+          "long": "reason",
+          "value_names": [
+            "REASON"
+          ],
+          "help": "Why it waits on the horizon: research, evaluation, or deferred",
+          "env": "QCTL_REASON",
+          "requirement": "required",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "open",
+          "short": "O",
+          "long": "open",
+          "value_names": [
+            "OPEN"
+          ],
+          "help": "The missing start condition",
+          "env": "QCTL_OPEN",
+          "requirement": "required",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "inherited_arguments": [
+        {
+          "id": "format",
+          "long": "format",
+          "value_names": [
+            "FORMAT"
+          ],
+          "help": "Output representation",
+          "env": "QCTL_FORMAT",
+          "possible_values": [
+            "pretty",
+            "json",
+            "tsv",
+            "csv",
+            "markdown"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "quiet",
+          "short": "q",
+          "long": "quiet",
+          "value_names": [
+            "QUIET"
+          ],
+          "help": "Suppress successful pretty output",
+          "env": "QCTL_QUIET",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "stream",
+          "long": "stream",
+          "value_names": [
+            "STREAM"
+          ],
+          "help": "Write each record when the command produces it",
+          "env": "QCTL_STREAM",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "json",
+          "long": "json",
+          "help": "Shorthand for `--format json`",
+          "env": "QCTL_JSON",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "color",
+          "long": "color",
+          "value_names": [
+            "COLOR"
+          ],
+          "help": "Pretty-output colour policy. JSON never contains ANSI",
+          "env": "QCTL_COLOR",
+          "default_values": [
+            "auto"
+          ],
+          "possible_values": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "no_color",
+          "long": "no-color",
+          "value_names": [
+            "NO_COLOR"
+          ],
+          "help": "Force colourless pretty output. Wins over `--color`",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "input",
+          "long": "input",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Fill this command's arguments from a document; `-` reads stdin",
+          "env": "QCTL_INPUT",
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "input_format",
+          "long": "input-format",
+          "value_names": [
+            "NAME"
+          ],
+          "help": "The document's format, which stdin needs; a file's extension names it otherwise",
+          "env": "QCTL_INPUT_FORMAT",
+          "possible_values": [
+            "toml",
+            "yaml",
+            "jsonc",
+            "json"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "description": "Ledger path. Defaults to `tasks.yaml`",
+            "type": "string",
+            "x-ctl-flag": "--file"
+          },
+          "id": {
+            "description": "The queued task id",
+            "type": "string",
+            "x-ctl-positional": 0
+          },
+          "open": {
+            "description": "The missing start condition",
+            "type": "string",
+            "x-ctl-flag": "--open"
+          },
+          "quiet": {
+            "default": false,
+            "description": "Suppress successful pretty output",
+            "type": "boolean",
+            "x-ctl-flag": "--quiet"
+          },
+          "reason": {
+            "description": "Why it waits on the horizon: research, evaluation, or deferred",
+            "type": "string",
+            "x-ctl-flag": "--reason"
+          }
+        },
+        "required": [
+          "id",
+          "open",
+          "reason"
+        ],
+        "type": "object"
+      },
+      "hints": {
+        "read_only": false,
+        "destructive": false,
+        "idempotent": false,
+        "open_world": false
+      },
+      "errors": [],
+      "examples": [],
+      "expose": {
+        "cli": true,
+        "usage_spec": true,
+        "describe": true,
+        "skill": true,
+        "mcp": true
+      },
+      "mcp_name": "park",
+      "as_resource": false
+    },
+    {
+      "path": [
+        "promote"
+      ],
+      "about": "Move a horizon row onto the queue",
+      "hidden": false,
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "id",
+          "index": 1,
+          "value_names": [
+            "ID"
+          ],
+          "help": "The horizon task id",
+          "requirement": "required",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "file",
+          "short": "f",
+          "long": "file",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Ledger path. Defaults to `tasks.yaml`",
+          "env": "QCTL_FILE",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "acceptance",
+          "short": "a",
+          "long": "acceptance",
+          "value_names": [
+            "ACCEPTANCE"
+          ],
+          "help": "Repeatable end condition that must be demonstrably true to close the promoted row",
+          "env": "QCTL_ACCEPTANCE",
+          "requirement": "required",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "blocked_by",
+          "short": "b",
+          "long": "blocked-by",
+          "value_names": [
+            "BLOCKED_BY"
+          ],
+          "help": "Repeatable blocker id. Each must already sit on the queue",
+          "env": "QCTL_BLOCKED_BY",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "inherited_arguments": [
+        {
+          "id": "format",
+          "long": "format",
+          "value_names": [
+            "FORMAT"
+          ],
+          "help": "Output representation",
+          "env": "QCTL_FORMAT",
+          "possible_values": [
+            "pretty",
+            "json",
+            "tsv",
+            "csv",
+            "markdown"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "quiet",
+          "short": "q",
+          "long": "quiet",
+          "value_names": [
+            "QUIET"
+          ],
+          "help": "Suppress successful pretty output",
+          "env": "QCTL_QUIET",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "stream",
+          "long": "stream",
+          "value_names": [
+            "STREAM"
+          ],
+          "help": "Write each record when the command produces it",
+          "env": "QCTL_STREAM",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "json",
+          "long": "json",
+          "help": "Shorthand for `--format json`",
+          "env": "QCTL_JSON",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "color",
+          "long": "color",
+          "value_names": [
+            "COLOR"
+          ],
+          "help": "Pretty-output colour policy. JSON never contains ANSI",
+          "env": "QCTL_COLOR",
+          "default_values": [
+            "auto"
+          ],
+          "possible_values": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "no_color",
+          "long": "no-color",
+          "value_names": [
+            "NO_COLOR"
+          ],
+          "help": "Force colourless pretty output. Wins over `--color`",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "input",
+          "long": "input",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Fill this command's arguments from a document; `-` reads stdin",
+          "env": "QCTL_INPUT",
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "input_format",
+          "long": "input-format",
+          "value_names": [
+            "NAME"
+          ],
+          "help": "The document's format, which stdin needs; a file's extension names it otherwise",
+          "env": "QCTL_INPUT_FORMAT",
+          "possible_values": [
+            "toml",
+            "yaml",
+            "jsonc",
+            "json"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "acceptance": {
+            "description": "Repeatable end condition that must be demonstrably true to close the promoted row",
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "x-ctl-flag": "--acceptance"
+          },
+          "blocked-by": {
+            "description": "Repeatable blocker id. Each must already sit on the queue",
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "x-ctl-flag": "--blocked-by"
+          },
+          "file": {
+            "description": "Ledger path. Defaults to `tasks.yaml`",
+            "type": "string",
+            "x-ctl-flag": "--file"
+          },
+          "id": {
+            "description": "The horizon task id",
+            "type": "string",
+            "x-ctl-positional": 0
+          },
+          "quiet": {
+            "default": false,
+            "description": "Suppress successful pretty output",
+            "type": "boolean",
+            "x-ctl-flag": "--quiet"
+          }
+        },
+        "required": [
+          "acceptance",
+          "id"
+        ],
+        "type": "object"
+      },
+      "hints": {
+        "read_only": false,
+        "destructive": false,
+        "idempotent": false,
+        "open_world": false
+      },
+      "errors": [],
+      "examples": [],
+      "expose": {
+        "cli": true,
+        "usage_spec": true,
+        "describe": true,
+        "skill": true,
+        "mcp": true
+      },
+      "mcp_name": "promote",
+      "as_resource": false
+    },
+    {
+      "path": [
+        "edit"
+      ],
+      "about": "Rewrite fields or queue position of an existing row",
+      "hidden": false,
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "id",
+          "index": 1,
+          "value_names": [
+            "ID"
+          ],
+          "help": "The task id, on any list",
+          "requirement": "required",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "file",
+          "short": "f",
+          "long": "file",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Ledger path. Defaults to `tasks.yaml`",
+          "env": "QCTL_FILE",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "title",
+          "short": "t",
+          "long": "title",
+          "value_names": [
+            "TITLE"
+          ],
+          "help": "New title",
+          "env": "QCTL_TITLE",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "scope",
+          "short": "s",
+          "long": "scope",
+          "value_names": [
+            "SCOPE"
+          ],
+          "help": "New scope",
+          "env": "QCTL_SCOPE",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "outcome",
+          "short": "o",
+          "long": "outcome",
+          "value_names": [
+            "OUTCOME"
+          ],
+          "help": "New outcome",
+          "env": "QCTL_OUTCOME",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "reason",
+          "short": "r",
+          "long": "reason",
+          "value_names": [
+            "REASON"
+          ],
+          "help": "New reason a horizon row waits: research, evaluation, or deferred",
+          "env": "QCTL_REASON",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "open",
+          "short": "O",
+          "long": "open",
+          "value_names": [
+            "OPEN"
+          ],
+          "help": "New missing start condition of a horizon row",
+          "env": "QCTL_OPEN",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "patch",
+          "short": "P",
+          "long": "patch",
+          "value_names": [
+            "PATCH"
+          ],
+          "help": "New forkctl patch name",
+          "env": "QCTL_PATCH",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "plan",
+          "short": "l",
+          "long": "plan",
+          "value_names": [
+            "PLAN"
+          ],
+          "help": "New plan file next to the ledger",
+          "env": "QCTL_PLAN",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "unset",
+          "short": "U",
+          "long": "unset",
+          "value_names": [
+            "UNSET"
+          ],
+          "help": "Drop `patch` or `plan`",
+          "env": "QCTL_UNSET",
+          "possible_values": [
+            "patch",
+            "plan"
+          ],
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "acceptance",
+          "short": "a",
+          "long": "acceptance",
+          "value_names": [
+            "ACCEPTANCE"
+          ],
+          "help": "Repeatable end condition that must be demonstrably true to close the row",
+          "env": "QCTL_ACCEPTANCE",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "note",
+          "short": "n",
+          "long": "note",
+          "value_names": [
+            "NOTE"
+          ],
+          "help": "Repeatable note item to append, one line each unless the ledger's `style.list_items` is `auto`. qctl opens it with the minute it is added, in the ledger's `style.timezone`: `2026-12-06 15:20, text`. A note that opens with its own `YYYY-MM-DD HH:MM` keeps it, and one that opens with a date and no time is refused",
+          "env": "QCTL_NOTE",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "links",
+          "short": "L",
+          "long": "link",
+          "value_names": [
+            "LINKS"
+          ],
+          "help": "Repeatable URI to append",
+          "env": "QCTL_LINK",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "blocked_by",
+          "short": "b",
+          "long": "blocked-by",
+          "value_names": [
+            "BLOCKED_BY"
+          ],
+          "help": "Repeatable blocker id to append",
+          "env": "QCTL_BLOCKED_BY",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "evidence",
+          "short": "e",
+          "long": "evidence",
+          "value_names": [
+            "EVIDENCE"
+          ],
+          "help": "Repeatable evidence line to append",
+          "env": "QCTL_EVIDENCE",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "remove",
+          "short": "x",
+          "long": "remove",
+          "value_names": [
+            "REMOVE"
+          ],
+          "help": "Remove one list item as `field:index` or `field:exact text`",
+          "env": "QCTL_REMOVE",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "reorder_notes",
+          "short": "R",
+          "long": "reorder-notes",
+          "value_names": [
+            "REORDER_NOTES"
+          ],
+          "help": "Permutation of 1-based note indexes, such as `3,1,2`",
+          "env": "QCTL_REORDER_NOTES",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "position",
+          "short": "p",
+          "long": "position",
+          "value_names": [
+            "POSITION"
+          ],
+          "help": "Move this queued row to `front`, `back`, `before:ID`, or `after:ID`",
+          "env": "QCTL_POSITION",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "inherited_arguments": [
+        {
+          "id": "format",
+          "long": "format",
+          "value_names": [
+            "FORMAT"
+          ],
+          "help": "Output representation",
+          "env": "QCTL_FORMAT",
+          "possible_values": [
+            "pretty",
+            "json",
+            "tsv",
+            "csv",
+            "markdown"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "quiet",
+          "short": "q",
+          "long": "quiet",
+          "value_names": [
+            "QUIET"
+          ],
+          "help": "Suppress successful pretty output",
+          "env": "QCTL_QUIET",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "stream",
+          "long": "stream",
+          "value_names": [
+            "STREAM"
+          ],
+          "help": "Write each record when the command produces it",
+          "env": "QCTL_STREAM",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "json",
+          "long": "json",
+          "help": "Shorthand for `--format json`",
+          "env": "QCTL_JSON",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "color",
+          "long": "color",
+          "value_names": [
+            "COLOR"
+          ],
+          "help": "Pretty-output colour policy. JSON never contains ANSI",
+          "env": "QCTL_COLOR",
+          "default_values": [
+            "auto"
+          ],
+          "possible_values": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "no_color",
+          "long": "no-color",
+          "value_names": [
+            "NO_COLOR"
+          ],
+          "help": "Force colourless pretty output. Wins over `--color`",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "input",
+          "long": "input",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Fill this command's arguments from a document; `-` reads stdin",
+          "env": "QCTL_INPUT",
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "input_format",
+          "long": "input-format",
+          "value_names": [
+            "NAME"
+          ],
+          "help": "The document's format, which stdin needs; a file's extension names it otherwise",
+          "env": "QCTL_INPUT_FORMAT",
+          "possible_values": [
+            "toml",
+            "yaml",
+            "jsonc",
+            "json"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "acceptance": {
+            "description": "Repeatable end condition that must be demonstrably true to close the row",
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "x-ctl-flag": "--acceptance"
+          },
+          "blocked-by": {
+            "description": "Repeatable blocker id to append",
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "x-ctl-flag": "--blocked-by"
+          },
+          "evidence": {
+            "description": "Repeatable evidence line to append",
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "x-ctl-flag": "--evidence"
+          },
+          "file": {
+            "description": "Ledger path. Defaults to `tasks.yaml`",
+            "type": "string",
+            "x-ctl-flag": "--file"
+          },
+          "id": {
+            "description": "The task id, on any list",
+            "type": "string",
+            "x-ctl-positional": 0
+          },
+          "link": {
+            "description": "Repeatable URI to append",
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "x-ctl-flag": "--link"
+          },
+          "note": {
+            "description": "Repeatable note item to append, one line each unless the ledger's `style.list_items` is `auto`. qctl opens it with the minute it is added, in the ledger's `style.timezone`: `2026-12-06 15:20, text`. A note that opens with its own `YYYY-MM-DD HH:MM` keeps it, and one that opens with a date and no time is refused",
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "x-ctl-flag": "--note"
+          },
+          "open": {
+            "description": "New missing start condition of a horizon row",
+            "type": "string",
+            "x-ctl-flag": "--open"
+          },
+          "outcome": {
+            "description": "New outcome",
+            "type": "string",
+            "x-ctl-flag": "--outcome"
+          },
+          "patch": {
+            "description": "New forkctl patch name",
+            "type": "string",
+            "x-ctl-flag": "--patch"
+          },
+          "plan": {
+            "description": "New plan file next to the ledger",
+            "type": "string",
+            "x-ctl-flag": "--plan"
+          },
+          "position": {
+            "description": "Move this queued row to `front`, `back`, `before:ID`, or `after:ID`",
+            "type": "string",
+            "x-ctl-flag": "--position"
+          },
+          "quiet": {
+            "default": false,
+            "description": "Suppress successful pretty output",
+            "type": "boolean",
+            "x-ctl-flag": "--quiet"
+          },
+          "reason": {
+            "description": "New reason a horizon row waits: research, evaluation, or deferred",
+            "type": "string",
+            "x-ctl-flag": "--reason"
+          },
+          "remove": {
+            "description": "Remove one list item as `field:index` or `field:exact text`",
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "x-ctl-flag": "--remove"
+          },
+          "reorder-notes": {
+            "description": "Permutation of 1-based note indexes, such as `3,1,2`",
+            "type": "string",
+            "x-ctl-flag": "--reorder-notes"
+          },
+          "scope": {
+            "description": "New scope",
+            "type": "string",
+            "x-ctl-flag": "--scope"
+          },
+          "title": {
+            "description": "New title",
+            "type": "string",
+            "x-ctl-flag": "--title"
+          },
+          "unset": {
+            "description": "Drop `patch` or `plan`",
+            "items": {
+              "enum": [
+                "patch",
+                "plan"
+              ],
+              "type": "string"
+            },
+            "type": "array",
+            "x-ctl-flag": "--unset"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "hints": {
+        "read_only": false,
+        "destructive": false,
+        "idempotent": false,
+        "open_world": false
+      },
+      "errors": [],
+      "examples": [],
+      "expose": {
+        "cli": true,
+        "usage_spec": true,
+        "describe": true,
+        "skill": true,
+        "mcp": true
+      },
+      "mcp_name": "edit",
+      "as_resource": false
+    },
+    {
+      "path": [
+        "show"
+      ],
+      "about": "Print one queued, archived, or horizon task",
+      "hidden": false,
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "id",
+          "index": 1,
+          "value_names": [
+            "ID"
+          ],
+          "help": "The task id, such as QCTL-001",
+          "requirement": "required",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "file",
+          "short": "f",
+          "long": "file",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Ledger path. Defaults to `tasks.yaml`",
+          "env": "QCTL_FILE",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "inherited_arguments": [
+        {
+          "id": "format",
+          "long": "format",
+          "value_names": [
+            "FORMAT"
+          ],
+          "help": "Output representation",
+          "env": "QCTL_FORMAT",
+          "possible_values": [
+            "pretty",
+            "json",
+            "tsv",
+            "csv",
+            "markdown"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "quiet",
+          "short": "q",
+          "long": "quiet",
+          "value_names": [
+            "QUIET"
+          ],
+          "help": "Suppress successful pretty output",
+          "env": "QCTL_QUIET",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "stream",
+          "long": "stream",
+          "value_names": [
+            "STREAM"
+          ],
+          "help": "Write each record when the command produces it",
+          "env": "QCTL_STREAM",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "json",
+          "long": "json",
+          "help": "Shorthand for `--format json`",
+          "env": "QCTL_JSON",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "color",
+          "long": "color",
+          "value_names": [
+            "COLOR"
+          ],
+          "help": "Pretty-output colour policy. JSON never contains ANSI",
+          "env": "QCTL_COLOR",
+          "default_values": [
+            "auto"
+          ],
+          "possible_values": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "no_color",
+          "long": "no-color",
+          "value_names": [
+            "NO_COLOR"
+          ],
+          "help": "Force colourless pretty output. Wins over `--color`",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "input",
+          "long": "input",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Fill this command's arguments from a document; `-` reads stdin",
+          "env": "QCTL_INPUT",
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "input_format",
+          "long": "input-format",
+          "value_names": [
+            "NAME"
+          ],
+          "help": "The document's format, which stdin needs; a file's extension names it otherwise",
+          "env": "QCTL_INPUT_FORMAT",
+          "possible_values": [
+            "toml",
+            "yaml",
+            "jsonc",
+            "json"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "description": "Ledger path. Defaults to `tasks.yaml`",
+            "type": "string",
+            "x-ctl-flag": "--file"
+          },
+          "id": {
+            "description": "The task id, such as QCTL-001",
+            "type": "string",
+            "x-ctl-positional": 0
+          },
+          "quiet": {
+            "default": false,
+            "description": "Suppress successful pretty output",
+            "type": "boolean",
+            "x-ctl-flag": "--quiet"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      },
+      "hints": {
+        "read_only": true,
+        "destructive": false,
+        "idempotent": true,
+        "open_world": false
+      },
+      "errors": [],
+      "examples": [],
+      "expose": {
+        "cli": true,
+        "usage_spec": true,
+        "describe": true,
+        "skill": true,
+        "mcp": true
+      },
+      "mcp_name": "show",
+      "as_resource": false
+    },
+    {
+      "path": [
+        "fmt"
+      ],
+      "about": "Rewrite a ledger into the style it declares. Upgrades schema 3, 4, and 5 to 6",
+      "hidden": false,
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "file",
+          "short": "f",
+          "long": "file",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Ledger path. Defaults to `tasks.yaml`",
+          "env": "QCTL_FILE",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "check",
+          "short": "c",
+          "long": "check",
+          "value_names": [
+            "CHECK"
+          ],
+          "help": "Say what is not in the declared style and exit non-zero, writing nothing",
+          "env": "QCTL_CHECK",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": false
+        }
+      ],
+      "inherited_arguments": [
+        {
+          "id": "format",
+          "long": "format",
+          "value_names": [
+            "FORMAT"
+          ],
+          "help": "Output representation",
+          "env": "QCTL_FORMAT",
+          "possible_values": [
+            "pretty",
+            "json",
+            "tsv",
+            "csv",
+            "markdown"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "quiet",
+          "short": "q",
+          "long": "quiet",
+          "value_names": [
+            "QUIET"
+          ],
+          "help": "Suppress successful pretty output",
+          "env": "QCTL_QUIET",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "stream",
+          "long": "stream",
+          "value_names": [
+            "STREAM"
+          ],
+          "help": "Write each record when the command produces it",
+          "env": "QCTL_STREAM",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "json",
+          "long": "json",
+          "help": "Shorthand for `--format json`",
+          "env": "QCTL_JSON",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "color",
+          "long": "color",
+          "value_names": [
+            "COLOR"
+          ],
+          "help": "Pretty-output colour policy. JSON never contains ANSI",
+          "env": "QCTL_COLOR",
+          "default_values": [
+            "auto"
+          ],
+          "possible_values": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "no_color",
+          "long": "no-color",
+          "value_names": [
+            "NO_COLOR"
+          ],
+          "help": "Force colourless pretty output. Wins over `--color`",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "input",
+          "long": "input",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Fill this command's arguments from a document; `-` reads stdin",
+          "env": "QCTL_INPUT",
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "input_format",
+          "long": "input-format",
+          "value_names": [
+            "NAME"
+          ],
+          "help": "The document's format, which stdin needs; a file's extension names it otherwise",
+          "env": "QCTL_INPUT_FORMAT",
+          "possible_values": [
+            "toml",
+            "yaml",
+            "jsonc",
+            "json"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "check": {
+            "default": false,
+            "description": "Say what is not in the declared style and exit non-zero, writing nothing",
+            "type": "boolean",
+            "x-ctl-flag": "--check"
+          },
+          "file": {
+            "description": "Ledger path. Defaults to `tasks.yaml`",
+            "type": "string",
+            "x-ctl-flag": "--file"
+          },
+          "quiet": {
+            "default": false,
+            "description": "Suppress successful pretty output",
+            "type": "boolean",
+            "x-ctl-flag": "--quiet"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "hints": {
+        "read_only": false,
+        "destructive": false,
+        "idempotent": true,
+        "open_world": false
+      },
+      "errors": [],
+      "examples": [],
+      "expose": {
+        "cli": true,
+        "usage_spec": true,
+        "describe": true,
+        "skill": true,
+        "mcp": true
+      },
+      "mcp_name": "fmt",
+      "as_resource": false
+    },
+    {
+      "path": [
+        "close-from-git"
+      ],
+      "about": "Archive queued ids that commit-body trailers closed",
+      "hidden": false,
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "file",
+          "short": "f",
+          "long": "file",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Ledger path. Defaults to `tasks.yaml`",
+          "env": "QCTL_FILE",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "pre_push",
+          "short": "u",
+          "long": "pre-push",
+          "value_names": [
+            "PRE_PUSH"
+          ],
+          "help": "Read pre-push stdin (`<local-ref> <local-sha> <remote-ref> <remote-sha>`)",
+          "env": "QCTL_PRE_PUSH",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "range",
+          "short": "r",
+          "long": "range",
+          "value_names": [
+            "RANGE"
+          ],
+          "help": "`git log` revision range, such as `main..HEAD`. Default: the whole history, same as `check`",
+          "env": "QCTL_RANGE",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "inherited_arguments": [
+        {
+          "id": "format",
+          "long": "format",
+          "value_names": [
+            "FORMAT"
+          ],
+          "help": "Output representation",
+          "env": "QCTL_FORMAT",
+          "possible_values": [
+            "pretty",
+            "json",
+            "tsv",
+            "csv",
+            "markdown"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "quiet",
+          "short": "q",
+          "long": "quiet",
+          "value_names": [
+            "QUIET"
+          ],
+          "help": "Suppress successful pretty output",
+          "env": "QCTL_QUIET",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "stream",
+          "long": "stream",
+          "value_names": [
+            "STREAM"
+          ],
+          "help": "Write each record when the command produces it",
+          "env": "QCTL_STREAM",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "json",
+          "long": "json",
+          "help": "Shorthand for `--format json`",
+          "env": "QCTL_JSON",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "color",
+          "long": "color",
+          "value_names": [
+            "COLOR"
+          ],
+          "help": "Pretty-output colour policy. JSON never contains ANSI",
+          "env": "QCTL_COLOR",
+          "default_values": [
+            "auto"
+          ],
+          "possible_values": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "no_color",
+          "long": "no-color",
+          "value_names": [
+            "NO_COLOR"
+          ],
+          "help": "Force colourless pretty output. Wins over `--color`",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "input",
+          "long": "input",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Fill this command's arguments from a document; `-` reads stdin",
+          "env": "QCTL_INPUT",
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "input_format",
+          "long": "input-format",
+          "value_names": [
+            "NAME"
+          ],
+          "help": "The document's format, which stdin needs; a file's extension names it otherwise",
+          "env": "QCTL_INPUT_FORMAT",
+          "possible_values": [
+            "toml",
+            "yaml",
+            "jsonc",
+            "json"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "description": "Ledger path. Defaults to `tasks.yaml`",
+            "type": "string",
+            "x-ctl-flag": "--file"
+          },
+          "pre-push": {
+            "default": false,
+            "description": "Read pre-push stdin (`<local-ref> <local-sha> <remote-ref> <remote-sha>`)",
+            "type": "boolean",
+            "x-ctl-flag": "--pre-push"
+          },
+          "quiet": {
+            "default": false,
+            "description": "Suppress successful pretty output",
+            "type": "boolean",
+            "x-ctl-flag": "--quiet"
+          },
+          "range": {
+            "description": "`git log` revision range, such as `main..HEAD`. Default: the whole history, same as `check`",
+            "type": "string",
+            "x-ctl-flag": "--range"
+          }
+        },
+        "required": [],
+        "type": "object",
+        "x-ctl-conflicts": [
+          [
+            "pre-push",
+            "range"
+          ]
+        ]
+      },
+      "hints": {
+        "read_only": false,
+        "destructive": false,
+        "idempotent": true,
+        "open_world": false
+      },
+      "errors": [],
+      "examples": [],
+      "expose": {
+        "cli": true,
+        "usage_spec": true,
+        "describe": true,
+        "skill": true,
+        "mcp": true
+      },
+      "mcp_name": "close-from-git",
+      "as_resource": false
+    },
+    {
+      "path": [
+        "close-from-openspec"
+      ],
+      "about": "Archive queued rows whose `openspec` change was archived, and repoint plans",
+      "hidden": false,
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "file",
+          "short": "f",
+          "long": "file",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Ledger path. Defaults to `tasks.yaml`",
+          "env": "QCTL_FILE",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "inherited_arguments": [
+        {
+          "id": "format",
+          "long": "format",
+          "value_names": [
+            "FORMAT"
+          ],
+          "help": "Output representation",
+          "env": "QCTL_FORMAT",
+          "possible_values": [
+            "pretty",
+            "json",
+            "tsv",
+            "csv",
+            "markdown"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "quiet",
+          "short": "q",
+          "long": "quiet",
+          "value_names": [
+            "QUIET"
+          ],
+          "help": "Suppress successful pretty output",
+          "env": "QCTL_QUIET",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "stream",
+          "long": "stream",
+          "value_names": [
+            "STREAM"
+          ],
+          "help": "Write each record when the command produces it",
+          "env": "QCTL_STREAM",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "json",
+          "long": "json",
+          "help": "Shorthand for `--format json`",
+          "env": "QCTL_JSON",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "color",
+          "long": "color",
+          "value_names": [
+            "COLOR"
+          ],
+          "help": "Pretty-output colour policy. JSON never contains ANSI",
+          "env": "QCTL_COLOR",
+          "default_values": [
+            "auto"
+          ],
+          "possible_values": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "no_color",
+          "long": "no-color",
+          "value_names": [
+            "NO_COLOR"
+          ],
+          "help": "Force colourless pretty output. Wins over `--color`",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "input",
+          "long": "input",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Fill this command's arguments from a document; `-` reads stdin",
+          "env": "QCTL_INPUT",
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "input_format",
+          "long": "input-format",
+          "value_names": [
+            "NAME"
+          ],
+          "help": "The document's format, which stdin needs; a file's extension names it otherwise",
+          "env": "QCTL_INPUT_FORMAT",
+          "possible_values": [
+            "toml",
+            "yaml",
+            "jsonc",
+            "json"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "description": "Ledger path. Defaults to `tasks.yaml`",
+            "type": "string",
+            "x-ctl-flag": "--file"
+          },
+          "quiet": {
+            "default": false,
+            "description": "Suppress successful pretty output",
+            "type": "boolean",
+            "x-ctl-flag": "--quiet"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "hints": {
+        "read_only": false,
+        "destructive": false,
+        "idempotent": true,
+        "open_world": false
+      },
+      "errors": [],
+      "examples": [],
+      "expose": {
+        "cli": true,
+        "usage_spec": true,
+        "describe": true,
+        "skill": true,
+        "mcp": true
+      },
+      "mcp_name": "close-from-openspec",
+      "as_resource": false
+    },
+    {
+      "path": [
+        "hook",
+        "install"
+      ],
+      "about": "Write `.git/hooks/pre-push` so a push archives closed ids",
+      "hidden": false,
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "file",
+          "short": "f",
+          "long": "file",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Ledger path. Defaults to `tasks.yaml`",
+          "env": "QCTL_FILE",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "force",
+          "short": "F",
+          "long": "force",
+          "value_names": [
+            "FORCE"
+          ],
+          "help": "Overwrite an existing git pre-push. Rejected when Lefthook is present and does not already run close-from-git",
+          "env": "QCTL_FORCE",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": false
+        }
+      ],
+      "inherited_arguments": [
+        {
+          "id": "format",
+          "long": "format",
+          "value_names": [
+            "FORMAT"
+          ],
+          "help": "Output representation",
+          "env": "QCTL_FORMAT",
+          "possible_values": [
+            "pretty",
+            "json",
+            "tsv",
+            "csv",
+            "markdown"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "quiet",
+          "short": "q",
+          "long": "quiet",
+          "value_names": [
+            "QUIET"
+          ],
+          "help": "Suppress successful pretty output",
+          "env": "QCTL_QUIET",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "stream",
+          "long": "stream",
+          "value_names": [
+            "STREAM"
+          ],
+          "help": "Write each record when the command produces it",
+          "env": "QCTL_STREAM",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "json",
+          "long": "json",
+          "help": "Shorthand for `--format json`",
+          "env": "QCTL_JSON",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "color",
+          "long": "color",
+          "value_names": [
+            "COLOR"
+          ],
+          "help": "Pretty-output colour policy. JSON never contains ANSI",
+          "env": "QCTL_COLOR",
+          "default_values": [
+            "auto"
+          ],
+          "possible_values": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "no_color",
+          "long": "no-color",
+          "value_names": [
+            "NO_COLOR"
+          ],
+          "help": "Force colourless pretty output. Wins over `--color`",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "input",
+          "long": "input",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Fill this command's arguments from a document; `-` reads stdin",
+          "env": "QCTL_INPUT",
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "input_format",
+          "long": "input-format",
+          "value_names": [
+            "NAME"
+          ],
+          "help": "The document's format, which stdin needs; a file's extension names it otherwise",
+          "env": "QCTL_INPUT_FORMAT",
+          "possible_values": [
+            "toml",
+            "yaml",
+            "jsonc",
+            "json"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "file": {
+            "description": "Ledger path. Defaults to `tasks.yaml`",
+            "type": "string",
+            "x-ctl-flag": "--file"
+          },
+          "force": {
+            "default": false,
+            "description": "Overwrite an existing git pre-push. Rejected when Lefthook is present and does not already run close-from-git",
+            "type": "boolean",
+            "x-ctl-flag": "--force"
+          },
+          "quiet": {
+            "default": false,
+            "description": "Suppress successful pretty output",
+            "type": "boolean",
+            "x-ctl-flag": "--quiet"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "hints": {
+        "read_only": false,
+        "destructive": false,
+        "idempotent": true,
+        "open_world": false
+      },
+      "errors": [],
+      "examples": [],
+      "expose": {
+        "cli": true,
+        "usage_spec": true,
+        "describe": true,
+        "skill": true,
+        "mcp": true
+      },
+      "mcp_name": "hook_install",
+      "as_resource": false
+    },
+    {
+      "path": [
+        "schema"
+      ],
+      "about": "Write schema/tasks.schema.json from the ledger types",
+      "hidden": false,
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "out",
+          "short": "o",
+          "long": "out",
+          "value_names": [
+            "OUT"
+          ],
+          "help": "Where to write it. Defaults to schema/tasks.schema.json",
+          "env": "QCTL_OUT",
+          "requirement": "optional",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "inherited_arguments": [
+        {
+          "id": "format",
+          "long": "format",
+          "value_names": [
+            "FORMAT"
+          ],
+          "help": "Output representation",
+          "env": "QCTL_FORMAT",
+          "possible_values": [
+            "pretty",
+            "json",
+            "tsv",
+            "csv",
+            "markdown"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "quiet",
+          "short": "q",
+          "long": "quiet",
+          "value_names": [
+            "QUIET"
+          ],
+          "help": "Suppress successful pretty output",
+          "env": "QCTL_QUIET",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "stream",
+          "long": "stream",
+          "value_names": [
+            "STREAM"
+          ],
+          "help": "Write each record when the command produces it",
+          "env": "QCTL_STREAM",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "json",
+          "long": "json",
+          "help": "Shorthand for `--format json`",
+          "env": "QCTL_JSON",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "color",
+          "long": "color",
+          "value_names": [
+            "COLOR"
+          ],
+          "help": "Pretty-output colour policy. JSON never contains ANSI",
+          "env": "QCTL_COLOR",
+          "default_values": [
+            "auto"
+          ],
+          "possible_values": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "no_color",
+          "long": "no-color",
+          "value_names": [
+            "NO_COLOR"
+          ],
+          "help": "Force colourless pretty output. Wins over `--color`",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "input",
+          "long": "input",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Fill this command's arguments from a document; `-` reads stdin",
+          "env": "QCTL_INPUT",
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "input_format",
+          "long": "input-format",
+          "value_names": [
+            "NAME"
+          ],
+          "help": "The document's format, which stdin needs; a file's extension names it otherwise",
+          "env": "QCTL_INPUT_FORMAT",
+          "possible_values": [
+            "toml",
+            "yaml",
+            "jsonc",
+            "json"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "out": {
+            "description": "Where to write it. Defaults to schema/tasks.schema.json",
+            "type": "string",
+            "x-ctl-flag": "--out"
+          },
+          "quiet": {
+            "default": false,
+            "description": "Suppress successful pretty output",
+            "type": "boolean",
+            "x-ctl-flag": "--quiet"
+          }
+        },
+        "required": [],
+        "type": "object"
+      },
+      "hints": {
+        "read_only": false,
+        "destructive": false,
+        "idempotent": true,
+        "open_world": false
+      },
+      "errors": [],
+      "examples": [],
+      "expose": {
+        "cli": true,
+        "usage_spec": true,
+        "describe": true,
+        "skill": true,
+        "mcp": true
+      },
+      "mcp_name": "schema",
+      "as_resource": false
+    },
+    {
+      "path": [
+        "completion"
+      ],
+      "about": "Print the script that loads shell completion for this command",
+      "hidden": false,
+      "aliases": [],
+      "arguments": [
+        {
+          "id": "shell",
+          "index": 1,
+          "value_names": [
+            "SHELL"
+          ],
+          "help": "Shell to load completion into: bash, zsh, fish, powershell, or elvish",
+          "possible_values": [
+            "bash",
+            "zsh",
+            "fish",
+            "powershell",
+            "elvish"
+          ],
+          "requirement": "required",
+          "scope": "local",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "inherited_arguments": [
+        {
+          "id": "format",
+          "long": "format",
+          "value_names": [
+            "FORMAT"
+          ],
+          "help": "Output representation",
+          "env": "QCTL_FORMAT",
+          "possible_values": [
+            "pretty",
+            "json",
+            "tsv",
+            "csv",
+            "markdown"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "quiet",
+          "short": "q",
+          "long": "quiet",
+          "value_names": [
+            "QUIET"
+          ],
+          "help": "Suppress successful pretty output",
+          "env": "QCTL_QUIET",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "stream",
+          "long": "stream",
+          "value_names": [
+            "STREAM"
+          ],
+          "help": "Write each record when the command produces it",
+          "env": "QCTL_STREAM",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "json",
+          "long": "json",
+          "help": "Shorthand for `--format json`",
+          "env": "QCTL_JSON",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "color",
+          "long": "color",
+          "value_names": [
+            "COLOR"
+          ],
+          "help": "Pretty-output colour policy. JSON never contains ANSI",
+          "env": "QCTL_COLOR",
+          "default_values": [
+            "auto"
+          ],
+          "possible_values": [
+            "auto",
+            "always",
+            "never"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "no_color",
+          "long": "no-color",
+          "value_names": [
+            "NO_COLOR"
+          ],
+          "help": "Force colourless pretty output. Wins over `--color`",
+          "default_values": [
+            "false"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": false
+        },
+        {
+          "id": "input",
+          "long": "input",
+          "value_names": [
+            "FILE"
+          ],
+          "help": "Fill this command's arguments from a document; `-` reads stdin",
+          "env": "QCTL_INPUT",
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        },
+        {
+          "id": "input_format",
+          "long": "input-format",
+          "value_names": [
+            "NAME"
+          ],
+          "help": "The document's format, which stdin needs; a file's extension names it otherwise",
+          "env": "QCTL_INPUT_FORMAT",
+          "possible_values": [
+            "toml",
+            "yaml",
+            "jsonc",
+            "json"
+          ],
+          "requirement": "optional",
+          "scope": "global",
+          "hidden": false,
+          "takes_values": true
+        }
+      ],
+      "input_schema": {
+        "additionalProperties": false,
+        "properties": {
+          "quiet": {
+            "default": false,
+            "description": "Suppress successful pretty output",
+            "type": "boolean",
+            "x-ctl-flag": "--quiet"
+          },
+          "shell": {
+            "description": "Shell to load completion into: bash, zsh, fish, powershell, or elvish",
+            "enum": [
+              "bash",
+              "zsh",
+              "fish",
+              "powershell",
+              "elvish"
+            ],
+            "type": "string",
+            "x-ctl-positional": 0
+          }
+        },
+        "required": [
+          "shell"
+        ],
+        "type": "object"
+      },
+      "hints": {
+        "read_only": false,
+        "destructive": false,
+        "idempotent": false,
+        "open_world": false
+      },
+      "errors": [],
+      "examples": [],
+      "expose": {
+        "cli": true,
+        "usage_spec": true,
+        "describe": true,
+        "skill": true,
+        "mcp": false
+      },
+      "mcp_name": "completion",
+      "as_resource": false
+    }
+  ]
+}

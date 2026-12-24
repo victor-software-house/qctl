@@ -1,13 +1,33 @@
 //! The command-line grammar: one struct of arguments per verb. A flag's doc
 //! comment is its `--help` text.
 
+mod skill;
+
 use std::path::PathBuf;
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use ctl_core::completion::CompletionCommand;
-use ctl_core::{ColorLong, EnvPrefix, FormatLong};
+use ctl_core::prelude::App;
+use ctl_core::{ColorLong, EnvPrefix, FormatLong, shell};
 
 use crate::schema::Reason;
+
+/// Builds the configured [`App`] for `qctl`.
+#[must_use]
+pub fn app() -> App<Cli> {
+    App::<Cli>::new("qctl")
+        .completion()
+        .mounted_as("q")
+        .command_metas(skill::command_meta())
+        .skill(skill::doc())
+        .view(|cli| {
+            if matches!(cli.command, Command::Completion(_)) {
+                shell::view(cli.format.format)
+            } else {
+                cli.format.view(cli.color.color())
+            }
+        })
+}
 
 /// The whole command line. Every long option also reads `QCTL_<LONG>`, such
 /// as `QCTL_FILE` or `QCTL_FORMAT`; the command line wins over the variable.

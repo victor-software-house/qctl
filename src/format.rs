@@ -15,6 +15,7 @@ use std::fs;
 
 use anyhow::{Context, Result, bail};
 use ctl_core::input::Input;
+use serde_json::Value;
 
 use crate::cli::FmtArgs;
 use crate::document::{Document, KeyShape, must_still_parse, rename_row_keys};
@@ -64,10 +65,13 @@ fn separated(source: &str, style: &Style) -> Result<String> {
             document
                 .row_lines(section.key())
                 .windows(2)
-                .filter(|pair| {
-                    pair[0].end == pair[1].start && !ends_in_kept_block(&source[pair[0].clone()])
+                .filter_map(|pair| {
+                    let [prev, next] = pair else {
+                        return None;
+                    };
+                    let kept = source.get(prev.clone()).is_some_and(ends_in_kept_block);
+                    (prev.end == next.start && !kept).then_some(next.start)
                 })
-                .map(|pair| pair[1].start)
                 .collect::<Vec<_>>()
         })
         .collect();
@@ -76,11 +80,15 @@ fn separated(source: &str, style: &Style) -> Result<String> {
     let mut out = String::with_capacity(source.len() + gaps.len());
     let mut copied = 0;
     for gap in gaps {
-        out.push_str(&source[copied..gap]);
+        if let Some(chunk) = source.get(copied..gap) {
+            out.push_str(chunk);
+        }
         out.push('\n');
         copied = gap;
     }
-    out.push_str(&source[copied..]);
+    if let Some(tail) = source.get(copied..) {
+        out.push_str(tail);
+    }
     Ok(out)
 }
 
@@ -117,7 +125,7 @@ fn newest_first(ledger: &Ledger) -> Vec<String> {
 fn tidied(source: &str) -> String {
     let mut out = String::with_capacity(source.len());
     let mut blank_run = 0;
-    let mut after_key = false;
+    let mut line_context = LineContext::Normal;
     let mut block: Option<BlockScalar> = None;
     let mut block_blanks = Vec::new();
     let mut preserve_trailing_block_blanks = false;
@@ -138,8 +146,10 @@ fn tidied(source: &str) -> String {
             if scalar.keep_trailing {
                 push_verbatim_blanks(&mut out, &mut block_blanks);
             } else {
-                for _ in block_blanks.drain(..) {
-                    push_blank(&mut out, &mut blank_run, after_key);
+                let count = block_blanks.len();
+                block_blanks.clear();
+                for _ in 0..count {
+                    push_blank(&mut out, &mut blank_run, line_context);
                 }
             }
             block = None;
@@ -147,11 +157,15 @@ fn tidied(source: &str) -> String {
 
         let line = raw.trim_end();
         if line.is_empty() {
-            push_blank(&mut out, &mut blank_run, after_key);
+            push_blank(&mut out, &mut blank_run, line_context);
             continue;
         }
         blank_run = 0;
-        after_key = line.ends_with(':') && !line.starts_with(char::is_whitespace);
+        line_context = if line.ends_with(':') && !line.starts_with(char::is_whitespace) {
+            LineContext::AfterKey
+        } else {
+            LineContext::Normal
+        };
         out.push_str(line);
         out.push('\n');
         block = block_scalar(line);
@@ -163,13 +177,15 @@ fn tidied(source: &str) -> String {
             push_verbatim_blanks(&mut out, &mut block_blanks);
         } else {
             for _ in block_blanks {
-                push_blank(&mut out, &mut blank_run, after_key);
+                push_blank(&mut out, &mut blank_run, line_context);
             }
         }
     }
     if !preserve_trailing_block_blanks {
-        // ast-grep-ignore: no-escaped-newline -- TODO(QCTL-064)
-        while out.ends_with("\n\n") {
+        while out
+            .strip_suffix('\n')
+            .is_some_and(|rest| rest.ends_with('\n'))
+        {
             out.pop();
         }
     }
@@ -215,9 +231,15 @@ fn push_verbatim_blanks(out: &mut String, blanks: &mut Vec<&str>) {
     }
 }
 
-fn push_blank(out: &mut String, blank_run: &mut usize, after_key: bool) {
+#[derive(Clone, Copy, Eq, PartialEq)]
+enum LineContext {
+    Normal,
+    AfterKey,
+}
+
+fn push_blank(out: &mut String, blank_run: &mut usize, context: LineContext) {
     *blank_run += 1;
-    if *blank_run == 1 && !after_key {
+    if *blank_run == 1 && context == LineContext::Normal {
         out.push('\n');
     }
 }
@@ -308,7 +330,7 @@ fn to_current(source: &str) -> Result<String> {
 
 /// The `style` block of a ledger not yet read as the current version.
 fn declared_style(source: &str) -> Result<Style> {
-    let parsed: serde_json::Value = Input::new("tasks.yaml", source).parse()?;
+    let parsed: Value = Input::new("tasks.yaml", source).parse()?;
     parsed.get("style").map_or_else(
         || Ok(Style::default()),
         |style| serde_json::from_value(style.clone()).context("read the style block"),
@@ -320,10 +342,10 @@ fn peek_schema_version(source: &str) -> Option<u64> {
 }
 
 fn rewrite_v3_notes(source: &str) -> Result<String> {
-    let parsed: serde_json::Value = Input::new("tasks.yaml", source).parse()?;
+    let parsed: Value = Input::new("tasks.yaml", source).parse()?;
     let mut document = Document::new(source.to_owned(), &declared_style(source)?)?;
     for section in ["queue", "archive", "horizon"] {
-        let Some(rows) = parsed.get(section).and_then(serde_json::Value::as_array) else {
+        let Some(rows) = parsed.get(section).and_then(Value::as_array) else {
             continue;
         };
         for (index, row) in rows.iter().enumerate() {

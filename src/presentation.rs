@@ -40,7 +40,12 @@ impl Present for Report {
                 archived,
                 refused,
                 retry_push,
-            } => closed_from_git(path, archived, refused, *retry_push),
+            } => closed_from_git(
+                path,
+                archived,
+                refused,
+                if *retry_push { PushAction::Retry } else { PushAction::Done },
+            ),
             Self::ClosedFromOpenspec {
                 path,
                 archived,
@@ -52,7 +57,14 @@ impl Present for Report {
                 changed,
                 check,
                 differences,
-            } => formatted(path, *changed, *check, differences),
+            } => formatted(
+                path,
+                match (*changed, *check) {
+                    (false, _) => FormatPresentation::Unchanged,
+                    (true, false) => FormatPresentation::Written,
+                    (true, true) => FormatPresentation::CheckFailed(differences),
+                },
+            ),
             Self::HookInstalled {
                 path,
                 outcome,
@@ -241,11 +253,17 @@ fn wrote(path: &str) -> Document {
     Document::new().paragraph(Text::new().success("wrote").text(" ").code(path))
 }
 
+#[derive(Clone, Copy, Eq, PartialEq)]
+enum PushAction {
+    Done,
+    Retry,
+}
+
 fn closed_from_git(
     path: &str,
     archived: &[String],
     refused: &[String],
-    retry_push: bool,
+    push_action: PushAction,
 ) -> Document {
     if archived.is_empty() && refused.is_empty() {
         return Document::new();
@@ -266,7 +284,7 @@ fn closed_from_git(
                 .text(" stays queued: its OpenSpec change is still open; see qctl check"),
         ));
     }
-    if retry_push {
+    if push_action == PushAction::Retry {
         document = document.notice(Notice::new(
             NoticeLevel::Error,
             "commit the updated ledger and push again; the hook does not amend",
@@ -299,25 +317,31 @@ fn closed_from_openspec(
         .table(table)
 }
 
-fn formatted(path: &str, changed: bool, check: bool, differences: &[String]) -> Document {
-    if !changed {
-        return Document::new().notice(Notice::new(
+#[derive(Clone, Copy)]
+enum FormatPresentation<'a> {
+    Unchanged,
+    Written,
+    CheckFailed(&'a [String]),
+}
+
+fn formatted(path: &str, outcome: FormatPresentation<'_>) -> Document {
+    match outcome {
+        FormatPresentation::Unchanged => Document::new().notice(Notice::new(
             NoticeLevel::Success,
             Text::new().success("ok").text("  ").code(path),
-        ));
+        )),
+        FormatPresentation::Written => wrote(path),
+        FormatPresentation::CheckFailed(differences) => {
+            let mut table = Table::new(["difference"]);
+            for difference in differences {
+                table = table.row([difference.as_str()]);
+            }
+            Document::new().table(table).notice(Notice::new(
+                NoticeLevel::Error,
+                format!("{path} is not in its declared style"),
+            ))
+        }
     }
-    if !check {
-        return wrote(path);
-    }
-
-    let mut table = Table::new(["difference"]);
-    for difference in differences {
-        table = table.row([difference.as_str()]);
-    }
-    Document::new().table(table).notice(Notice::new(
-        NoticeLevel::Error,
-        format!("{path} is not in its declared style"),
-    ))
 }
 
 fn hook(path: &str, outcome: HookOutcome, snippet: Option<&str>) -> Document {

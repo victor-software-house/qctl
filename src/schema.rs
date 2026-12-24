@@ -15,11 +15,14 @@ use std::path::{Component, Path, PathBuf};
 use std::sync::LazyLock;
 use std::{fmt, fs};
 
-use garde::Validate;
+use garde::{Error, Validate};
 use regex::Regex;
 use schemars::schema_for;
 use serde::{Deserialize, Serialize};
-use serde_json::{Value, json};
+use serde_json::ser::PrettyFormatter;
+use serde_json::{Serializer, Value, json};
+use time::PrimitiveDateTime;
+use time::macros::format_description;
 
 use crate::cli::SchemaArgs;
 use crate::report::Report;
@@ -314,8 +317,8 @@ pub struct HorizonTask {
 /// Every option but [`Style::timezone`] has a default, so a file with no
 /// `style` block is valid, though no verb writes to it until it names its
 /// zone. The first options default to what qctl already wrote.
-/// [`Style::list_items`] and [`Style::quotes`] default to one line per item and
-/// yamled's choice of quotes, which changes the shape of a ledger written
+/// [`Style::list_layout`] and [`Style::quotes`] default to one line per item
+/// and yamled's choice of quotes, which changes the shape of a ledger written
 /// before them; its first `qctl fmt` brings it into that shape. `qctl fmt`
 /// applies these; a verb writes any new text in them and, unless
 /// [`Style::normalize_on_write`] says otherwise, leaves the rest of the file
@@ -370,8 +373,9 @@ pub struct Style {
 
     /// How each item of a row's list is laid out: `notes`, `acceptance`,
     /// `evidence`, `links`, and `blocked_by`.
+    #[serde(rename = "list_items")]
     #[garde(skip)]
-    pub list_items: ListItems,
+    pub list_layout: ListLayout,
 
     /// Which quotes a string gets when it cannot be written plain.
     #[garde(skip)]
@@ -387,7 +391,7 @@ impl Default for Style {
             archive_order: ArchiveOrder::NewestFirst,
             row_spacing: RowSpacing::AsWritten,
             normalize_on_write: false,
-            list_items: ListItems::Line,
+            list_layout: ListLayout::Line,
             quotes: Quotes::Auto,
         }
     }
@@ -396,7 +400,7 @@ impl Default for Style {
 /// How a list item is laid out.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
 #[serde(rename_all = "snake_case")]
-pub enum ListItems {
+pub enum ListLayout {
     /// Every item on one line, plain or quoted. A verb refuses a note that
     /// holds a line break, and `fmt` writes a folded or literal item on one
     /// line, a multi-line note as one item per line.
@@ -501,7 +505,7 @@ fn all_three_lists<C>(order: &[Section], _: &C) -> garde::Result {
     if seen.len() == 3 {
         return Ok(());
     }
-    Err(garde::Error::new(
+    Err(Error::new(
         "must name queue, archive and horizon, once each",
     ))
 }
@@ -551,10 +555,10 @@ pub(crate) fn inside_the_repo<C>(path: &str, _: &C) -> garde::Result {
             .components()
             .any(|part| matches!(part, Component::ParentDir))
     {
-        return Err(garde::Error::new("must stay inside the repository"));
+        return Err(Error::new("must stay inside the repository"));
     }
     if candidate.extension().is_none_or(|kind| kind != "md") {
-        return Err(garde::Error::new("must be a markdown document"));
+        return Err(Error::new("must be a markdown document"));
     }
     Ok(())
 }
@@ -568,7 +572,7 @@ pub(crate) fn inside_the_repo<C>(path: &str, _: &C) -> garde::Result {
 )]
 fn the_one_version<C>(value: &u32, _: &C) -> garde::Result {
     if *value != VERSION {
-        return Err(garde::Error::new(format!("must be {VERSION}")));
+        return Err(Error::new(format!("must be {VERSION}")));
     }
     Ok(())
 }
@@ -591,14 +595,14 @@ pub fn a_real_instant<C>(value: &str, _: &C) -> garde::Result {
     if is_a_real_instant(value) {
         return Ok(());
     }
-    Err(garde::Error::new("must be a moment that exists"))
+    Err(Error::new("must be a moment that exists"))
 }
 
 /// Whether the calendar has this moment, for callers outside garde.
 #[must_use]
 pub fn is_a_real_instant(value: &str) -> bool {
-    let format = time::macros::format_description!("[year]-[month]-[day]T[hour]:[minute]:[second]");
-    time::PrimitiveDateTime::parse(value, format).is_ok()
+    let format = format_description!("[year]-[month]-[day]T[hour]:[minute]:[second]");
+    PrimitiveDateTime::parse(value, format).is_ok()
 }
 
 /// Where the generated schema is committed, relative to the repository root.
@@ -615,10 +619,7 @@ pub const COMMITTED: &str = "schema/tasks.schema.json";
 pub fn generated() -> anyhow::Result<String> {
     let schema = serde_json::to_value(schema_for!(Ledger))?;
     let mut out = Vec::new();
-    let mut serializer = serde_json::Serializer::with_formatter(
-        &mut out,
-        serde_json::ser::PrettyFormatter::with_indent(b"\t"),
-    );
+    let mut serializer = Serializer::with_formatter(&mut out, PrettyFormatter::with_indent(b"\t"));
     schema.serialize(&mut serializer)?;
     out.push(b'\n');
     Ok(String::from_utf8(out)?)

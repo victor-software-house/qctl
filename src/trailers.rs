@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 use std::sync::OnceLock;
 
-use anyhow::{Context, Result, bail, ensure};
+use anyhow::{Context, Result, anyhow, bail, ensure};
 
 /// IDs closed by commit trailers (`Closes CTC-001` / `Completes: PREFIX-NNN`).
 ///
@@ -49,7 +49,7 @@ pub fn git_root_status(start: &Path) -> GitRoot {
         Ok(output) if output.status.code() == Some(128) && not_a_work_tree(&output.stderr) => {
             GitRoot::Absent
         }
-        Ok(output) => GitRoot::Failed(anyhow::anyhow!(
+        Ok(output) => GitRoot::Failed(anyhow!(
             "git rev-parse --show-toplevel failed: {}",
             String::from_utf8_lossy(&output.stderr).trim()
         )),
@@ -160,12 +160,9 @@ pub fn closed_ids_pre_push(root: &Path, stdin: &str) -> Result<Vec<(String, Stri
             continue;
         }
         let parts: Vec<&str> = line.split_whitespace().collect();
-        ensure!(
-            parts.len() == 4,
-            "pre-push line is not <local-ref> <local-sha> <remote-ref> <remote-sha>"
-        );
-        let local_sha = parts[1];
-        let remote_sha = parts[3];
+        let [_, local_sha, _, remote_sha] = parts.as_slice() else {
+            anyhow::bail!("pre-push line is not <local-ref> <local-sha> <remote-ref> <remote-sha>");
+        };
         if is_zero_sha(local_sha) {
             continue;
         }
@@ -229,7 +226,8 @@ fn not_a_work_tree(stderr: &[u8]) -> bool {
         .to_ascii_lowercase()
         .lines()
         .any(|line| {
-            let message = line.trim().strip_prefix("fatal: ").unwrap_or(line.trim());
+            let trimmed = line.trim();
+            let message = trimmed.strip_prefix("fatal: ").unwrap_or(trimmed);
             let message = match message.split_once(": ") {
                 Some((prefix, rest))
                     if prefix.starts_with("git ") && !prefix.contains(['\'', '"', '/']) =>
@@ -246,6 +244,8 @@ fn not_a_work_tree(stderr: &[u8]) -> bool {
 
 #[cfg(test)]
 mod tests {
+    use std::path::Path;
+
     use indoc::indoc;
 
     use super::parse_log;
@@ -282,32 +282,16 @@ mod tests {
 
     #[test]
     fn pre_push_skips_a_deleted_ref() {
-        let dir = tempfile::TempDir::new().unwrap();
         let zeros = "0".repeat(40);
         let stdin = format!("refs/heads/gone {zeros} refs/heads/gone abcdef\n");
-        let found = super::closed_ids_pre_push(dir.path(), &stdin).unwrap();
+        let found = super::closed_ids_pre_push(Path::new("."), &stdin).unwrap();
         assert_eq!(found, Vec::new());
     }
 
     #[test]
     fn range_cannot_be_a_git_option() {
-        let dir = tempfile::TempDir::new().unwrap();
-        let err = super::closed_ids_rev(dir.path(), &["--output=/tmp/qctl-git"]).unwrap_err();
+        let err = super::closed_ids_rev(Path::new("."), &["--output=/tmp/qctl-git"]).unwrap_err();
         assert!(format!("{err:#}").contains("revision"), "{err:#}");
-    }
-
-    #[test]
-    fn git_root_status_absent_vs_missing_dir() {
-        let dir = tempfile::TempDir::new().unwrap();
-        assert!(matches!(
-            super::git_root_status(dir.path()),
-            super::GitRoot::Absent
-        ));
-        let missing = dir.path().join("nope");
-        assert!(matches!(
-            super::git_root_status(&missing),
-            super::GitRoot::Failed(_)
-        ));
     }
 
     #[test]

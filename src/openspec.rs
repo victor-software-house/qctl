@@ -93,7 +93,7 @@ impl Layout {
     ///
     /// Fails when a folder that exists cannot be listed.
     pub fn read(ledger: &Path) -> Result<Option<Self>> {
-        let root = ledger.parent().unwrap_or(Path::new("."));
+        let root = ledger.parent().unwrap_or_else(|| Path::new("."));
         if !root.join("openspec").is_dir() {
             return Ok(None);
         }

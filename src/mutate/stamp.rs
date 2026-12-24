@@ -43,16 +43,16 @@ fn missing_zone_hint(ledger: &Ledger) -> Result<String> {
     const LINE: &str = "under `style:`, starting that block if the file has none";
     if !ledger.archive.is_empty() {
         return Ok(format!(
-            "add the line `timezone: \"+00:00\"` {LINE}. Its archive's completed stamps were written in +00:00, and any other offset reinterprets every one of them"
+            r#"add the line `timezone: "+00:00"` {LINE}. Its archive's completed stamps were written in +00:00, and any other offset reinterprets every one of them"#
         ));
     }
     let Ok(here) = UtcOffset::current_local_offset() else {
         return Ok(format!(
-            "add a line such as `timezone: \"-03:00\"` {LINE}, with the offset the ledger's stamps should be written in"
+            r#"add a line such as `timezone: "-03:00"` {LINE}, with the offset the ledger's stamps should be written in"#
         ));
     };
     Ok(format!(
-        "add the line `timezone: \"{here}\"` {LINE}, this machine's offset now, or the offset the ledger's stamps should be written in",
+        r#"add the line `timezone: "{here}"` {LINE}, this machine's offset now, or the offset the ledger's stamps should be written in"#,
         here = offset_text(here)?,
     ))
 }
@@ -140,7 +140,7 @@ pub(crate) fn notes(notes: &[String], moment: OffsetDateTime) -> Result<Vec<Stri
             match opening(note) {
             Opening::Minute => Ok(note.clone()),
             Opening::Day => bail!(
-                "note {note:?} opens with a date but not with \"YYYY-MM-DD HH:MM\": leave the date out and qctl writes the minute it was taken, or open it with that full minute, a space between the day and the time"
+                r#"note {note:?} opens with a date but not with "YYYY-MM-DD HH:MM": leave the date out and qctl writes the minute it was taken, or open it with that full minute, a space between the day and the time"#
             ),
             Opening::Text => Ok(format!("{minute}, {note}")),
             }
@@ -180,6 +180,7 @@ fn opening(note: &str) -> Opening {
 
 #[cfg(test)]
 mod tests {
+    use rstest::rstest;
     use time::macros::{datetime, offset};
 
     use super::{Opening, completed, notes, opening};
@@ -217,13 +218,13 @@ mod tests {
         assert!(error.to_string().contains("YYYY-MM-DD HH:MM"), "{error}");
     }
 
-    #[test]
-    fn an_empty_note_is_refused_before_it_is_stamped() {
+    #[rstest]
+    #[case::empty("")]
+    #[case::whitespace("   ")]
+    fn an_empty_note_is_refused_before_it_is_stamped(#[case] empty: &str) {
         let moment = datetime!(2026-12-06 18:20 UTC);
-        for empty in ["", "   "] {
-            let error = notes(&[empty.to_owned()], moment).unwrap_err();
-            assert!(error.to_string().contains("a note is empty"), "{error}");
-        }
+        let error = notes(&[empty.to_owned()], moment).unwrap_err();
+        assert!(error.to_string().contains("a note is empty"), "{error}");
     }
 
     #[test]

@@ -1,0 +1,78 @@
+---
+source: tests/it/surface.rs
+assertion_line: 7
+expression: __ctl_rendered
+---
+Usage: qctl [OPTIONS] <COMMAND>
+
+Control in-repo YAML work queues
+
+Commands
+┌─────────────────────┬───────────────────────────────────────────────────────┐
+│ init                ┆ Write a tasks.yaml for a prefix and the offset its    │
+│                     ┆ stamps are written in. Does not copy a schema file    │
+│ status              ┆ Print the active task and the priority-ordered queue  │
+│ check               ┆ Validate schema, graph, git trailers, and agreement   │
+│                     ┆ with `openspec` changes                               │
+│ add                 ┆ Add a task to the queue, or to the horizon            │
+│ start               ┆ Make one unblocked queued task active (moves it to    │
+│                     ┆ queue head)                                           │
+│ archive             ┆ Move a queued task to the archive                     │
+│ park                ┆ Demote a queued task onto the horizon                 │
+│ promote             ┆ Move a horizon row onto the queue                     │
+│ edit                ┆ Rewrite fields or queue position of an existing row   │
+│ show                ┆ Print one queued, archived, or horizon task           │
+│ fmt                 ┆ Rewrite a ledger into the style it declares. Upgrades │
+│                     ┆ schema 3, 4, and 5 to 6                               │
+│ close-from-git      ┆ Archive queued ids that commit-body trailers closed   │
+│ close-from-openspec ┆ Archive queued rows whose `openspec` change was       │
+│                     ┆ archived, and repoint plans                           │
+│ hook                ┆ Install git hooks for this ledger                     │
+│ schema              ┆ Write schema/tasks.schema.json from the ledger types  │
+│ completion          ┆ Print the script that loads shell completion for this │
+│                     ┆ command                                               │
+│ help                ┆ Print this message or the help of the given           │
+│                     ┆ subcommand(s)                                         │
+└─────────────────────┴───────────────────────────────────────────────────────┘
+
+Output
+┌────┬────────────┬────────────────────────────────┬─────────────────────────┐
+│    ┆ --format   ┆ [pretty|json|tsv|csv|markdown] ┆ Output representation   │
+│    ┆            ┆                                ┆ [env: QCTL_FORMAT]      │
+│ -q ┆ --quiet    ┆                                ┆ Suppress successful     │
+│    ┆            ┆                                ┆ pretty output [env:     │
+│    ┆            ┆                                ┆ QCTL_QUIET]             │
+│    ┆ --stream   ┆                                ┆ Write each record when  │
+│    ┆            ┆                                ┆ the command produces it │
+│    ┆            ┆                                ┆ [env: QCTL_STREAM]      │
+│    ┆ --json     ┆                                ┆ Shorthand for `--format │
+│    ┆            ┆                                ┆ json` [env: QCTL_JSON]  │
+│    ┆ --color    ┆ [auto|always|never]            ┆ Pretty-output colour    │
+│    ┆            ┆                                ┆ policy. JSON never      │
+│    ┆            ┆                                ┆ contains ANSI [default: │
+│    ┆            ┆                                ┆ auto] [env: QCTL_COLOR] │
+│    ┆ --no-color ┆                                ┆ Force colourless pretty │
+│    ┆            ┆                                ┆ output. Wins over       │
+│    ┆            ┆                                ┆ `--color`               │
+└────┴────────────┴────────────────────────────────┴─────────────────────────┘
+
+Input
+┌──┬────────────────┬────────────────────────┬─────────────────────────────────┐
+│  ┆ --input        ┆ FILE                   ┆ Fill this command's arguments   │
+│  ┆                ┆                        ┆ from a document; `-` reads      │
+│  ┆                ┆                        ┆ stdin [env: QCTL_INPUT]         │
+│  ┆ --input-format ┆ [toml|yaml|jsonc|json] ┆ The document's format, which    │
+│  ┆                ┆                        ┆ stdin needs; a file's extension │
+│  ┆                ┆                        ┆ names it otherwise [env:        │
+│  ┆                ┆                        ┆ QCTL_INPUT_FORMAT]              │
+└──┴────────────────┴────────────────────────┴─────────────────────────────────┘
+
+Options
+┌────┬───────────┬──┬───────────────┐
+│ -V ┆ --version ┆  ┆ Print version │
+└────┴───────────┴──┴───────────────┘
+
+Help
+┌────┬────────┬──┬─────────────────────────────────────┐
+│ -h ┆ --help ┆  ┆ Print help (see more with '--help') │
+└────┴────────┴──┴─────────────────────────────────────┘

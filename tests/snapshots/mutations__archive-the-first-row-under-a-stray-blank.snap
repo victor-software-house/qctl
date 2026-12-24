@@ -1,5 +1,5 @@
 ---
-source: tests/mutations.rs
+source: tests/it/mutations.rs
 description: "qctl archive DEMO-001 --evidence \"It shipped.\""
 ---
 # -9 +10

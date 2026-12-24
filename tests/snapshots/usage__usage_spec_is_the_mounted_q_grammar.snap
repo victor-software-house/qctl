@@ -1,5 +1,5 @@
 ---
-source: tests/usage.rs
+source: tests/it/usage.rs
 ---
 name q
 bin q

@@ -13,7 +13,7 @@ use serde::Deserialize;
 use serde_json::Value;
 
 use crate::cli::{IdArgs, LedgerArgs};
-use crate::openspec::{self, Layout, Moved};
+use crate::openspec::{self, Layout, Moved, Named};
 use crate::report::{Report, Task};
 use crate::schema::{self, ArchiveOrder};
 pub use crate::schema::{Ledger, VERSION};
@@ -119,7 +119,7 @@ pub fn read(path: &Path) -> Result<Ledger> {
 /// # Errors
 ///
 /// Fails when the text is not YAML.
-pub fn load_value(input: &Input) -> Result<Value> {
+pub fn load_json(input: &Input) -> Result<Value> {
     Ok(input.parse()?)
 }
 
@@ -129,7 +129,7 @@ pub fn load_value(input: &Input) -> Result<Value> {
 ///
 /// Fails when the embedded schema is not JSON, which the generated file
 /// never is.
-pub fn schema_value() -> Result<Value> {
+pub fn schema_json() -> Result<Value> {
     serde_json::from_str(CANONICAL_SCHEMA).context("embedded tasks.schema.json")
 }
 
@@ -250,7 +250,7 @@ pub fn graph_errors(ledger: &Ledger, root: &Path, layout: Option<&Layout>) -> Ve
         }
     }
 
-    let parent = root.parent().unwrap_or(Path::new("."));
+    let parent = root.parent().unwrap_or_else(|| Path::new("."));
     for plan in ledger
         .queue
         .iter()
@@ -279,7 +279,7 @@ pub fn graph_errors(ledger: &Ledger, root: &Path, layout: Option<&Layout>) -> Ve
 /// The problem for a plan file that does not exist, naming the archive folder
 /// its change moved into when the `openspec/` `layout` shows one.
 fn missing_plan(plan: &str, parent: &Path, layout: Option<&Layout>) -> String {
-    let change = openspec::named(plan).map_or(plan, openspec::Named::name);
+    let change = openspec::named(plan).map_or(plan, Named::name);
     match layout.and_then(|layout| openspec::moved(layout, parent, plan)) {
         Some(Moved::To { folder, plan: _ }) => format!(
             "missing plan {plan}; change {change} was archived to {folder}/; run qctl close-from-openspec"

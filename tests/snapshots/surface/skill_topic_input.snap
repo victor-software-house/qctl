@@ -1,0 +1,26 @@
+---
+source: tests/it/surface.rs
+assertion_line: 7
+expression: __ctl_rendered
+---
+# qctl skill: input
+
+Passing structured YAML or JSON arguments via --input and --input-format
+
+Every command accepts `--input FILE` (or `--input -` for stdin) and `--input-format yaml|json` (required for stdin; inferred from file extension otherwise). They also read `QCTL_INPUT` and `QCTL_INPUT_FORMAT`.
+
+Keys match long option names and positional ids (`title`, `acceptance`, `note`, `blocked-by`, `id`), and YAML lists supply repeated flags. Precedence is CLI over environment over input document over default; unknown keys fail with file and line.
+
+```yaml
+title: Document the schema
+scope: docs
+outcome: Readers can verify every row field.
+acceptance:
+  - The schema page names every row field.
+note:
+  - The type definitions are authoritative.
+```
+
+Run `qctl add --input row.yaml` to add a row, or `qctl edit ID --input edit.yaml` to edit one.
+
+[qctl:skill:input] end of topic v<VERSION>

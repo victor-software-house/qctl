@@ -138,8 +138,8 @@ impl Document {
         let path = list.index(self.ids(name).len() - 1);
         let fields = serde_json::to_value(row).context("read the new row back")?;
         for (key, value) in fields.as_object().into_iter().flatten() {
-            if let Some(items) = string_items(value).filter(|items| !items.is_empty()) {
-                self.write_items(&path, key, &items)?;
+            if let Some(entries) = string_entries(value).filter(|entries| !entries.is_empty()) {
+                self.write_entries(&path, key, &entries)?;
             }
         }
         Ok(())
@@ -171,7 +171,7 @@ impl Document {
     /// Fails when no row in the section carries `row`.
     pub fn rewrite_blockers(&mut self, name: &str, row: &str, kept: &[String]) -> Result<()> {
         let path = section(name).index(self.position_of(name, row)?);
-        self.write_items(&path, "blocked_by", kept)
+        self.write_entries(&path, "blocked_by", kept)
             .with_context(|| format!("rewrite {row}'s blocked_by"))
     }
 
@@ -200,7 +200,7 @@ impl Document {
 }
 
 /// The strings of a list field, or `None` for any other value.
-fn string_items(value: &serde_json::Value) -> Option<Vec<String>> {
+fn string_entries(value: &serde_json::Value) -> Option<Vec<String>> {
     value
         .as_array()?
         .iter()

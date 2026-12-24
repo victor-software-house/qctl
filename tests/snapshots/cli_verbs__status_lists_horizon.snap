@@ -1,0 +1,11 @@
+---
+source: tests/it/cli_verbs.rs
+---
+ledger	<ledger>
+active	QCTL-001
+
+priority	id	title
+1*	QCTL-001	now
+
+id	reason	title
+QCTL-008	evaluation	later

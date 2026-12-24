@@ -1,0 +1,75 @@
+---
+source: tests/it/surface.rs
+assertion_line: 7
+expression: __ctl_rendered
+---
+---
+name: qctl
+description: "Operate qctl in-repo YAML work queues: status, check, add, start, archive, park, promote, edit, show, and fmt. Use when a repository has tasks.yaml, mise run q, horizon research/evaluation rows, or when adding, parking, or editing a ledger row instead of editing tasks.yaml by hand."
+license: MIT
+compatibility: Requires a qctl binary; a repository-mounted mise `q` task may provision an exact version.
+allowed-tools: Bash(qctl:*)
+---
+
+# qctl
+
+Operate qctl in-repo YAML work queues: status, check, add, start, archive, park, promote, edit, show, and fmt. Use when a repository has tasks.yaml, mise run q, horizon research/evaluation rows, or when adding, parking, or editing a ledger row instead of editing tasks.yaml by hand.
+
+## Core rules
+
+- Treat `qctl` as the policy owner for `tasks.yaml`. Do not reimplement validation with a copied Ajv test and do not vendor `tasks.schema.json`.
+- Use the repository-mounted `mise run q <verb>` task when present; otherwise invoke `qctl` directly. Never run `mise run q --`.
+- Run `qctl status` then `qctl check` before mutating a ledger.
+- Prefer verbs over hand edits: do not splice a new `- id:` into `tasks.yaml`. `add` creates queue rows, `add --horizon` creates horizon rows, `park` demotes queue to horizon, `archive` strips the closed id from every `blocked_by`, and `edit` updates existing rows.
+- Stop and ask when a task has no short-term start condition (use `horizon`), when `active` would name a horizon id, or when installed `--help` differs from remembered syntax.
+
+## Commands
+
+| Command                    | Summary                                                                                               | Hints                 |
+| -------------------------- | ----------------------------------------------------------------------------------------------------- | --------------------- |
+| `qctl init`                | Write a tasks.yaml for a prefix and the offset its stamps are written in. Does not copy a schema file | none                  |
+| `qctl status`              | Print the active task and the priority-ordered queue                                                  | read-only, idempotent |
+| `qctl check`               | Validate schema, graph, git trailers, and agreement with `openspec` changes                           | read-only, idempotent |
+| `qctl add`                 | Add a task to the queue, or to the horizon                                                            | none                  |
+| `qctl start`               | Make one unblocked queued task active (moves it to queue head)                                        | idempotent            |
+| `qctl archive`             | Move a queued task to the archive                                                                     | none                  |
+| `qctl park`                | Demote a queued task onto the horizon                                                                 | none                  |
+| `qctl promote`             | Move a horizon row onto the queue                                                                     | none                  |
+| `qctl edit`                | Rewrite fields or queue position of an existing row                                                   | none                  |
+| `qctl show`                | Print one queued, archived, or horizon task                                                           | read-only, idempotent |
+| `qctl fmt`                 | Rewrite a ledger into the style it declares. Upgrades schema 3, 4, and 5 to 6                         | idempotent            |
+| `qctl close-from-git`      | Archive queued ids that commit-body trailers closed                                                   | idempotent            |
+| `qctl close-from-openspec` | Archive queued rows whose `openspec` change was archived, and repoint plans                           | idempotent            |
+| `qctl hook install`        | Write `.git/hooks/pre-push` so a push archives closed ids                                             | idempotent            |
+| `qctl schema`              | Write schema/tasks.schema.json from the ledger types                                                  | idempotent            |
+| `qctl completion`          | Print the script that loads shell completion for this command                                         | none                  |
+
+Run `qctl describe <command> --json` or `qctl <command> --help` for exact flags, defaults, and input schemas.
+
+## Examples
+
+| Task                                                    | Command                                                                                                                       |
+| ------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Inspect active task and queue                           | `mise run q status`                                                                                                           |
+| Validate schema, graph, git trailers, and OpenSpec sync | `mise run q check`                                                                                                            |
+| Add a queued task                                       | `mise run q add -t 'Document schema' -s docs -o 'Every row field is documented.' -a 'The schema page lists every row field.'` |
+| Archive a finished task with evidence                   | `mise run q archive QCTL-001 -e 'Shipped in PR #1.'`                                                                          |
+
+## Output, input, and environment
+
+- Pass `--json` (or `--format json`) for machine-readable output; JSON never contains ANSI escape codes.
+- Pass `--input <FILE>` (or `--input -` with `--input-format <FORMAT>`) to populate flags from structured input.
+- Environment bindings: `QCTL_COLOR`, `QCTL_FORMAT`, `QCTL_INPUT`, `QCTL_INPUT_FORMAT`, `QCTL_JSON`, `QCTL_QUIET`, `QCTL_STREAM` (command-line flags always win).
+
+## Topics
+
+| Topic      | Command               | Summary                                                                                         |
+| ---------- | --------------------- | ----------------------------------------------------------------------------------------------- |
+| `lists`    | `qctl skill lists`    | Queue, archive, and horizon semantics, IDs, schema v6, acceptance, and timestamped notes        |
+| `style`    | `qctl skill style`    | Ledger style options, required style.timezone, and qctl fmt behavior                            |
+| `openspec` | `qctl skill openspec` | Binding task plan: paths to openspec/changes/ and running close-from-openspec                   |
+| `workflow` | `qctl skill workflow` | Full mutation walkthrough: add, start, archive, park, promote, edit, hooks, and stop conditions |
+| `output`   | `qctl skill output`   | Sources of truth, output formats (pretty, tsv, json), and QCTL_* environment bindings           |
+| `input`    | `qctl skill input`    | Passing structured YAML or JSON arguments via --input and --input-format                        |
+
+[qctl:skill] end of guide v<VERSION>

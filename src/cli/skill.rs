@@ -2,15 +2,17 @@
 
 mod topics;
 
+use ctl_core::catalog::{CommandHints, CommandMeta};
 use ctl_core::prelude::*;
 
 /// Builds the three-tier progressive skill document served by `qctl skill`.
-pub(crate) fn doc() -> SkillDoc {
+pub(super) fn doc() -> SkillDoc {
     skill! {
         description: "Operate qctl in-repo YAML work queues: status, check, add, start, archive, park, promote, edit, show, and fmt. Use when a repository has tasks.yaml, mise run q, horizon research/evaluation rows, or when adding, parking, or editing a ledger row instead of editing tasks.yaml by hand.",
         license: "MIT",
         compatibility: "Requires a qctl binary; a repository-mounted mise `q` task may provision an exact version.",
         allowed_tools: ["Bash(qctl:*)"],
+        align_tables;
 
         section("Core rules") {
             ul {
@@ -63,4 +65,28 @@ pub(crate) fn doc() -> SkillDoc {
             topics::input(),
         ]
     }
+}
+
+/// Returns per-command catalog safety hints for `qctl`.
+pub(super) fn command_meta() -> Vec<CommandMeta> {
+    let read_only = CommandHints::new().read_only().idempotent();
+    let idempotent_write = CommandHints::new().idempotent();
+
+    vec![
+        CommandMeta::new(["status"]).hints(read_only).as_resource(),
+        CommandMeta::new(["check"]).hints(read_only),
+        CommandMeta::new(["show"]).hints(read_only),
+        CommandMeta::new(["init"]).hints(CommandHints::new()),
+        CommandMeta::new(["add"]).hints(CommandHints::new()),
+        CommandMeta::new(["start"]).hints(idempotent_write),
+        CommandMeta::new(["archive"]).hints(CommandHints::new()),
+        CommandMeta::new(["park"]).hints(CommandHints::new()),
+        CommandMeta::new(["promote"]).hints(CommandHints::new()),
+        CommandMeta::new(["edit"]).hints(CommandHints::new()),
+        CommandMeta::new(["fmt"]).hints(idempotent_write),
+        CommandMeta::new(["close-from-git"]).hints(idempotent_write),
+        CommandMeta::new(["close-from-openspec"]).hints(idempotent_write),
+        CommandMeta::new(["hook", "install"]).hints(idempotent_write),
+        CommandMeta::new(["schema"]).hints(idempotent_write),
+    ]
 }

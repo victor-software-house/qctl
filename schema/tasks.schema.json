@@ -211,7 +211,7 @@
 			],
 			"type": "object"
 		},
-		"ListItems": {
+		"ListLayout": {
 			"description": "How a list item is laid out.",
 			"oneOf": [
 				{
@@ -391,7 +391,7 @@
 		},
 		"Style": {
 			"additionalProperties": false,
-			"description": "How a ledger is written, declared by the ledger itself.\n\nEvery option but [`Style::timezone`] has a default, so a file with no\n`style` block is valid, though no verb writes to it until it names its\nzone. The first options default to what qctl already wrote.\n[`Style::list_items`] and [`Style::quotes`] default to one line per item and\nyamled's choice of quotes, which changes the shape of a ledger written\nbefore them; its first `qctl fmt` brings it into that shape. `qctl fmt`\napplies these; a verb writes any new text in them and, unless\n[`Style::normalize_on_write`] says otherwise, leaves the rest of the file\nalone.\n\nThis is meant to grow. A new option is a new field with a default, so\n`schema_version` does not move.",
+			"description": "How a ledger is written, declared by the ledger itself.\n\nEvery option but [`Style::timezone`] has a default, so a file with no\n`style` block is valid, though no verb writes to it until it names its\nzone. The first options default to what qctl already wrote.\n[`Style::list_layout`] and [`Style::quotes`] default to one line per item\nand yamled's choice of quotes, which changes the shape of a ledger written\nbefore them; its first `qctl fmt` brings it into that shape. `qctl fmt`\napplies these; a verb writes any new text in them and, unless\n[`Style::normalize_on_write`] says otherwise, leaves the rest of the file\nalone.\n\nThis is meant to grow. A new option is a new field with a default, so\n`schema_version` does not move.",
 			"properties": {
 				"archive_order": {
 					"$ref": "#/$defs/ArchiveOrder",
@@ -407,7 +407,7 @@
 					"type": "integer"
 				},
 				"list_items": {
-					"$ref": "#/$defs/ListItems",
+					"$ref": "#/$defs/ListLayout",
 					"default": "line",
 					"description": "How each item of a row's list is laid out: `notes`, `acceptance`,\n`evidence`, `links`, and `blocked_by`."
 				},

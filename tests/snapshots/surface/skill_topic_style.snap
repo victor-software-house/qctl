@@ -1,0 +1,25 @@
+---
+source: tests/it/surface.rs
+assertion_line: 7
+expression: __ctl_rendered
+---
+# qctl skill: style
+
+Ledger style options, required style.timezone, and qctl fmt behavior
+
+Every option under `style` has a default except `timezone`. A ledger without it still reads, but every writing verb refuses until `style.timezone` is set. Ledgers with existing archived rows should declare `timezone: "+00:00"` so prior `completed` stamps keep their original zone. `qctl init` writes it from `-z/--timezone` or the host offset.
+
+| Option               | Default                     | Meaning                                                                               |
+| -------------------- | --------------------------- | ------------------------------------------------------------------------------------- |
+| `timezone`           | `required`                  | Fixed UTC offset (such as `-03:00`) for `completed` and new note stamps.              |
+| `section_order`      | `[queue, archive, horizon]` | Order of the three top-level lists.                                                   |
+| `indent`             | `2`                         | Row indentation under each list key.                                                  |
+| `archive_order`      | `newest_first`              | Whether `fmt` sorts archive rows or preserves file order.                             |
+| `row_spacing`        | `as_written`                | Keep one blank line between rows (`blank_line`) or preserve existing spacing.         |
+| `normalize_on_write` | `false`                     | Normalize the whole file on every verb or only touched lines.                         |
+| `list_items`         | `line`                      | Single-line items (`line`) or literal `\|-` blocks when containing newlines (`auto`). |
+| `quotes`             | `auto`                      | Quote style when plain YAML is invalid: `auto`, `single`, or `double`.                |
+
+`qctl fmt` rewrites the ledger into its declared style without adding keys or altering values. `qctl fmt --check` exits non-zero and prints differing lines without writing, suitable for hooks. Changing `timezone` never rewrites existing timestamps.
+
+[qctl:skill:style] end of topic v<VERSION>
