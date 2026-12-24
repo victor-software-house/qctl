@@ -1,5 +1,5 @@
 ---
-source: tests/mutations.rs
+source: tests/it/mutations.rs
 description: qctl fmt
 ---
 # -8 +8

@@ -1,5 +1,5 @@
 ---
-source: tests/mutations.rs
+source: tests/it/mutations.rs
 description: "qctl edit DEMO-003 --position before:DEMO-002"
 ---
 # -6 +6

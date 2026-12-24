@@ -1,5 +1,5 @@
 ---
-source: tests/mutations.rs
+source: tests/it/mutations.rs
 description: qctl add --input tests/fixtures/mutations/add-from-a-json-document/row.json
 ---
 # -1 +11

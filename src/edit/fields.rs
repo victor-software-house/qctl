@@ -19,12 +19,13 @@ impl<'a> ListEdit<'a> {
 }
 
 pub(super) fn changes(args: &EditArgs, path: &Path, lists: &[ListEdit<'_>]) -> Result<Vec<Change>> {
-    if args.patch.is_some() && args.unset.contains(&UnsetField::Patch) {
-        bail!("use --patch or --unset patch, not both");
-    }
-    if args.plan.is_some() && args.unset.contains(&UnsetField::Plan) {
-        bail!("use --plan or --unset plan, not both");
-    }
+    let patch_edit = resolve_optional(
+        "patch",
+        UnsetField::Patch,
+        args.patch.as_deref(),
+        &args.unset,
+    )?;
+    let plan_edit = resolve_optional("plan", UnsetField::Plan, args.plan.as_deref(), &args.unset)?;
     mutate::require_plan(path, args.plan.as_deref())?;
 
     let mut changes = Vec::new();
@@ -35,22 +36,33 @@ pub(super) fn changes(args: &EditArgs, path: &Path, lists: &[ListEdit<'_>]) -> R
         changes.push(Change::set("reason", reason.to_string()));
     }
     push_scalar(&mut changes, "open", args.open.as_deref())?;
-    push_optional(
-        &mut changes,
-        "patch",
-        args.patch.as_deref(),
-        args.unset.contains(&UnsetField::Patch),
-    )?;
-    push_optional(
-        &mut changes,
-        "plan",
-        args.plan.as_deref(),
-        args.unset.contains(&UnsetField::Plan),
-    )?;
+    push_optional(&mut changes, "patch", patch_edit)?;
+    push_optional(&mut changes, "plan", plan_edit)?;
     for list in lists {
         push_list(&mut changes, list);
     }
     Ok(changes)
+}
+
+#[derive(Clone, Copy)]
+enum OptionalEdit<'a> {
+    Unset,
+    Keep,
+    Set(&'a str),
+}
+
+fn resolve_optional<'a>(
+    key: &str,
+    field: UnsetField,
+    value: Option<&'a str>,
+    unset: &[UnsetField],
+) -> Result<OptionalEdit<'a>> {
+    match (value, unset.contains(&field)) {
+        (Some(_), true) => bail!("use --{key} or --unset {key}, not both"),
+        (None, true) => Ok(OptionalEdit::Unset),
+        (Some(val), false) => Ok(OptionalEdit::Set(val)),
+        (None, false) => Ok(OptionalEdit::Keep),
+    }
 }
 
 fn push_scalar(changes: &mut Vec<Change>, key: &str, value: Option<&str>) -> Result<()> {
@@ -62,17 +74,15 @@ fn push_scalar(changes: &mut Vec<Change>, key: &str, value: Option<&str>) -> Res
     Ok(())
 }
 
-fn push_optional(
-    changes: &mut Vec<Change>,
-    key: &str,
-    value: Option<&str>,
-    unset: bool,
-) -> Result<()> {
-    if unset {
-        changes.push(Change::unset(key));
-        return Ok(());
+fn push_optional(changes: &mut Vec<Change>, key: &str, edit: OptionalEdit<'_>) -> Result<()> {
+    match edit {
+        OptionalEdit::Unset => {
+            changes.push(Change::unset(key));
+            Ok(())
+        }
+        OptionalEdit::Keep => Ok(()),
+        OptionalEdit::Set(value) => push_scalar(changes, key, Some(value)),
     }
-    push_scalar(changes, key, value)
 }
 
 fn push_list(changes: &mut Vec<Change>, list: &ListEdit<'_>) {

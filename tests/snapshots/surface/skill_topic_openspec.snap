@@ -1,0 +1,24 @@
+---
+source: tests/it/surface.rs
+assertion_line: 7
+expression: __ctl_rendered
+---
+# qctl skill: openspec
+
+Binding task plan: paths to openspec/changes/ and running close-from-openspec
+
+A row names an OpenSpec change only through its `plan:` path under `openspec/changes/<name>/` or `openspec/changes/archive/<YYYY-MM-DD>-<name>/`. Mentions in notes do not bind a change. One change may serve several rows; each row names at most one.
+
+## Checks beside openspec/
+
+1. A finished row whose change is still open, unless another queued or horizon row still names it or the row sets `keep_change_open`.
+2. A `plan:` path pointing at a change since archived, reporting the archive folder and fix command.
+3. An open change that no row's `plan:` names.
+
+## Archiving and syncing
+
+- No flag disables OpenSpec checks. `qctl archive` refuses the last queued row of an open change unless you archive the change first or pass `-K/--keep-change-open REASON`. `close-from-git` leaves such rows queued and reports them refused.
+- After `openspec archive`, run `qctl close-from-openspec` to archive queued rows whose change moved (recording the archive folder as evidence) and repoint every referencing `plan:` path.
+- `close-from-openspec` refuses while `active` names a row it would archive, leaves horizon rows and doubly-archived changes alone, and never invokes `openspec` directly.
+
+[qctl:skill:openspec] end of topic v<VERSION>

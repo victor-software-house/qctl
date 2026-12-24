@@ -54,10 +54,11 @@ fn index(ids: &[&str], current: usize, position: Option<&EditPosition>) -> Resul
     let Some(position) = position else {
         return Ok(current);
     };
+    let current_id = ids.get(current).copied();
     let remaining: Vec<&str> = ids
         .iter()
         .copied()
-        .filter(|queued| *queued != ids[current])
+        .filter(|queued| Some(*queued) != current_id)
         .collect();
     match position {
         EditPosition::Front => Ok(0),

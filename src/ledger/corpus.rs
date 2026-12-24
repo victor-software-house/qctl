@@ -87,11 +87,12 @@ fn duplicate_errors(tasks: &[Task<'_>]) -> Vec<String> {
             }
             statuses.sort_unstable();
             let distinct: BTreeSet<Status> = statuses.iter().copied().collect();
-            if distinct.len() == 1 {
+            if distinct.len() == 1
+                && let Some(status) = statuses.first()
+            {
                 Some(format!(
-                    "duplicate id {id} appears {} times in {}",
+                    "duplicate id {id} appears {} times in {status}",
                     statuses.len(),
-                    statuses[0]
                 ))
             } else {
                 Some(format!(

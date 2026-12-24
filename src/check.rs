@@ -8,15 +8,16 @@ use std::path::Path;
 
 use anyhow::Result;
 use ctl_core::input::Input;
+use yamled::{Document, Path as YamlPath};
 
 use crate::cli::CheckArgs;
 use crate::ledger::{
-    Ledger, graph_errors, load_value, resolve_path, schema_value, schema_version,
+    Ledger, graph_errors, load_json, resolve_path, schema_json, schema_version,
     stale_schema_message, upgradable,
 };
 use crate::openspec::{self, Layout};
 use crate::report::Report;
-use crate::trailers;
+use crate::trailers::{self, GitRoot};
 
 /// `qctl check`: hold a ledger to the schema, the graph rules, and the git
 /// trailers, and report every problem in one pass.
@@ -28,9 +29,9 @@ use crate::trailers;
 /// line in the report's `problems`.
 pub fn run(args: &CheckArgs) -> Result<Report> {
     let path = resolve_path(&args.ledger);
-    let schema = schema_value()?;
+    let schema = schema_json()?;
     let input = Input::read(&path)?;
-    let instance = load_value(&input)?;
+    let instance = load_json(&input)?;
     if schema_version(&input).is_some_and(upgradable)
         && let Some(message) = stale_schema_message(&input)
     {
@@ -44,13 +45,13 @@ pub fn run(args: &CheckArgs) -> Result<Report> {
     let validator = jsonschema::options()
         .should_validate_formats(true)
         .build(&schema)?;
-    let placed = yamled::Document::parse(input.text()).ok();
+    let placed = Document::parse(input.text()).ok();
     let mut errors: Vec<String> = validator
         .iter_errors(&instance)
         .map(|error| {
             let pointer = error.instance_path().to_string();
             let at = placed.as_ref().and_then(|document| {
-                document.locate_nearest(&yamled::Path::from_pointer(&pointer).ok()?)
+                document.locate_nearest(&YamlPath::from_pointer(&pointer).ok()?)
             });
             at.map_or_else(
                 || format!("{}: {pointer}: {error}", input.name()),
@@ -107,18 +108,18 @@ fn trailer_errors(ledger: &Ledger, path: &Path, layout: Option<&Layout>) -> Vec<
     };
     let skip = "git trailer scan skipped: ledger is not in the current repository; pass --no-git";
     let ledger_root = match trailers::git_root_status(ledger_dir) {
-        trailers::GitRoot::Failed(error) => {
+        GitRoot::Failed(error) => {
             return vec![format!("git trailer scan failed: {error:#}")];
         }
-        trailers::GitRoot::Absent => return vec![skip.into()],
-        trailers::GitRoot::Root(root) => root,
+        GitRoot::Absent => return vec![skip.into()],
+        GitRoot::Root(root) => root,
     };
     let cwd_root = match trailers::git_root_status(&cwd) {
-        trailers::GitRoot::Failed(error) => {
+        GitRoot::Failed(error) => {
             return vec![format!("git trailer scan failed: {error:#}")];
         }
-        trailers::GitRoot::Absent => return vec![skip.into()],
-        trailers::GitRoot::Root(root) => root,
+        GitRoot::Absent => return vec![skip.into()],
+        GitRoot::Root(root) => root,
     };
     let ledger_root = ledger_root.canonicalize().unwrap_or(ledger_root);
     let cwd_root = cwd_root.canonicalize().unwrap_or(cwd_root);

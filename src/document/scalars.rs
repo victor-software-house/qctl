@@ -6,7 +6,7 @@ use serde::Serialize;
 use yamled::{Path, Style, TextStyle};
 
 use super::{Document, notes, section};
-use crate::schema::{ArchivedTask, HorizonTask, Ledger, ListItems, QueuedTask};
+use crate::schema::{ArchivedTask, HorizonTask, Ledger, ListLayout, QueuedTask};
 
 impl Document {
     /// Write `prefix`, `active`, and every string a row holds on one line in
@@ -48,7 +48,7 @@ impl Document {
 /// found it.
 struct Strings<'a> {
     yaml: &'a mut yamled::Document,
-    layout: ListItems,
+    layout: ListLayout,
 }
 
 impl Strings<'_> {
@@ -171,7 +171,7 @@ impl Strings<'_> {
         let Some(node) = self.yaml.node(list) else {
             return Ok(());
         };
-        let split = node.style() == Style::BlockSequence && self.layout == ListItems::Line;
+        let split = node.style() == Style::BlockSequence && self.layout == ListLayout::Line;
         for (at, item) in items.iter().enumerate() {
             let path = list.clone().index(at);
             let lines = if key == "notes" { notes::lines(item) } else { vec![item.as_str()] };

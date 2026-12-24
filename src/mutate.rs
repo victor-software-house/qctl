@@ -7,7 +7,7 @@ use std::collections::HashSet;
 use std::path::Path;
 use std::{fs, io};
 
-use anyhow::{Context, Result, bail, ensure};
+use anyhow::{Context, Result, anyhow, bail, ensure};
 use ctl_core::input::Input;
 use indoc::formatdoc;
 
@@ -18,9 +18,9 @@ use crate::cli::{
 use crate::document::{Change, Document, must_still_parse};
 use crate::ledger::order::{self, Row};
 use crate::ledger::{Ledger, load, next_id, resolve_path};
-use crate::openspec::{self, Layout, Moved};
+use crate::openspec::{self, Layout, Moved, Named};
 use crate::report::{Destination, Report};
-use crate::schema::{self, HorizonTask, ListItems, QueuedTask, Style, VERSION};
+use crate::schema::{self, HorizonTask, ListLayout, QueuedTask, Style, VERSION};
 use crate::{format, trailers};
 
 /// `qctl init`: write an empty ledger for a prefix.
@@ -52,17 +52,17 @@ pub fn init(args: &InitArgs) -> Result<Report> {
         fs::create_dir_all(parent)?;
     }
     let version = VERSION;
-    let body = formatdoc! {"
+    let body = formatdoc! {r#"
         # yaml-language-server: $schema=https://raw.githubusercontent.com/victor-software-house/qctl/main/schema/tasks.schema.json
         schema_version: {version}
         prefix: {prefix}
         style:
-          timezone: \"{timezone}\"
+          timezone: "{timezone}"
         active: null
         queue: []
         archive: []
         horizon: []
-    "};
+    "#};
     fs::write(&path, body).with_context(|| path.display().to_string())?;
     Ok(Report::Initialized {
         path: path.display().to_string(),
@@ -326,8 +326,8 @@ pub fn promote(args: &PromoteArgs) -> Result<Report> {
         &[
             Change::unset("reason"),
             Change::unset("open"),
-            Change::items("blocked_by", &args.blocked_by),
-            Change::items("acceptance", &args.acceptance),
+            Change::entries("blocked_by", &args.blocked_by),
+            Change::entries("acceptance", &args.acceptance),
         ],
     )?;
     write(&path, document)?;
@@ -384,7 +384,7 @@ fn archive_row(args: &ArchiveArgs, plan: Option<&str>) -> Result<String> {
         Change::unset("blocked_by"),
         Change::unset("acceptance"),
         Change::set("completed", now.as_str()),
-        Change::items("evidence", &args.evidence),
+        Change::entries("evidence", &args.evidence),
         Change::set("disposition", args.disposition.as_str()),
     ];
     if let Some(plan) = plan {
@@ -499,7 +499,10 @@ pub fn close_from_git(args: &CloseFromGitArgs) -> Result<Report> {
 pub fn close_from_openspec(args: &LedgerArgs) -> Result<Report> {
     let path = resolve_path(args);
     let ledger = load(&path)?;
-    let root = path.parent().unwrap_or(Path::new(".")).to_path_buf();
+    let root = path
+        .parent()
+        .unwrap_or_else(|| Path::new("."))
+        .to_path_buf();
     let mut archived = Vec::new();
     let mut repointed = Vec::new();
     let mut left = Vec::new();
@@ -522,7 +525,7 @@ pub fn close_from_openspec(args: &LedgerArgs) -> Result<Report> {
                         .plan
                         .as_deref()
                         .and_then(openspec::named)
-                        .map_or("", openspec::Named::name);
+                        .map_or("", Named::name);
                     bail!(
                         "active {} names archived change {change}; set active to another row first",
                         task.id
@@ -593,12 +596,12 @@ pub(crate) fn read(path: &Path, style: &Style) -> Result<Document> {
 /// on one line, before anything is written: only the author knows where a
 /// pasted paragraph's real breaks are.
 pub(crate) fn one_line_notes(style: &Style, notes: &[String]) -> Result<()> {
-    match style.list_items {
-        ListItems::Line => ensure!(
+    match style.list_layout {
+        ListLayout::Line => ensure!(
             !notes.iter().any(|note| note.contains(['\n', '\r'])),
             "a note is one line: pass each line as its own -n/--note"
         ),
-        ListItems::Auto => {}
+        ListLayout::Auto => {}
     }
     Ok(())
 }
@@ -632,8 +635,8 @@ pub(crate) fn require_plan(ledger: &Path, plan: Option<&str>) -> Result<()> {
         return Ok(());
     };
     ensure!(!plan.is_empty(), "--plan needs a path");
-    schema::inside_the_repo(plan, &()).map_err(|error| anyhow::anyhow!("plan {plan} {error}"))?;
-    let parent = ledger.parent().unwrap_or(Path::new("."));
+    schema::inside_the_repo(plan, &()).map_err(|error| anyhow!("plan {plan} {error}"))?;
+    let parent = ledger.parent().unwrap_or_else(|| Path::new("."));
     ensure!(parent.join(plan).is_file(), "missing plan {plan}");
     Ok(())
 }

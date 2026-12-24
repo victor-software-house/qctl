@@ -1,5 +1,5 @@
 ---
-source: tests/mutations.rs
+source: tests/it/mutations.rs
 description: "qctl add --title \"Find the missing fact\" --scope demo --outcome \"The question has an answer.\" --horizon --reason research --open \"The fact is missing.\""
 ---
 # -1 +7

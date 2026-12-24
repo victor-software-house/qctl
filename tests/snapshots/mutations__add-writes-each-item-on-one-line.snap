@@ -1,5 +1,5 @@
 ---
-source: tests/mutations.rs
+source: tests/it/mutations.rs
 description: "qctl add --title \"Write it on one line\" --scope demo --outcome \"Every item is one line.\" --acceptance \"Done: every row passes\" --acceptance \"It's checked\" --note \"2026-10-15 09:00: found in review\" --note \"2026-10-15 09:00 BRT, found in review\" --note \"It's blocked: on review\" --note \"Done: every row passes\""
 ---
 # -1 +14

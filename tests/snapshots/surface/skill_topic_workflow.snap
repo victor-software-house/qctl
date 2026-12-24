@@ -1,0 +1,20 @@
+---
+source: tests/it/surface.rs
+assertion_line: 7
+expression: __ctl_rendered
+---
+# qctl skill: workflow
+
+Full mutation walkthrough: add, start, archive, park, promote, edit, hooks, and stop conditions
+
+1. Run `qctl status` then `qctl check` before any mutation.
+2. `qctl add` appends a queued row and prints its new id. Repeatable `-n/--note`, `-b/--blocked-by`, `-l/--plan` (must exist next to the ledger), and `-L/--link` set optional fields. `-A/--after ID` and `-B/--before ID` control placement; blockers must sit earlier in the queue. `-H/--horizon -r REASON -O OPEN` adds a horizon row instead.
+3. `qctl start ID` requires an unblocked queued id and makes it `queue[0]` and `active`. When the row carries `patch:`, select that forkctl patch before editing.
+4. `qctl archive ID -e EVIDENCE` moves a queued row to archive (`-d dropped` for dropped work) and removes the id from every `blocked_by`. `qctl close-from-git` archives rows closed by `Closes PREFIX-NNN` or `Completes: PREFIX-NNN` commit-body trailers (`-r/--range` or `-u/--pre-push`); it exits non-zero after writing so the update can be committed without amending.
+5. `qctl hook install` prints the `mise run q close-from-git` snippet for `lefthook.yml` (exiting non-zero until configured; never edits Lefthook config), or installs `.git/hooks/pre-push` (`-F/--force` overwrites the git hook only).
+6. `qctl park ID -r REASON -O OPEN` demotes a queued row onto horizon (dropping `acceptance` and `blocked_by`, refusing if another queued row depends on it, and nulling `active` if parked). `qctl promote ID -a '...'` moves a horizon row to the queue tail without making it active.
+7. `qctl edit ID` replaces scalars (`-t/-s/-o`, `-r/-O`, `-P/-l`, `-U/--unset patch|plan`), appends list entries (`-a/-n/-L/-b/-e`), removes via `-x/--remove field:index|exact-text` (`note`, `acceptance`, `link`, `blocked-by`, `evidence`), reorders notes (`-R 3,1,2`), and repositions queued rows (`-p front|back|before:ID|after:ID`). Archived rows accept only plan, note, evidence, and link edits; `id` and `completed` are immutable.
+
+Mutating verbs edit only touched lines so comments, blank lines, folded scalars, and inline lists survive.
+
+[qctl:skill:workflow] end of topic v<VERSION>

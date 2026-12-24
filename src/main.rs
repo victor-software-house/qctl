@@ -2,35 +2,17 @@
 //! library, and prints its report. ctl-core's `App` owns parsing, help,
 //! output, `describe`, and `skill`.
 
-#[path = "cli/skill.rs"]
-mod skill;
-
 use anyhow::Result;
-use ctl_core::prelude::{App, ExitCode};
-use ctl_core::shell;
+use ctl_core::prelude::ExitCode;
 #[cfg(target_env = "musl")]
 use mimalloc::MiMalloc;
-use qctl::cli::{Cli, Command, HookCommand};
+use qctl::cli::{Cli, Command, HookCommand, app};
 use qctl::report::Report;
 use qctl::{check, edit, format, hooks, ledger, mutate, schema};
 
 #[cfg(target_env = "musl")]
 #[global_allocator]
 static GLOBAL: MiMalloc = MiMalloc;
-
-fn app() -> App<Cli> {
-    App::<Cli>::new("qctl")
-        .completion()
-        .mounted_as("q")
-        .skill(skill::doc())
-        .view(|cli| {
-            if matches!(cli.command, Command::Completion(_)) {
-                shell::view(cli.format.format)
-            } else {
-                cli.format.view(cli.color.color())
-            }
-        })
-}
 
 fn main() -> ExitCode {
     app().run(execute)

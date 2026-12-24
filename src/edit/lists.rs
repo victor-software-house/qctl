@@ -98,12 +98,11 @@ fn permute(list: &[String], order: &str) -> Result<Vec<String>> {
     let mut seen = HashSet::new();
     let mut reordered = Vec::with_capacity(list.len());
     for index in indexes {
-        ensure!(
-            index >= 1 && index <= list.len(),
-            "--reorder-notes index {index} is out of range"
-        );
+        let Some(entry) = index.checked_sub(1).and_then(|pos| list.get(pos)) else {
+            anyhow::bail!("--reorder-notes index {index} is out of range");
+        };
         ensure!(seen.insert(index), "--reorder-notes repeats {index}");
-        reordered.push(list[index - 1].clone());
+        reordered.push(entry.clone());
     }
     Ok(reordered)
 }

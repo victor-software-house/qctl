@@ -1,0 +1,61 @@
+---
+source: tests/it/surface.rs
+assertion_line: 7
+expression: __ctl_rendered
+---
+Usage: qctl promote [OPTIONS] --acceptance <ACCEPTANCE> <ID>
+
+Move a horizon row onto the queue
+
+Arguments
+┌──┬────┬──┬─────────────────────┐
+│  ┆ ID ┆  ┆ The horizon task id │
+└──┴────┴──┴─────────────────────┘
+
+Options
+┌────┬──────────────┬────────────┬─────────────────────────────────────────────┐
+│ -f ┆ --file       ┆ FILE       ┆ Ledger path. Defaults to `tasks.yaml` [env: │
+│    ┆              ┆            ┆ QCTL_FILE]                                  │
+│ -a ┆ --acceptance ┆ ACCEPTANCE ┆ Repeatable end condition that must be       │
+│    ┆              ┆            ┆ demonstrably true to close the promoted row │
+│    ┆              ┆            ┆ [env: QCTL_ACCEPTANCE]                      │
+│ -b ┆ --blocked-by ┆ BLOCKED_BY ┆ Repeatable blocker id. Each must already    │
+│    ┆              ┆            ┆ sit on the queue [env: QCTL_BLOCKED_BY]     │
+└────┴──────────────┴────────────┴─────────────────────────────────────────────┘
+
+Output
+┌────┬────────────┬────────────────────────────────┬─────────────────────────┐
+│    ┆ --format   ┆ [pretty|json|tsv|csv|markdown] ┆ Output representation   │
+│    ┆            ┆                                ┆ [env: QCTL_FORMAT]      │
+│ -q ┆ --quiet    ┆                                ┆ Suppress successful     │
+│    ┆            ┆                                ┆ pretty output [env:     │
+│    ┆            ┆                                ┆ QCTL_QUIET]             │
+│    ┆ --stream   ┆                                ┆ Write each record when  │
+│    ┆            ┆                                ┆ the command produces it │
+│    ┆            ┆                                ┆ [env: QCTL_STREAM]      │
+│    ┆ --json     ┆                                ┆ Shorthand for `--format │
+│    ┆            ┆                                ┆ json` [env: QCTL_JSON]  │
+│    ┆ --color    ┆ [auto|always|never]            ┆ Pretty-output colour    │
+│    ┆            ┆                                ┆ policy. JSON never      │
+│    ┆            ┆                                ┆ contains ANSI [default: │
+│    ┆            ┆                                ┆ auto] [env: QCTL_COLOR] │
+│    ┆ --no-color ┆                                ┆ Force colourless pretty │
+│    ┆            ┆                                ┆ output. Wins over       │
+│    ┆            ┆                                ┆ `--color`               │
+└────┴────────────┴────────────────────────────────┴─────────────────────────┘
+
+Input
+┌──┬────────────────┬────────────────────────┬─────────────────────────────────┐
+│  ┆ --input        ┆ FILE                   ┆ Fill this command's arguments   │
+│  ┆                ┆                        ┆ from a document; `-` reads      │
+│  ┆                ┆                        ┆ stdin [env: QCTL_INPUT]         │
+│  ┆ --input-format ┆ [toml|yaml|jsonc|json] ┆ The document's format, which    │
+│  ┆                ┆                        ┆ stdin needs; a file's extension │
+│  ┆                ┆                        ┆ names it otherwise [env:        │
+│  ┆                ┆                        ┆ QCTL_INPUT_FORMAT]              │
+└──┴────────────────┴────────────────────────┴─────────────────────────────────┘
+
+Help
+┌────┬────────┬──┬──────────────────────────────────────┐
+│ -h ┆ --help ┆  ┆ Print help (see a summary with '-h') │
+└────┴────────┴──┴──────────────────────────────────────┘

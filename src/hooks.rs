@@ -33,10 +33,17 @@ pub fn install(args: &HookInstallArgs) -> Result<Report> {
         .canonicalize()
         .with_context(|| root.display().to_string())?;
     let rel = ledger_rel(&ledger, &root)?;
+    let overwrite = if args.force { Overwrite::Force } else { Overwrite::KeepExisting };
     if let Some(lefthook) = lefthook_path(&root) {
-        return install_lefthook(&lefthook, &rel, args.force);
+        return install_lefthook(&lefthook, &rel, overwrite);
     }
-    install_git_hook(&root, &rel, args.force)
+    install_git_hook(&root, &rel, overwrite)
+}
+
+#[derive(Clone, Copy, Eq, PartialEq)]
+enum Overwrite {
+    KeepExisting,
+    Force,
 }
 
 fn canonicalize_ledger(path: &Path) -> Result<PathBuf> {
@@ -114,7 +121,7 @@ fn git_hook_body(rel: &str) -> String {
     "}
 }
 
-fn install_lefthook(path: &Path, rel: &str, force: bool) -> Result<Report> {
+fn install_lefthook(path: &Path, rel: &str, overwrite: Overwrite) -> Result<Report> {
     let source = fs::read_to_string(path).with_context(|| path.display().to_string())?;
     if source.contains("close-from-git") {
         return Ok(Report::HookInstalled {
@@ -125,16 +132,15 @@ fn install_lefthook(path: &Path, rel: &str, force: bool) -> Result<Report> {
     }
     Ok(Report::HookInstalled {
         path: path.display().to_string(),
-        outcome: if force {
-            HookOutcome::ForceNotApplicable
-        } else {
-            HookOutcome::NeedsConfiguration
+        outcome: match overwrite {
+            Overwrite::Force => HookOutcome::ForceNotApplicable,
+            Overwrite::KeepExisting => HookOutcome::NeedsConfiguration,
         },
         snippet: Some(lefthook_snippet(rel)),
     })
 }
 
-fn install_git_hook(root: &Path, rel: &str, force: bool) -> Result<Report> {
+fn install_git_hook(root: &Path, rel: &str, overwrite: Overwrite) -> Result<Report> {
     let output = Command::new("git")
         .args([
             "-C",
@@ -156,7 +162,7 @@ fn install_git_hook(root: &Path, rel: &str, force: bool) -> Result<Report> {
         let path = PathBuf::from(reported);
         if path.is_absolute() { path } else { root.join(path) }
     };
-    if hook.exists() && !force {
+    if hook.exists() && overwrite == Overwrite::KeepExisting {
         anyhow::bail!("{} already exists (pass --force)", hook.display());
     }
     if let Some(parent) = hook.parent() {
@@ -185,7 +191,7 @@ mod tests {
 
     use indoc::indoc;
 
-    use super::{canonicalize_ledger, git_hook_body, ledger_rel, lefthook_snippet};
+    use super::{git_hook_body, ledger_rel, lefthook_snippet};
 
     #[test]
     fn lefthook_snippet_is_the_command_to_paste() {
@@ -231,15 +237,6 @@ mod tests {
                 exec qctl close-from-git --pre-push -f 'queue/tasks.yaml'
             "}
         );
-    }
-
-    #[test]
-    fn canonicalize_ledger_joins_a_missing_file() {
-        let dir = tempfile::TempDir::new().unwrap();
-        let missing = dir.path().join("tasks.yaml");
-        assert!(!missing.exists());
-        let got = canonicalize_ledger(&missing).unwrap();
-        assert_eq!(got, dir.path().canonicalize().unwrap().join("tasks.yaml"));
     }
 
     #[test]

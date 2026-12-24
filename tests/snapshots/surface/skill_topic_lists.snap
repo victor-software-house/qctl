@@ -1,0 +1,29 @@
+---
+source: tests/it/surface.rs
+assertion_line: 7
+expression: __ctl_rendered
+---
+# qctl skill: lists
+
+Queue, archive, and horizon semantics, IDs, schema v6, acceptance, and timestamped notes
+
+| List      | Meaning                                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `queue`   | Short-term work. File order is priority. `active` is `queue[0]` or `null`.                                                     |
+| `archive` | Finished or dropped. Newest `completed` first. IDs are never reused and `notes` stay.                                          |
+| `horizon` | Mapped work with no start condition: `research`, `evaluation`, or `deferred`. Not priority; `active` never names a horizon id. |
+
+## IDs and schema version 6
+
+- IDs are `{prefix}-NNN` (three to six digits) and partition one corpus: every number from `{prefix}-001` through the highest id exists exactly once across queue, archive, and horizon.
+- `schema_version` is `6`. `qctl fmt` upgrades schema 3, 4, and 5 ledgers (renaming horizon `kind` to `reason` and splitting schema 3 scalar notes); other verbs refuse older schemas.
+- Horizon rows require `reason` and `open` (what ends the wait). Promote to the queue with `qctl promote ID -a '...'` once `open` is resolved; never start a horizon id.
+
+## Acceptance and timestamped notes
+
+- **Acceptance** states observable, demonstrably true end conditions written as the resulting state, not implementation steps. Put procedures in `plan` and supporting context in `notes`.
+- `notes` is an ordered list; each repeated `-n/--note` adds one item. Under the default `style.list_items: line`, line breaks inside one note are refused; pass separate `-n/--note` flags.
+- `add` and `edit` prepend the current minute in `style.timezone` followed by a comma (`2026-12-06 15:20, found in review`). Do not type the date; an explicit `YYYY-MM-DD HH:MM` is preserved, while a bare date without time is refused.
+- Prefer commas over `: ` or ` #` in new notes so YAML stays unquoted.
+
+[qctl:skill:lists] end of topic v<VERSION>

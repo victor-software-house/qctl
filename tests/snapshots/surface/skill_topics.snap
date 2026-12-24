@@ -1,0 +1,15 @@
+---
+source: tests/it/surface.rs
+assertion_line: 7
+expression: __ctl_rendered
+---
+# qctl skill topics
+
+| Topic      | Command               | Summary                                                                                         |
+| ---------- | --------------------- | ----------------------------------------------------------------------------------------------- |
+| `lists`    | `qctl skill lists`    | Queue, archive, and horizon semantics, IDs, schema v6, acceptance, and timestamped notes        |
+| `style`    | `qctl skill style`    | Ledger style options, required style.timezone, and qctl fmt behavior                            |
+| `openspec` | `qctl skill openspec` | Binding task plan: paths to openspec/changes/ and running close-from-openspec                   |
+| `workflow` | `qctl skill workflow` | Full mutation walkthrough: add, start, archive, park, promote, edit, hooks, and stop conditions |
+| `output`   | `qctl skill output`   | Sources of truth, output formats (pretty, tsv, json), and QCTL_* environment bindings           |
+| `input`    | `qctl skill input`    | Passing structured YAML or JSON arguments via --input and --input-format                        |

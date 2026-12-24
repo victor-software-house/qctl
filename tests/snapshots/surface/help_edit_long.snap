@@ -1,0 +1,98 @@
+---
+source: tests/it/surface.rs
+assertion_line: 7
+expression: __ctl_rendered
+---
+Usage: qctl edit [OPTIONS] <ID>
+
+Rewrite fields or queue position of an existing row
+
+Arguments
+┌──┬────┬──┬──────────────────────────┐
+│  ┆ ID ┆  ┆ The task id, on any list │
+└──┴────┴──┴──────────────────────────┘
+
+Options
+┌────┬─────────────────┬───────────────┬───────────────────────────────────────┐
+│ -f ┆ --file          ┆ FILE          ┆ Ledger path. Defaults to `tasks.yaml` │
+│    ┆                 ┆               ┆ [env: QCTL_FILE]                      │
+│ -t ┆ --title         ┆ TITLE         ┆ New title [env: QCTL_TITLE]           │
+│ -s ┆ --scope         ┆ SCOPE         ┆ New scope [env: QCTL_SCOPE]           │
+│ -o ┆ --outcome       ┆ OUTCOME       ┆ New outcome [env: QCTL_OUTCOME]       │
+│ -r ┆ --reason        ┆ REASON        ┆ New reason a horizon row waits:       │
+│    ┆                 ┆               ┆ research, evaluation, or deferred     │
+│    ┆                 ┆               ┆ [env: QCTL_REASON]                    │
+│ -O ┆ --open          ┆ OPEN          ┆ New missing start condition of a      │
+│    ┆                 ┆               ┆ horizon row [env: QCTL_OPEN]          │
+│ -P ┆ --patch         ┆ PATCH         ┆ New forkctl patch name [env:          │
+│    ┆                 ┆               ┆ QCTL_PATCH]                           │
+│ -l ┆ --plan          ┆ PLAN          ┆ New plan file next to the ledger      │
+│    ┆                 ┆               ┆ [env: QCTL_PLAN]                      │
+│ -U ┆ --unset         ┆ [patch|plan]  ┆ Drop `patch` or `plan` [env:          │
+│    ┆                 ┆               ┆ QCTL_UNSET]                           │
+│ -a ┆ --acceptance    ┆ ACCEPTANCE    ┆ Repeatable end condition that must be │
+│    ┆                 ┆               ┆ demonstrably true to close the row    │
+│    ┆                 ┆               ┆ [env: QCTL_ACCEPTANCE]                │
+│ -n ┆ --note          ┆ NOTE          ┆ Repeatable note item to append, one   │
+│    ┆                 ┆               ┆ line each unless the ledger's         │
+│    ┆                 ┆               ┆ `style.list_items` is `auto`. qctl    │
+│    ┆                 ┆               ┆ opens it with the minute it is added, │
+│    ┆                 ┆               ┆ in the ledger's `style.timezone`:     │
+│    ┆                 ┆               ┆ `2026-12-06 15:20, text`. A note that │
+│    ┆                 ┆               ┆ opens with its own `YYYY-MM-DD HH:MM` │
+│    ┆                 ┆               ┆ keeps it, and one that opens with a   │
+│    ┆                 ┆               ┆ date and no time is refused [env:     │
+│    ┆                 ┆               ┆ QCTL_NOTE]                            │
+│ -L ┆ --link          ┆ LINKS         ┆ Repeatable URI to append [env:        │
+│    ┆                 ┆               ┆ QCTL_LINK]                            │
+│ -b ┆ --blocked-by    ┆ BLOCKED_BY    ┆ Repeatable blocker id to append [env: │
+│    ┆                 ┆               ┆ QCTL_BLOCKED_BY]                      │
+│ -e ┆ --evidence      ┆ EVIDENCE      ┆ Repeatable evidence line to append    │
+│    ┆                 ┆               ┆ [env: QCTL_EVIDENCE]                  │
+│ -x ┆ --remove        ┆ REMOVE        ┆ Remove one list item as `field:index` │
+│    ┆                 ┆               ┆ or `field:exact text` [env:           │
+│    ┆                 ┆               ┆ QCTL_REMOVE]                          │
+│ -R ┆ --reorder-notes ┆ REORDER_NOTES ┆ Permutation of 1-based note indexes,  │
+│    ┆                 ┆               ┆ such as `3,1,2` [env:                 │
+│    ┆                 ┆               ┆ QCTL_REORDER_NOTES]                   │
+│ -p ┆ --position      ┆ POSITION      ┆ Move this queued row to `front`,      │
+│    ┆                 ┆               ┆ `back`, `before:ID`, or `after:ID`    │
+│    ┆                 ┆               ┆ [env: QCTL_POSITION]                  │
+└────┴─────────────────┴───────────────┴───────────────────────────────────────┘
+
+Output
+┌────┬────────────┬────────────────────────────────┬─────────────────────────┐
+│    ┆ --format   ┆ [pretty|json|tsv|csv|markdown] ┆ Output representation   │
+│    ┆            ┆                                ┆ [env: QCTL_FORMAT]      │
+│ -q ┆ --quiet    ┆                                ┆ Suppress successful     │
+│    ┆            ┆                                ┆ pretty output [env:     │
+│    ┆            ┆                                ┆ QCTL_QUIET]             │
+│    ┆ --stream   ┆                                ┆ Write each record when  │
+│    ┆            ┆                                ┆ the command produces it │
+│    ┆            ┆                                ┆ [env: QCTL_STREAM]      │
+│    ┆ --json     ┆                                ┆ Shorthand for `--format │
+│    ┆            ┆                                ┆ json` [env: QCTL_JSON]  │
+│    ┆ --color    ┆ [auto|always|never]            ┆ Pretty-output colour    │
+│    ┆            ┆                                ┆ policy. JSON never      │
+│    ┆            ┆                                ┆ contains ANSI [default: │
+│    ┆            ┆                                ┆ auto] [env: QCTL_COLOR] │
+│    ┆ --no-color ┆                                ┆ Force colourless pretty │
+│    ┆            ┆                                ┆ output. Wins over       │
+│    ┆            ┆                                ┆ `--color`               │
+└────┴────────────┴────────────────────────────────┴─────────────────────────┘
+
+Input
+┌──┬────────────────┬────────────────────────┬─────────────────────────────────┐
+│  ┆ --input        ┆ FILE                   ┆ Fill this command's arguments   │
+│  ┆                ┆                        ┆ from a document; `-` reads      │
+│  ┆                ┆                        ┆ stdin [env: QCTL_INPUT]         │
+│  ┆ --input-format ┆ [toml|yaml|jsonc|json] ┆ The document's format, which    │
+│  ┆                ┆                        ┆ stdin needs; a file's extension │
+│  ┆                ┆                        ┆ names it otherwise [env:        │
+│  ┆                ┆                        ┆ QCTL_INPUT_FORMAT]              │
+└──┴────────────────┴────────────────────────┴─────────────────────────────────┘
+
+Help
+┌────┬────────┬──┬──────────────────────────────────────┐
+│ -h ┆ --help ┆  ┆ Print help (see a summary with '-h') │
+└────┴────────┴──┴──────────────────────────────────────┘

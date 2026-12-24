@@ -1,0 +1,8 @@
+---
+source: tests/it/ledger_shape.rs
+---
+QCTL-001 <- QCTL-000 is not queued
+QCTL-001 <- QCTL-000 is not queued
+duplicate id QCTL-001 appears 2 times in queue
+tasks.yaml:6:12: /queue/0/title: "" is shorter than 1 character
+tasks.yaml:9:17: /queue/0/blocked_by: ["QCTL-000","QCTL-000"] has non-unique elements

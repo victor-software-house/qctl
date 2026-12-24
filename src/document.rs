@@ -17,15 +17,18 @@ use std::ops::Range;
 use anyhow::{Context, Result, bail};
 use ctl_core::input::Input;
 use serde::Serialize;
-use yamled::{Path, Segment, Spacing, Style, TextStyle};
+use yamled::{
+    Document as YamlDocument, Path, Position, Quotes as YamlQuotes, Segment, Spacing, Style,
+    TextStyle,
+};
 
-use crate::schema::{self, ListItems, Quotes};
+use crate::schema::{self, ListLayout, Quotes};
 
 /// A ledger's text, parsed so it can be edited in place.
 #[derive(Debug)]
 pub struct Document {
-    yaml: yamled::Document,
-    layout: ListItems,
+    yaml: YamlDocument,
+    layout: ListLayout,
 }
 
 /// One change to a row's fields.
@@ -36,7 +39,7 @@ pub enum Change {
         /// The row key.
         key: String,
         /// Its new value.
-        value: serde_json::Value,
+        content: serde_json::Value,
     },
     /// A key taken off the row.
     Unset {
@@ -55,20 +58,20 @@ pub enum Change {
     },
     /// A list of strings written whole, whatever the row held before. An
     /// empty list is written as `[]`.
-    Items {
+    Entries {
         /// The row key.
         key: String,
-        /// The items to write.
-        items: Vec<String>,
+        /// The entries to write.
+        entries: Vec<String>,
     },
 }
 
 impl Change {
-    /// Write `value` under `key`.
-    pub fn set(key: &str, value: impl Into<serde_json::Value>) -> Self {
+    /// Write `content` under `key`.
+    pub fn set(key: &str, content: impl Into<serde_json::Value>) -> Self {
         Self::Set {
             key: key.to_owned(),
-            value: value.into(),
+            content: content.into(),
         }
     }
 
@@ -80,12 +83,12 @@ impl Change {
         }
     }
 
-    /// Write `items` as the whole of `key`'s list.
+    /// Write `entries` as the whole of `key`'s list.
     #[must_use]
-    pub fn items(key: &str, items: &[String]) -> Self {
-        Self::Items {
+    pub fn entries(key: &str, entries: &[String]) -> Self {
+        Self::Entries {
             key: key.to_owned(),
-            items: items.to_vec(),
+            entries: entries.to_vec(),
         }
     }
 }
@@ -99,13 +102,13 @@ impl Document {
     ///
     /// Fails when the text is not YAML qctl can edit.
     pub fn new(source: String, style: &schema::Style) -> Result<Self> {
-        let yaml = yamled::Document::parse(source)
+        let yaml = YamlDocument::parse(source)
             .context("this ledger is not YAML qctl can edit")?
             .with_spacing(Spacing::Blank)
             .with_quotes(quotes(style.quotes));
         Ok(Self {
             yaml,
-            layout: style.list_items,
+            layout: style.list_layout,
         })
     }
 
@@ -167,7 +170,13 @@ impl Document {
             return Ok(());
         };
         let source = self.yaml.as_str();
-        let line = &source[source[..first.start].rfind('\n').map_or(0, |at| at + 1)..];
+        let line_start = source
+            .get(..first.start)
+            .and_then(|before| before.rfind('\n'))
+            .map_or(0, |at| at.saturating_add(1));
+        let Some(line) = source.get(line_start..) else {
+            return Ok(());
+        };
         if line.len() - line.trim_start().len() == indent {
             return Ok(());
         }
@@ -227,7 +236,7 @@ impl Document {
         self.yaml
             .replace(&path, &NO_ITEMS)
             .context("empty the notes")?;
-        self.push_items(&path, "notes", items)
+        self.push_entries(&path, "notes", items)
     }
 
     /// Apply field changes to one row.
@@ -239,12 +248,12 @@ impl Document {
         let row = section(name).index(index);
         for change in changes {
             match change {
-                Change::Set { key, value } => self.write_field(&row, key, value)?,
+                Change::Set { key, content } => self.write_field(&row, key, content)?,
                 Change::Unset { key } => self.drop_field(&row, key)?,
                 Change::List { key, before, after } => {
                     self.write_list(&row, key, before, after)?;
                 }
-                Change::Items { key, items } => self.write_items(&row, key, items)?,
+                Change::Entries { key, entries } => self.write_entries(&row, key, entries)?,
             }
         }
         Ok(())
@@ -255,7 +264,7 @@ impl Document {
         if self.yaml.node(&path).is_some() {
             self.yaml.replace(&path, value)
         } else {
-            self.yaml.insert(row, key, value, yamled::Position::End)
+            self.yaml.insert(row, key, value, Position::End)
         }
         .with_context(|| format!("write {key}"))
     }
@@ -286,26 +295,26 @@ impl Document {
             .node(&path)
             .is_some_and(|list| list.style() == Style::BlockSequence)
             && after.starts_with(before);
-        if appended {
-            return self.push_items(&path, key, &after[before.len()..]);
+        if appended && let Some(added) = after.get(before.len()..) {
+            return self.push_entries(&path, key, added);
         }
-        self.write_items(row, key, after)
+        self.write_entries(row, key, after)
     }
 
-    /// Write `items` as the whole of a row's `key` list. A flow list stays a
+    /// Write `entries` as the whole of a row's `key` list. A flow list stays a
     /// flow list, written by yamled in its own layout; any other list is
     /// emptied and filled again one item at a time.
-    fn write_items(&mut self, row: &Path, key: &str, items: &[String]) -> Result<()> {
+    fn write_entries(&mut self, row: &Path, key: &str, entries: &[String]) -> Result<()> {
         let path = row.clone().key(key);
         match self.yaml.node(&path).map(|list| list.style()) {
             None => self
                 .yaml
-                .insert(row, key, &NO_ITEMS, yamled::Position::End)
+                .insert(row, key, &NO_ITEMS, Position::End)
                 .with_context(|| format!("add {key}"))?,
             Some(Style::FlowSequence) => {
                 return self
                     .yaml
-                    .replace(&path, items)
+                    .replace(&path, entries)
                     .with_context(|| format!("write {key}"));
             }
             Some(_) => self
@@ -313,20 +322,20 @@ impl Document {
                 .replace(&path, &NO_ITEMS)
                 .with_context(|| format!("empty {key}"))?,
         }
-        self.push_items(&path, key, items)
+        self.push_entries(&path, key, entries)
     }
 
     /// The one writer of a row's list items, in the declared layout. Under
     /// `line`, a note holding line breaks, which only a file written before
     /// that rule can carry, is written one item per line by
     /// [`notes::lines`].
-    fn push_items(&mut self, path: &Path, key: &str, items: &[String]) -> Result<()> {
+    fn push_entries(&mut self, path: &Path, key: &str, entries: &[String]) -> Result<()> {
         let layout = self.layout;
         let written: Vec<&str> = match layout {
-            ListItems::Line if key == "notes" => {
-                items.iter().flat_map(|note| notes::lines(note)).collect()
+            ListLayout::Line if key == "notes" => {
+                entries.iter().flat_map(|note| notes::lines(note)).collect()
             }
-            ListItems::Line | ListItems::Auto => items.iter().map(String::as_str).collect(),
+            ListLayout::Line | ListLayout::Auto => entries.iter().map(String::as_str).collect(),
         };
         self.tight(|yaml| {
             written
@@ -338,7 +347,7 @@ impl Document {
 
     /// Run an edit with items added tight: only rows are set off by a blank
     /// line, and a row's own lists never are.
-    fn tight<R>(&mut self, edit: impl FnOnce(&mut yamled::Document) -> R) -> R {
+    fn tight<R>(&mut self, edit: impl FnOnce(&mut YamlDocument) -> R) -> R {
         let mut yaml = self.yaml.clone().with_spacing(Spacing::Tight);
         let result = edit(&mut yaml);
         self.yaml = yaml.with_spacing(Spacing::Blank);
@@ -350,19 +359,19 @@ impl Document {
 const NO_ITEMS: [&str; 0] = [];
 
 /// The yamled layout a list item is written in.
-fn text_style(layout: ListItems) -> TextStyle {
+fn text_style(layout: ListLayout) -> TextStyle {
     match layout {
-        ListItems::Line => TextStyle::Line,
-        ListItems::Auto => TextStyle::Auto,
+        ListLayout::Line => TextStyle::Line,
+        ListLayout::Auto => TextStyle::Auto,
     }
 }
 
 /// The yamled quotes a ledger's strings are written in.
-fn quotes(quotes: Quotes) -> yamled::Quotes {
+fn quotes(quotes: Quotes) -> YamlQuotes {
     match quotes {
-        Quotes::Auto => yamled::Quotes::Auto,
-        Quotes::Single => yamled::Quotes::Single,
-        Quotes::Double => yamled::Quotes::Double,
+        Quotes::Auto => YamlQuotes::Auto,
+        Quotes::Single => YamlQuotes::Single,
+        Quotes::Double => YamlQuotes::Double,
     }
 }
 
@@ -390,7 +399,7 @@ fn section(name: &str) -> Path {
 /// Fails when `source`, or the text with the keys renamed, is not YAML qctl
 /// can edit.
 pub fn rename_row_keys(source: &str, name: &str, from: &str, to: &str) -> Result<String> {
-    let yaml = yamled::Document::parse(source).context("this ledger is not YAML qctl can edit")?;
+    let yaml = YamlDocument::parse(source).context("this ledger is not YAML qctl can edit")?;
     let rows = yaml.node(&section(name)).map_or(0, |list| list.len());
     let mut keys: Vec<Range<usize>> = (0..rows)
         .filter_map(|index| yaml.node(&section(name).index(index).key(from))?.key())
@@ -401,7 +410,7 @@ pub fn rename_row_keys(source: &str, name: &str, from: &str, to: &str) -> Result
     for key in keys {
         renamed.replace_range(key, to);
     }
-    yamled::Document::parse(renamed.as_str())
+    YamlDocument::parse(renamed.as_str())
         .with_context(|| format!("rename {name} key {from} to {to}"))?;
     Ok(renamed)
 }
