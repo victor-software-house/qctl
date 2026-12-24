@@ -189,8 +189,8 @@ fn install_git_hook(root: &Path, rel: &str, overwrite: Overwrite) -> Result<Repo
 mod tests {
     use std::path::Path;
 
-    use ctl_core::fixture::Suite;
     use indoc::indoc;
+    use tempfile::TempDir;
 
     use super::{canonicalize_ledger, git_hook_body, ledger_rel, lefthook_snippet};
 
@@ -242,14 +242,13 @@ mod tests {
 
     #[test]
     fn canonicalize_ledger_joins_a_missing_file() {
-        let suite = Suite::new("hooks-canonicalize-missing");
-        let root = suite.scenario("missing");
-        let missing = root.path().join("qctl-missing-canonicalize-test.yaml");
+        let dir = TempDir::new().unwrap();
+        let missing = dir.path().join("qctl-missing-canonicalize-test.yaml");
         assert!(!missing.exists());
         let got = canonicalize_ledger(&missing).unwrap();
         assert_eq!(
             got,
-            root.path()
+            dir.path()
                 .canonicalize()
                 .unwrap()
                 .join("qctl-missing-canonicalize-test.yaml")
