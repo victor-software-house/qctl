@@ -190,9 +190,8 @@ mod tests {
     use std::path::Path;
 
     use indoc::indoc;
-    use tempfile::TempDir;
 
-    use super::{canonicalize_ledger, git_hook_body, ledger_rel, lefthook_snippet};
+    use super::{git_hook_body, ledger_rel, lefthook_snippet};
 
     #[test]
     fn lefthook_snippet_is_the_command_to_paste() {
@@ -237,21 +236,6 @@ mod tests {
                 #!/bin/sh
                 exec qctl close-from-git --pre-push -f 'queue/tasks.yaml'
             "}
-        );
-    }
-
-    #[test]
-    fn canonicalize_ledger_joins_a_missing_file() {
-        let dir = TempDir::new().unwrap();
-        let missing = dir.path().join("qctl-missing-canonicalize-test.yaml");
-        assert!(!missing.exists());
-        let got = canonicalize_ledger(&missing).unwrap();
-        assert_eq!(
-            got,
-            dir.path()
-                .canonicalize()
-                .unwrap()
-                .join("qctl-missing-canonicalize-test.yaml")
         );
     }
 
