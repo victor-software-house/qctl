@@ -2,7 +2,7 @@
 name = "qctl"
 version = "0.8.0-rc.9"
 edition = "2024"
-rust-version = "1.100.1"
+rust-version = "1.101.0"
 description = "Control in-repo YAML work queues"
 license = "MIT"
 repository = "https://github.com/victor-software-house/qctl"
@@ -96,6 +96,7 @@ missing_assert_message = "deny"
 assertions_on_result_states = "deny"
 unused_result_ok = "deny"
 empty_drop = "deny"
+deprecated_attributes_without_note = "deny"
 renamed_function_params = "deny"
 if_then_some_else_none = "deny"
 option_if_let_else = "deny"
@@ -195,6 +196,8 @@ codegen-units = 1
 panic = "abort"
 strip = "symbols"
 overflow-checks = true
+# Strip host paths from release outputs without changing local error paths.
+trim-paths = "object"
 
 # Line tables keep backtraces readable at a fraction of full debug info.
 [profile.dev]
