@@ -5,16 +5,20 @@
 //! exists, install prints the `mise run q` snippet to add. Otherwise it
 //! writes a git `pre-push`.
 
-use std::fs;
-use std::path::{Path, PathBuf};
-use std::process::Command;
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    process::Command,
+};
 
 use anyhow::{Context, Result, ensure};
 use indoc::formatdoc;
 
-use crate::cli::HookInstallArgs;
-use crate::ledger::resolve_path;
-use crate::report::{HookOutcome, Report};
+use crate::{
+    cli::HookInstallArgs,
+    ledger::resolve_path,
+    report::{HookOutcome, Report},
+};
 
 /// `qctl hook install`: with Lefthook, report the snippet that runs
 /// `close-from-git`; without it, write the git `pre-push` hook.

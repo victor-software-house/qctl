@@ -10,6 +10,7 @@ mod cli_output;
 mod cli_verbs;
 mod close_from_git;
 mod completion;
+mod diagnostics;
 mod edit;
 mod format_upgrade;
 mod graph;

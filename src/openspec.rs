@@ -6,9 +6,11 @@
 //! a change through its `plan:` path and nothing else: a change mentioned only
 //! in a note is not named.
 
-use std::collections::{BTreeMap, BTreeSet};
-use std::fs;
-use std::path::Path;
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fs,
+    path::Path,
+};
 
 use anyhow::{Context, Result};
 
@@ -52,17 +54,16 @@ impl<'a> Named<'a> {
 pub fn named(plan: &str) -> Option<Named<'_>> {
     let rest = plan.strip_prefix(CHANGES)?.strip_prefix('/')?;
     let (folder, file) = rest.split_once('/')?;
-    if file.is_empty() {
-        return None;
-    }
-    if folder == ARCHIVE {
-        let (folder, file) = file.split_once('/')?;
-        if file.is_empty() {
-            return None;
+    match (folder, file) {
+        (_, "") => None,
+        (ARCHIVE, rest) => {
+            let (folder, file) = rest.split_once('/')?;
+            (!file.is_empty())
+                .then(|| archived_name(folder).map(|name| Named::Archived { name }))
+                .flatten()
         }
-        return archived_name(folder).map(|name| Named::Archived { name });
+        (name, file) => Some(Named::Open { name, file }),
     }
-    Some(Named::Open { name: folder, file })
 }
 
 /// `<name>` from an archive folder called `<YYYY-MM-DD>-<name>`.
@@ -171,22 +172,21 @@ pub enum Moved {
 /// missing and an archive folder of that change exists.
 #[must_use]
 pub fn moved(layout: &Layout, root: &Path, plan: &str) -> Option<Moved> {
-    let Some(Named::Open { name, file }) = named(plan) else {
-        return None;
-    };
-    if root.join(plan).is_file() {
-        return None;
-    }
-    match layout.archive_folders(name) {
-        [] => None,
-        [folder] => {
-            let target = format!("{folder}/{file}");
-            root.join(&target).is_file().then(|| Moved::To {
-                folder: folder.clone(),
-                plan: target,
-            })
+    match named(plan)? {
+        Named::Open { name, file } if !root.join(plan).is_file() => {
+            match layout.archive_folders(name) {
+                [] => None,
+                [folder] => {
+                    let target = format!("{folder}/{file}");
+                    root.join(&target).is_file().then(|| Moved::To {
+                        folder: folder.clone(),
+                        plan: target,
+                    })
+                }
+                several => Some(Moved::Ambiguous(several.to_vec())),
+            }
         }
-        several => Some(Moved::Ambiguous(several.to_vec())),
+        Named::Open { name: _, file: _ } | Named::Archived { name: _ } => None,
     }
 }
 

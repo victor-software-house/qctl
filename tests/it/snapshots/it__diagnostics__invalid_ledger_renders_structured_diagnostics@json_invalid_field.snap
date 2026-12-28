@@ -1,0 +1,28 @@
+---
+source: tests/it/diagnostics.rs
+---
+{
+  "error": {
+    "bin": "qctl",
+    "kind": "ctl.input.validate",
+    "message": "<DIR>/tasks.yaml has 2 problems",
+    "problems": [
+      {
+        "column": 9,
+        "field": "prefix",
+        "input": "<DIR>/tasks.yaml",
+        "line": 2,
+        "message": "prefix: does not match pattern /^[A-Z][A-Z0-9]{1,7}$/"
+      },
+      {
+        "column": 12,
+        "field": "queue[0].scope",
+        "input": "<DIR>/tasks.yaml",
+        "line": 7,
+        "message": "queue[0].scope: length is lower than 1"
+      }
+    ]
+  },
+  "schema_version": 1,
+  "status": "err"
+}

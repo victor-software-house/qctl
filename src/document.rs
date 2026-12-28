@@ -11,8 +11,7 @@ mod notes;
 mod rows;
 mod scalars;
 
-use std::cmp::Reverse;
-use std::ops::Range;
+use std::{cmp::Reverse, ops::Range};
 
 use anyhow::{Context, Result, bail};
 use ctl_core::input::Input;
@@ -160,24 +159,22 @@ impl Document {
     /// Fails when yamled cannot re-indent the rows.
     pub fn set_indent(&mut self, name: &str, indent: usize) -> Result<()> {
         let path = section(name);
-        let Some(list) = self.yaml.node(&path) else {
-            return Ok(());
-        };
-        if list.style() != Style::BlockSequence || list.is_empty() {
-            return Ok(());
-        }
-        let Some(first) = self.yaml.locate(&path.clone().index(0)) else {
-            return Ok(());
-        };
-        let source = self.yaml.as_str();
-        let line_start = source
-            .get(..first.start)
-            .and_then(|before| before.rfind('\n'))
-            .map_or(0, |at| at.saturating_add(1));
-        let Some(line) = source.get(line_start..) else {
-            return Ok(());
-        };
-        if line.len() - line.trim_start().len() == indent {
+        let current = self
+            .yaml
+            .node(&path)
+            .filter(|list| list.style() == Style::BlockSequence && !list.is_empty())
+            .and_then(|_| self.yaml.locate(&path.clone().index(0)))
+            .and_then(|first| {
+                let source = self.yaml.as_str();
+                let line_start = source
+                    .get(..first.start)
+                    .and_then(|before| before.rfind('\n'))
+                    .map_or(0, |at| at.saturating_add(1));
+                source
+                    .get(line_start..)
+                    .map(|line| line.len() - line.trim_start().len())
+            });
+        if current.is_none_or(|existing| existing == indent) {
             return Ok(());
         }
         self.yaml
@@ -287,18 +284,19 @@ impl Document {
         after: &[String],
     ) -> Result<()> {
         if after.is_empty() {
-            return self.drop_field(row, key);
+            self.drop_field(row, key)
+        } else {
+            let path = row.clone().key(key);
+            let appended = self
+                .yaml
+                .node(&path)
+                .is_some_and(|list| list.style() == Style::BlockSequence)
+                && after.starts_with(before);
+            match appended.then(|| after.get(before.len()..)).flatten() {
+                Some(added) => self.push_entries(&path, key, added),
+                None => self.write_entries(row, key, after),
+            }
         }
-        let path = row.clone().key(key);
-        let appended = self
-            .yaml
-            .node(&path)
-            .is_some_and(|list| list.style() == Style::BlockSequence)
-            && after.starts_with(before);
-        if appended && let Some(added) = after.get(before.len()..) {
-            return self.push_entries(&path, key, added);
-        }
-        self.write_entries(row, key, after)
     }
 
     /// Write `entries` as the whole of a row's `key` list. A flow list stays a

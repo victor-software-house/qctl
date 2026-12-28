@@ -8,8 +8,7 @@
 use std::path::Path;
 
 use anyhow::{Context, Result, bail, ensure};
-use time::macros::format_description;
-use time::{Date, OffsetDateTime, PrimitiveDateTime, UtcOffset};
+use time::{Date, OffsetDateTime, PrimitiveDateTime, UtcOffset, macros::format_description};
 
 use crate::schema::Ledger;
 
@@ -41,20 +40,21 @@ pub(crate) fn zone(path: &Path, ledger: &Ledger) -> Result<UtcOffset> {
 /// one, and an example otherwise.
 fn missing_zone_hint(ledger: &Ledger) -> Result<String> {
     const LINE: &str = "under `style:`, starting that block if the file has none";
-    if !ledger.archive.is_empty() {
-        return Ok(format!(
+    match (
+        !ledger.archive.is_empty(),
+        UtcOffset::current_local_offset(),
+    ) {
+        (true, _) => Ok(format!(
             r#"add the line `timezone: "+00:00"` {LINE}. Its archive's completed stamps were written in +00:00, and any other offset reinterprets every one of them"#
-        ));
-    }
-    let Ok(here) = UtcOffset::current_local_offset() else {
-        return Ok(format!(
+        )),
+        (false, Err(_)) => Ok(format!(
             r#"add a line such as `timezone: "-03:00"` {LINE}, with the offset the ledger's stamps should be written in"#
-        ));
-    };
-    Ok(format!(
-        r#"add the line `timezone: "{here}"` {LINE}, this machine's offset now, or the offset the ledger's stamps should be written in"#,
-        here = offset_text(here)?,
-    ))
+        )),
+        (false, Ok(here)) => Ok(format!(
+            r#"add the line `timezone: "{here}"` {LINE}, this machine's offset now, or the offset the ledger's stamps should be written in"#,
+            here = offset_text(here)?,
+        )),
+    }
 }
 
 /// An offset as a ledger spells it: `-03:00`, `+00:00`.

@@ -2,9 +2,11 @@
 //! the id is still queued.
 
 use indoc::indoc;
-use qctl::cli::{CheckArgs, LedgerArgs};
-use qctl::trailers::GitRoot;
-use qctl::{check, trailers};
+use qctl::{
+    check,
+    cli::{CheckArgs, LedgerArgs},
+    trailers::{self, GitRoot},
+};
 
 use crate::common::{self, GitRepo, LedgerDir, qctl, qctl_in, stderr};
 

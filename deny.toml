@@ -15,8 +15,6 @@ allow = [
     "Unicode-3.0",
     # jsonschema
     "MIT-0",
-    # encoding_rs, through jsonschema
-    "BSD-3-Clause",
     # foldhash
     "Zlib",
 ]
@@ -36,11 +34,14 @@ highlight = "all"
 deny = [
     { crate = "openssl", reason = "TLS is rustls" },
     { crate = "native-tls", reason = "TLS is rustls" },
+    { crate = "miette", reason = "use thiserror 2 and annotate-snippets" },
+    { crate = "snafu", reason = "use thiserror 2 (avoids syn 2)" },
+    { crate = "color-eyre", reason = "use ctl-core and annotate-snippets" },
+    { crate = "ariadne", reason = "use annotate-snippets (shares anstyle)" },
+    { crate = "codespan-reporting", reason = "use annotate-snippets (shares anstyle)" },
 ]
 skip = [
     { crate = "syn@2", reason = "garde_derive 0.23.0, rstest_macros 0.28.0 and strum_macros 0.28.0, their latest releases, require syn 2" },
-    { crate = "getrandom@0.3", reason = "jsonschema 0.49.9 and ahash 0.8.12, their latest releases, require getrandom 0.3 while tempfile 3.27.0 requires getrandom 0.4" },
-    { crate = "r-efi@5", reason = "transitively required by getrandom 0.3 via jsonschema 0.49.9 until jsonschema moves to getrandom 0.4" },
 ]
 
 # Declarations repeated outside [workspace.dependencies], and unused entries.

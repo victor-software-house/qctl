@@ -17,12 +17,14 @@ use anyhow::{Context, Result, bail};
 use ctl_core::input::Input;
 use serde_json::Value;
 
-use crate::cli::FmtArgs;
-use crate::document::{Document, KeyShape, must_still_parse, rename_row_keys};
-use crate::ledger::{Ledger, checked, resolve_path, schema_version};
-use crate::mutate::stamp;
-use crate::report::Report;
-use crate::schema::{ArchiveOrder, ArchivedTask, RowSpacing, Section, Style, VERSION};
+use crate::{
+    cli::FmtArgs,
+    document::{Document, KeyShape, must_still_parse, rename_row_keys},
+    ledger::{Ledger, checked, resolve_path, schema_version},
+    mutate::stamp,
+    report::Report,
+    schema::{ArchiveOrder, ArchivedTask, RowSpacing, Section, Style, VERSION},
+};
 
 /// The ledger as its own style says it should be written.
 ///
@@ -261,7 +263,8 @@ pub fn run(args: &FmtArgs) -> Result<Report> {
     let path = resolve_path(&args.ledger);
     let original = fs::read_to_string(&path).with_context(|| format!("read {}", path.display()))?;
     let source = upgrade(&original)?;
-    let ledger = checked(&Input::new(path.display().to_string(), source.as_str()))?;
+    let ledger =
+        checked(&Input::new(path.display().to_string(), source.as_str()).with_source_context())?;
     if !args.check {
         stamp::zone(&path, &ledger)?;
     }

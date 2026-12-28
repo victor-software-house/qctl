@@ -1,8 +1,7 @@
 //! Binary contract: `add` and the `add -> start -> archive` round trip.
 
 use indoc::indoc;
-use qctl::ledger::load;
-use qctl::schema::Disposition;
+use qctl::{ledger::load, schema::Disposition};
 
 use crate::common::{LedgerDir, MINIMAL, qctl, stderr, stdout};
 

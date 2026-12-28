@@ -1,8 +1,10 @@
 //! Module boundaries: domain modules return data, and ctl-core owns
 //! presentation.
 
-use std::fs;
-use std::path::{Path, PathBuf};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
 
 use rstest::rstest;
 

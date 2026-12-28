@@ -4,8 +4,7 @@
 use ctl_core::input::Input;
 use indoc::indoc;
 use rstest::rstest;
-use time::OffsetDateTime;
-use time::macros::offset;
+use time::{OffsetDateTime, macros::offset};
 
 use crate::common::{self, LedgerDir, qctl, stderr};
 

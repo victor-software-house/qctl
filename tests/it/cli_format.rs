@@ -1,8 +1,10 @@
 //! Binary contract: `show`, stamp zones, and `fmt`.
 
 use indoc::indoc;
-use time::macros::{format_description, offset};
-use time::{Duration, OffsetDateTime, PrimitiveDateTime};
+use time::{
+    Duration, OffsetDateTime, PrimitiveDateTime,
+    macros::{format_description, offset},
+};
 
 use crate::common::{self, LedgerDir, qctl, stderr, stdout};
 

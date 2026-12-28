@@ -1,8 +1,7 @@
 //! Binary contract: `start`, `park`, `promote`, `status`, and `skill`.
 
 use indoc::indoc;
-use qctl::ledger::load;
-use qctl::schema::Reason;
+use qctl::{ledger::load, schema::Reason};
 use rstest::rstest;
 
 use crate::common::{self, LedgerDir, qctl, stderr, stdout};

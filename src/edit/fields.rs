@@ -2,9 +2,11 @@ use std::path::Path;
 
 use anyhow::{Result, bail, ensure};
 
-use crate::cli::{EditArgs, UnsetField};
-use crate::document::Change;
-use crate::mutate;
+use crate::{
+    cli::{EditArgs, UnsetField},
+    document::Change,
+    mutate,
+};
 
 pub(super) struct ListEdit<'a> {
     key: &'static str,
@@ -16,9 +18,22 @@ impl<'a> ListEdit<'a> {
     pub(super) fn new(key: &'static str, before: &'a [String], after: Vec<String>) -> Self {
         Self { key, before, after }
     }
+
+    fn into_change(self) -> Option<Change> {
+        let Self { key, before, after } = self;
+        (before != after.as_slice()).then(|| Change::List {
+            key: key.to_owned(),
+            before: before.to_vec(),
+            after,
+        })
+    }
 }
 
-pub(super) fn changes(args: &EditArgs, path: &Path, lists: &[ListEdit<'_>]) -> Result<Vec<Change>> {
+pub(super) fn changes(
+    args: &EditArgs,
+    path: &Path,
+    lists: Vec<ListEdit<'_>>,
+) -> Result<Vec<Change>> {
     let patch_edit = resolve_optional(
         "patch",
         UnsetField::Patch,
@@ -38,9 +53,7 @@ pub(super) fn changes(args: &EditArgs, path: &Path, lists: &[ListEdit<'_>]) -> R
     push_scalar(&mut changes, "open", args.open.as_deref())?;
     push_optional(&mut changes, "patch", patch_edit)?;
     push_optional(&mut changes, "plan", plan_edit)?;
-    for list in lists {
-        push_list(&mut changes, list);
-    }
+    changes.extend(lists.into_iter().filter_map(ListEdit::into_change));
     Ok(changes)
 }
 
@@ -83,15 +96,4 @@ fn push_optional(changes: &mut Vec<Change>, key: &str, edit: OptionalEdit<'_>) -
         OptionalEdit::Keep => Ok(()),
         OptionalEdit::Set(value) => push_scalar(changes, key, Some(value)),
     }
-}
-
-fn push_list(changes: &mut Vec<Change>, list: &ListEdit<'_>) {
-    if list.before == list.after.as_slice() {
-        return;
-    }
-    changes.push(Change::List {
-        key: list.key.to_owned(),
-        before: list.before.to_vec(),
-        after: list.after.clone(),
-    });
 }

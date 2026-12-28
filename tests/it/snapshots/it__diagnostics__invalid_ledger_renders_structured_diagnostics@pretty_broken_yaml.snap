@@ -1,0 +1,10 @@
+---
+source: tests/it/diagnostics.rs
+---
+error[ctl.input.parse]: unclosed bracket '['
+  ╭▸ <DIR>/tasks.yaml:4:8
+  │
+4 │ queue: [
+  │        ━ unclosed bracket '['
+  │
+  ╰ help: fix the syntax error at the highlighted position

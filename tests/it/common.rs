@@ -1,12 +1,15 @@
 //! Shared test fixtures, temporary ledger/git sandboxes, and binary runners.
 
-use std::env;
-use std::fs::{self, Permissions};
-use std::os::unix::fs::PermissionsExt;
-use std::path::{Path, PathBuf};
-use std::process::{Command, Output};
+use std::{
+    env,
+    fs::{self, Permissions},
+    os::unix::fs::PermissionsExt,
+    path::{Path, PathBuf},
+    process::{Command, Output},
+};
 
 use indoc::{formatdoc, indoc};
+use insta::{Settings, internals::SettingsBindDropGuard};
 use tempfile::TempDir;
 
 pub(crate) fn crate_root() -> &'static Path {
@@ -36,6 +39,17 @@ impl LedgerDir {
 
     pub(crate) fn parent(&self) -> &Path {
         self.path.parent().expect("parent")
+    }
+
+    pub(crate) fn snapshot_scope(&self, suffix: Option<&str>) -> SettingsBindDropGuard {
+        let mut settings = Settings::clone_current();
+        if let Some(desc) = suffix {
+            settings.set_snapshot_suffix(desc);
+        }
+        settings.set_omit_expression(true);
+        let root = self.parent().display().to_string();
+        settings.add_filter(&regex::escape(&root), "<DIR>");
+        settings.bind_to_scope()
     }
 
     pub(crate) fn read(&self) -> String {
