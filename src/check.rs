@@ -2,22 +2,22 @@
 //! `openspec/` folder, whether rows and `openspec` changes agree, reported in
 //! one pass.
 
-use std::collections::HashSet;
-use std::env;
-use std::path::Path;
+use std::{collections::HashSet, env, path::Path};
 
 use anyhow::Result;
 use ctl_core::input::Input;
 use yamled::{Document, Path as YamlPath};
 
-use crate::cli::CheckArgs;
-use crate::ledger::{
-    Ledger, graph_errors, load_json, resolve_path, schema_json, schema_version,
-    stale_schema_message, upgradable,
+use crate::{
+    cli::CheckArgs,
+    ledger::{
+        Ledger, graph_errors, load_json, resolve_path, schema_json, schema_version,
+        stale_schema_message, upgradable,
+    },
+    openspec::{self, Layout},
+    report::Report,
+    trailers::{self, GitRoot},
 };
-use crate::openspec::{self, Layout};
-use crate::report::Report;
-use crate::trailers::{self, GitRoot};
 
 /// `qctl check`: hold a ledger to the schema, the graph rules, and the git
 /// trailers, and report every problem in one pass.
@@ -30,7 +30,7 @@ use crate::trailers::{self, GitRoot};
 pub fn run(args: &CheckArgs) -> Result<Report> {
     let path = resolve_path(&args.ledger);
     let schema = schema_json()?;
-    let input = Input::read(&path)?;
+    let input = Input::read(&path)?.with_source_context();
     let instance = load_json(&input)?;
     if schema_version(&input).is_some_and(upgradable)
         && let Some(message) = stale_schema_message(&input)
@@ -85,12 +85,6 @@ pub fn run(args: &CheckArgs) -> Result<Report> {
         Err(error) => errors.push(format!("{error:#}")),
     }
 
-    if errors.is_empty() {
-        return Ok(Report::Check {
-            path: path.display().to_string(),
-            problems: Vec::new(),
-        });
-    }
     Ok(Report::Check {
         path: path.display().to_string(),
         problems: errors,

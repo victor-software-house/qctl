@@ -7,17 +7,19 @@ mod position;
 
 use std::path::Path;
 
-use anyhow::{Context as _, Result, bail, ensure};
+use anyhow::{Context as _, Result, ensure};
 use fields::ListEdit;
 use lists::Removals;
 use policy::RowSection;
 
-use crate::cli::{EditArgs, RemoveField};
-use crate::document::Change;
-use crate::ledger::{Ledger, load, resolve_path};
-use crate::mutate::{self, stamp};
-use crate::report::Report;
-use crate::schema::Style;
+use crate::{
+    cli::{EditArgs, RemoveField},
+    document::Change,
+    ledger::{Ledger, load, resolve_path},
+    mutate::{self, stamp},
+    report::Report,
+    schema::Style,
+};
 
 /// `qctl edit`: rewrite named fields, list items, or the queue position of
 /// one row.
@@ -99,7 +101,7 @@ pub fn run(args: &EditArgs) -> Result<Report> {
         changed_lists.push(ListEdit::new("evidence", current, evidence));
     }
 
-    let changes = fields::changes(args, &path, &changed_lists)?;
+    let changes = fields::changes(args, &path, changed_lists)?;
     let destination = if located.section == RowSection::Queue {
         position::destination(&ledger, args, edited_blockers.as_deref())?
     } else {
@@ -126,25 +128,24 @@ struct Located {
 }
 
 fn locate(ledger: &Ledger, id: &str) -> Result<Located> {
-    if let Some(index) = ledger.queue.iter().position(|task| task.id == id) {
-        return Ok(Located {
-            section: RowSection::Queue,
-            index,
-        });
-    }
-    if let Some(index) = ledger.horizon.iter().position(|task| task.id == id) {
-        return Ok(Located {
-            section: RowSection::Horizon,
-            index,
-        });
-    }
-    if let Some(index) = ledger.archive.iter().position(|task| task.id == id) {
-        return Ok(Located {
-            section: RowSection::Archive,
-            index,
-        });
-    }
-    bail!("{id} is not in the ledger")
+    let sections = [
+        (
+            RowSection::Queue,
+            ledger.queue.iter().position(|task| task.id == id),
+        ),
+        (
+            RowSection::Horizon,
+            ledger.horizon.iter().position(|task| task.id == id),
+        ),
+        (
+            RowSection::Archive,
+            ledger.archive.iter().position(|task| task.id == id),
+        ),
+    ];
+    sections
+        .into_iter()
+        .find_map(|(section, pos)| pos.map(|index| Located { section, index }))
+        .with_context(|| format!("{id} is not in the ledger"))
 }
 
 struct RowLists<'a> {

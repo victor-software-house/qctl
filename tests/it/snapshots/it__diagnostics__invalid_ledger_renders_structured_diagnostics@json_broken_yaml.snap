@@ -1,0 +1,20 @@
+---
+source: tests/it/diagnostics.rs
+---
+{
+  "error": {
+    "bin": "qctl",
+    "kind": "ctl.input.parse",
+    "message": "unclosed bracket '['",
+    "problems": [
+      {
+        "column": 8,
+        "input": "<DIR>/tasks.yaml",
+        "line": 4,
+        "message": "unclosed bracket '['"
+      }
+    ]
+  },
+  "schema_version": 1,
+  "status": "err"
+}

@@ -4,19 +4,23 @@
 mod corpus;
 pub(crate) mod order;
 
-use std::collections::HashMap;
-use std::path::{Path, PathBuf};
+use std::{
+    collections::HashMap,
+    path::{Path, PathBuf},
+};
 
 use anyhow::{Context, Result, bail, ensure};
 use ctl_core::input::Input;
 use serde::Deserialize;
 use serde_json::Value;
 
-use crate::cli::{IdArgs, LedgerArgs};
-use crate::openspec::{self, Layout, Moved, Named};
-use crate::report::{Report, Task};
-use crate::schema::{self, ArchiveOrder};
 pub use crate::schema::{Ledger, VERSION};
+use crate::{
+    cli::{IdArgs, LedgerArgs},
+    openspec::{self, Layout, Moved, Named},
+    report::{Report, Task},
+    schema::{self, ArchiveOrder},
+};
 
 /// The schema qctl was built with, generated from [`crate::schema`].
 pub const CANONICAL_SCHEMA: &str =
@@ -40,7 +44,7 @@ pub fn resolve_path(args: &LedgerArgs) -> PathBuf {
 /// schema version other than [`VERSION`], or when a value breaks a schema
 /// rule. Each message names the file and the line.
 pub fn load(path: &Path) -> Result<Ledger> {
-    let input = Input::read(path)?;
+    let input = Input::read(path)?.with_source_context();
     if let Some(message) = stale_schema_message(&input) {
         bail!("{message}");
     }
@@ -77,22 +81,16 @@ pub fn schema_version(input: &Input) -> Option<u64> {
 pub fn stale_schema_message(input: &Input) -> Option<String> {
     let version = schema_version(input)?;
     let path = input.name();
-    if version == u64::from(VERSION) {
-        return None;
-    }
-    if version == 3 {
-        return Some(format!(
+    match version {
+        current if current == u64::from(VERSION) => None,
+        3 => Some(format!(
             "{path}: schema_version 3; run qctl fmt to rewrite notes into a list, rename the horizon key kind to reason, and set schema_version {VERSION}"
-        ));
-    }
-    if version == 4 || version == 5 {
-        return Some(format!(
+        )),
+        4 | 5 => Some(format!(
             "{path}: schema_version {version}; run qctl fmt to rename the horizon key kind to reason and set schema_version {VERSION}"
-        ));
+        )),
+        other => Some(format!("{path}: schema_version {other} must be {VERSION}")),
     }
-    Some(format!(
-        "{path}: schema_version {version} must be {VERSION}"
-    ))
 }
 
 /// Whether `qctl fmt` upgrades a file that declares `version`.
@@ -111,7 +109,7 @@ pub fn upgradable(version: u64) -> bool {
 ///
 /// Fails when the file cannot be read or does not parse as a ledger.
 pub fn read(path: &Path) -> Result<Ledger> {
-    Ok(Input::read(path)?.parse()?)
+    Ok(Input::read(path)?.with_source_context().parse()?)
 }
 
 /// The ledger as JSON, for the JSON Schema check.
@@ -155,15 +153,26 @@ pub fn status(args: &LedgerArgs) -> Result<Report> {
 pub fn show(args: &IdArgs) -> Result<Report> {
     let path = resolve_path(&args.ledger);
     let ledger = load(&path)?;
-    let task = if let Some(task) = ledger.queue.into_iter().find(|task| task.id == args.id) {
-        Task::Queued { task }
-    } else if let Some(task) = ledger.archive.into_iter().find(|task| task.id == args.id) {
-        Task::Archived { task }
-    } else if let Some(task) = ledger.horizon.into_iter().find(|task| task.id == args.id) {
-        Task::Horizon { task }
-    } else {
-        bail!("no task {}", args.id);
-    };
+    let task = ledger
+        .queue
+        .into_iter()
+        .find(|task| task.id == args.id)
+        .map(|task| Task::Queued { task })
+        .or_else(|| {
+            ledger
+                .archive
+                .into_iter()
+                .find(|task| task.id == args.id)
+                .map(|task| Task::Archived { task })
+        })
+        .or_else(|| {
+            ledger
+                .horizon
+                .into_iter()
+                .find(|task| task.id == args.id)
+                .map(|task| Task::Horizon { task })
+        })
+        .with_context(|| format!("no task {}", args.id))?;
     Ok(Report::Show {
         path: path.display().to_string(),
         task,

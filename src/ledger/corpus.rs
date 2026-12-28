@@ -1,25 +1,17 @@
 use std::collections::{BTreeMap, BTreeSet};
-use std::fmt;
+
+use bok::EnumStr;
 
 use crate::schema::Ledger;
 
 pub(super) const MAX_TASK_NUMBER: u32 = 999_999;
 
-#[derive(Clone, Copy, Eq, Ord, PartialEq, PartialOrd)]
+#[derive(Clone, Copy, EnumStr, Eq, Ord, PartialEq, PartialOrd)]
+#[bok(rename_all = "lowercase", copy)]
 enum Status {
     Queue,
     Archive,
     Horizon,
-}
-
-impl fmt::Display for Status {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str(match self {
-            Self::Queue => "queue",
-            Self::Archive => "archive",
-            Self::Horizon => "horizon",
-        })
-    }
 }
 
 struct Task<'a> {

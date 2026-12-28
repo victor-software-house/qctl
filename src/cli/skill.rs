@@ -2,8 +2,10 @@
 
 mod topics;
 
-use ctl_core::catalog::{CommandHints, CommandMeta};
-use ctl_core::prelude::*;
+use ctl_core::{
+    catalog::{CommandHints, CommandMeta},
+    prelude::*,
+};
 
 /// Builds the three-tier progressive skill document served by `qctl skill`.
 pub(super) fn doc() -> SkillDoc {

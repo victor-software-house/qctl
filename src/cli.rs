@@ -5,10 +5,11 @@ mod skill;
 
 use std::path::PathBuf;
 
+use bok::EnumStr;
 use clap::{Args, Parser, Subcommand, ValueEnum};
-use ctl_core::completion::CompletionCommand;
-use ctl_core::prelude::App;
-use ctl_core::{ColorLong, EnvPrefix, FormatLong, shell};
+use ctl_core::{
+    ColorLong, EnvPrefix, FormatLong, completion::CompletionCommand, prelude::App, shell,
+};
 
 use crate::schema::Reason;
 
@@ -483,21 +484,11 @@ pub enum UnsetField {
 }
 
 /// How a row left the queue.
-#[derive(Clone, Copy, Debug, ValueEnum)]
+#[derive(Clone, Copy, Debug, EnumStr, ValueEnum)]
+#[bok(rename_all = "lowercase", copy)]
 pub enum Disposition {
     /// The work is done.
     Completed,
     /// The work will not be done.
     Dropped,
-}
-
-impl Disposition {
-    /// The value as the ledger writes it.
-    #[must_use]
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::Completed => "completed",
-            Self::Dropped => "dropped",
-        }
-    }
 }

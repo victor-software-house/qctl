@@ -11,21 +11,21 @@
 //! in the queue, `active` is `queue[0]` — are not here. A JSON Schema cannot
 //! express them, so they stay Rust checks in [`crate::ledger::graph_errors`].
 
-use std::path::{Component, Path, PathBuf};
-use std::sync::LazyLock;
-use std::{fmt, fs};
+use std::{
+    fs,
+    path::{Component, Path, PathBuf},
+    sync::LazyLock,
+};
 
+use bok::EnumStr;
 use garde::{Error, Validate};
 use regex::Regex;
 use schemars::schema_for;
 use serde::{Deserialize, Serialize};
-use serde_json::ser::PrettyFormatter;
-use serde_json::{Serializer, Value, json};
-use time::PrimitiveDateTime;
-use time::macros::format_description;
+use serde_json::{Serializer, Value, json, ser::PrettyFormatter};
+use time::{PrimitiveDateTime, macros::format_description};
 
-use crate::cli::SchemaArgs;
-use crate::report::Report;
+use crate::{cli::SchemaArgs, report::Report};
 
 /// The one version of this shape a ledger may declare. 3 gave a ledger a
 /// `style` block and moved the zone out of every `completed` stamp into it.
@@ -521,7 +521,10 @@ pub enum Disposition {
 }
 
 /// Why a task sits on the horizon instead of the queue.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema)]
+#[derive(
+    Debug, Clone, Copy, EnumStr, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
+)]
+#[bok(rename_all = "lowercase", copy)]
 #[serde(rename_all = "lowercase")]
 pub enum Reason {
     /// Facts are missing.
@@ -532,35 +535,23 @@ pub enum Reason {
     Deferred,
 }
 
-impl fmt::Display for Reason {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let word = match self {
-            Self::Research => "research",
-            Self::Evaluation => "evaluation",
-            Self::Deferred => "deferred",
-        };
-        f.write_str(word)
-    }
-}
-
 /// Somewhere this repository may point: relative, and never upward out of the
 /// tree. The schema says the same thing with a lookahead pattern the `regex`
 /// crate cannot compile.
 pub(crate) fn inside_the_repo<C>(path: &str, _: &C) -> garde::Result {
     let normalized = path.replace('\\', "/");
     let candidate = Path::new(&normalized);
-    if candidate.is_absolute()
+    let escapes = candidate.is_absolute()
         || normalized.starts_with('/')
         || candidate
             .components()
-            .any(|part| matches!(part, Component::ParentDir))
-    {
-        return Err(Error::new("must stay inside the repository"));
+            .any(|part| matches!(part, Component::ParentDir));
+    let markdown = candidate.extension().is_some_and(|kind| kind == "md");
+    match (escapes, markdown) {
+        (true, _) => Err(Error::new("must stay inside the repository")),
+        (false, false) => Err(Error::new("must be a markdown document")),
+        (false, true) => Ok(()),
     }
-    if candidate.extension().is_none_or(|kind| kind != "md") {
-        return Err(Error::new("must be a markdown document"));
-    }
-    Ok(())
 }
 
 /// The version this qctl speaks. A verb has to refuse another one before it

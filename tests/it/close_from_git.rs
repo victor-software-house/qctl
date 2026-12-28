@@ -1,9 +1,6 @@
 //! `close-from-git` and `hook install`.
 
-use std::fs;
-use std::io::Write;
-use std::os::unix::fs::PermissionsExt;
-use std::process::Stdio;
+use std::{fs, io::Write, os::unix::fs::PermissionsExt, process::Stdio};
 
 use indoc::indoc;
 use qctl::ledger::load;

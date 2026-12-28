@@ -1,8 +1,6 @@
 //! Hidden `--usage-spec` and the served-task mount line.
 
-use std::collections::BTreeMap;
-use std::process::Command;
-use std::{env, iter};
+use std::{collections::BTreeMap, env, iter, process::Command};
 
 use ctl_core::catalog::CommandCatalog;
 use indoc::indoc;

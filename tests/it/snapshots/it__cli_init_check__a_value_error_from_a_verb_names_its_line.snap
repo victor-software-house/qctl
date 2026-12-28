@@ -1,0 +1,10 @@
+---
+source: tests/it/cli_init_check.rs
+---
+error[ctl.input.validate]: prefix: does not match pattern /^[A-Z][A-Z0-9]{1,7}$/
+  ╭▸ <DIR>/tasks.yaml:2:9
+  │
+2 │ prefix: q
+  │         ━ prefix: does not match pattern /^[A-Z][A-Z0-9]{1,7}$/
+  │
+  ╰ help: update the highlighted fields to satisfy the schema

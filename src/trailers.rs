@@ -1,10 +1,12 @@
 //! Commit trailers that close ids: `Closes PREFIX-NNN` and
 //! `Completes: PREFIX-NNN` in a commit body, read with `git log`.
 
-use std::ffi::{OsStr, OsString};
-use std::path::{Path, PathBuf};
-use std::process::{Command, Output};
-use std::sync::OnceLock;
+use std::{
+    ffi::{OsStr, OsString},
+    path::{Path, PathBuf},
+    process::{Command, Output},
+    sync::OnceLock,
+};
 
 use anyhow::{Context, Result, anyhow, bail, ensure};
 

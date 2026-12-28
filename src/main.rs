@@ -6,9 +6,13 @@ use anyhow::Result;
 use ctl_core::prelude::ExitCode;
 #[cfg(target_env = "musl")]
 use mimalloc::MiMalloc;
-use qctl::cli::{Cli, Command, HookCommand, app};
-use qctl::report::Report;
-use qctl::{check, edit, format, hooks, ledger, mutate, schema};
+use qctl::{
+    check,
+    cli::{Cli, Command, HookCommand, app},
+    edit, format, hooks, ledger, mutate,
+    report::Report,
+    schema,
+};
 
 #[cfg(target_env = "musl")]
 #[global_allocator]

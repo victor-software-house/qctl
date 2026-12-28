@@ -13,8 +13,10 @@
 //! Any change to what a verb writes changes it, and `cargo insta review` shows
 //! the snapshot's own before and after when the change is intended.
 
-use std::fs;
-use std::path::{Path, PathBuf};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
 
 use rstest::rstest;
 use similar::{ChangeTag, TextDiff};

@@ -1,0 +1,13 @@
+---
+source: tests/it/diagnostics.rs
+---
+error[ctl.input.validate]: <DIR>/tasks.yaml has 2 problems
+  ╭▸ <DIR>/tasks.yaml:2:9
+  │
+2 │ prefix: 123bad
+  │         ━━━━━━ prefix: does not match pattern /^[A-Z][A-Z0-9]{1,7}$/
+  ┆
+7 │     scope: ''
+  │            ── queue[0].scope: length is lower than 1
+  │
+  ╰ help: update the highlighted fields to satisfy the schema

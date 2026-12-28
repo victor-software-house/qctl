@@ -3,25 +3,29 @@
 
 pub(crate) mod stamp;
 
-use std::collections::HashSet;
-use std::path::Path;
-use std::{fs, io};
+use std::{collections::HashSet, fs, io, path::Path};
 
 use anyhow::{Context, Result, anyhow, bail, ensure};
 use ctl_core::input::Input;
 use indoc::formatdoc;
 
-use crate::cli::{
-    AddArgs, ArchiveArgs, CloseFromGitArgs, Disposition, IdArgs, InitArgs, LedgerArgs, ParkArgs,
-    PromoteArgs,
+use crate::{
+    cli::{
+        AddArgs, ArchiveArgs, CloseFromGitArgs, Disposition, IdArgs, InitArgs, LedgerArgs,
+        ParkArgs, PromoteArgs,
+    },
+    document::{Change, Document, must_still_parse},
+    format,
+    ledger::{
+        Ledger, load, next_id,
+        order::{self, Row},
+        resolve_path,
+    },
+    openspec::{self, Layout, Moved, Named},
+    report::{Destination, Report},
+    schema::{self, HorizonTask, ListLayout, QueuedTask, Style, VERSION},
+    trailers,
 };
-use crate::document::{Change, Document, must_still_parse};
-use crate::ledger::order::{self, Row};
-use crate::ledger::{Ledger, load, next_id, resolve_path};
-use crate::openspec::{self, Layout, Moved, Named};
-use crate::report::{Destination, Report};
-use crate::schema::{self, HorizonTask, ListLayout, QueuedTask, Style, VERSION};
-use crate::{format, trailers};
 
 /// `qctl init`: write an empty ledger for a prefix.
 ///
@@ -101,38 +105,55 @@ pub fn add(args: &AddArgs) -> Result<Report> {
 }
 
 fn add_queue(args: &AddArgs) -> Result<Report> {
+    let AddArgs {
+        ledger: ledger_args,
+        title,
+        scope,
+        outcome,
+        acceptance,
+        patch,
+        note,
+        blocked_by,
+        plan,
+        links,
+        after,
+        before,
+        horizon: _,
+        reason: _,
+        open: _,
+    } = args;
     ensure!(
-        !args.acceptance.is_empty(),
+        !acceptance.is_empty(),
         "add to the queue needs --acceptance"
     );
-    let path = resolve_path(&args.ledger);
+    let path = resolve_path(ledger_args);
     let ledger = load(&path)?;
-    one_line_notes(&ledger.style, &args.note)?;
-    let notes = stamp::notes(&args.note, stamp::now(stamp::zone(&path, &ledger)?))?;
-    require_plan(&path, args.plan.as_deref())?;
+    one_line_notes(&ledger.style, note)?;
+    let notes = stamp::notes(note, stamp::now(stamp::zone(&path, &ledger)?))?;
+    require_plan(&path, plan.as_deref())?;
     let id = next_id(&ledger)?;
     let row = QueuedTask {
         id: id.clone(),
-        title: args.title.clone(),
-        scope: args.scope.clone(),
-        outcome: args.outcome.clone(),
-        blocked_by: args.blocked_by.clone(),
-        acceptance: args.acceptance.clone(),
-        patch: args.patch.clone(),
-        plan: args.plan.clone(),
-        links: args.links.clone(),
+        title: title.clone(),
+        scope: scope.clone(),
+        outcome: outcome.clone(),
+        blocked_by: blocked_by.clone(),
+        acceptance: acceptance.clone(),
+        patch: patch.clone(),
+        plan: plan.clone(),
+        links: links.clone(),
         notes,
     };
 
     let mut ids: Vec<String> = ledger.queue.iter().map(|task| task.id.clone()).collect();
-    let insertion = insertion_index(&ids, args.before.as_deref(), args.after.as_deref())?;
+    let insertion = insertion_index(&ids, before.as_deref(), after.as_deref())?;
     if insertion == 0
         && !ids.is_empty()
         && let Some(active) = ledger.active.as_deref()
     {
         bail!(
             "add --before {before} would make {id} queue[0] while active is {active}",
-            before = args.before.as_deref().unwrap_or(active)
+            before = before.as_deref().unwrap_or(active)
         );
     }
     let mut ordered: Vec<Row<'_>> = ledger
@@ -147,7 +168,7 @@ fn add_queue(args: &AddArgs) -> Result<Report> {
         insertion,
         Row {
             id: &id,
-            blockers: &args.blocked_by,
+            blockers: blocked_by,
         },
     );
     order::validate(&ordered)?;
@@ -167,24 +188,41 @@ fn add_queue(args: &AddArgs) -> Result<Report> {
 }
 
 fn add_horizon(args: &AddArgs) -> Result<Report> {
-    let reason = args.reason.context("--horizon needs --reason")?;
-    let open = args.open.as_deref().context("--horizon needs --open")?;
-    let path = resolve_path(&args.ledger);
+    let AddArgs {
+        ledger: ledger_args,
+        title,
+        scope,
+        outcome,
+        acceptance: _,
+        patch,
+        note,
+        blocked_by: _,
+        plan,
+        links,
+        after: _,
+        before: _,
+        horizon: _,
+        reason,
+        open,
+    } = args;
+    let reason = reason.context("--horizon needs --reason")?;
+    let open = open.as_deref().context("--horizon needs --open")?;
+    let path = resolve_path(ledger_args);
     let ledger = load(&path)?;
-    one_line_notes(&ledger.style, &args.note)?;
-    let notes = stamp::notes(&args.note, stamp::now(stamp::zone(&path, &ledger)?))?;
-    require_plan(&path, args.plan.as_deref())?;
+    one_line_notes(&ledger.style, note)?;
+    let notes = stamp::notes(note, stamp::now(stamp::zone(&path, &ledger)?))?;
+    require_plan(&path, plan.as_deref())?;
     let id = next_id(&ledger)?;
     let row = HorizonTask {
         id: id.clone(),
-        title: args.title.clone(),
-        scope: args.scope.clone(),
-        outcome: args.outcome.clone(),
+        title: title.clone(),
+        scope: scope.clone(),
+        outcome: outcome.clone(),
         reason,
         open: open.to_owned(),
-        patch: args.patch.clone(),
-        plan: args.plan.clone(),
-        links: args.links.clone(),
+        patch: patch.clone(),
+        plan: plan.clone(),
+        links: links.clone(),
         notes,
     };
     let mut document = read(&path, &ledger.style)?;

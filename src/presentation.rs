@@ -5,8 +5,10 @@ use ctl_core::{
     Column, Document, Fields, Notice, NoticeLevel, Outcome, Present, Section, Table, Text,
 };
 
-use crate::report::{HookOutcome, Report, Task};
-use crate::schema::Ledger;
+use crate::{
+    report::{HookOutcome, Report, Task},
+    schema::Ledger,
+};
 
 impl Present for Report {
     fn present(&self) -> Document {
@@ -177,8 +179,7 @@ fn status(path: &str, ledger: &Ledger) -> Document {
         ])
         .stacked_below(80, 2);
         for task in &ledger.horizon {
-            let reason = task.reason.to_string();
-            horizon = horizon.row([task.id.as_str(), reason.as_str(), task.title.as_str()]);
+            horizon = horizon.row([task.id.as_str(), task.reason.as_str(), task.title.as_str()]);
         }
         document = document.section(Section::new("horizon", Document::new().table(horizon)));
     }

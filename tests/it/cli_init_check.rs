@@ -1,8 +1,8 @@
 //! Binary contract: `init`, `check`, and `style.timezone` validation.
 
 use indoc::indoc;
-use qctl::ledger::load;
-use qctl::schema;
+use insta::assert_snapshot;
+use qctl::{ledger::load, schema};
 use rstest::rstest;
 
 use crate::common::{self, LedgerDir, MINIMAL, qctl, stderr, stdout};
@@ -250,12 +250,9 @@ fn a_value_error_from_a_verb_names_its_line() {
     let dir = LedgerDir::empty();
     dir.write(&MINIMAL.replace("prefix: QCTL", "prefix: q"));
     let output = qctl(&["status", "-f", dir.path.to_str().unwrap()]);
-    assert!(!output.status.success());
-    assert!(
-        stderr(&output).contains("tasks.yaml:2:9: prefix:"),
-        "{}",
-        stderr(&output)
-    );
+    assert!(!output.status.success(), "expected invalid prefix failure");
+    let _guard = dir.snapshot_scope(None);
+    assert_snapshot!(stderr(&output));
 }
 
 #[test]
