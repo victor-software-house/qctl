@@ -173,15 +173,17 @@ impl GitRepo {
     }
 }
 
-/// The variables a caller's shell may set that change what qctl prints. Agent
-/// shells export `CLICOLOR_FORCE=1` and `FORCE_COLOR=3`, which colour piped
-/// output and break every content check.
-const CALLER_ENV: [&str; 5] = [
+/// The variables a caller's shell or CI runner may set that change what qctl
+/// prints. Agent shells export `CLICOLOR_FORCE=1` and `FORCE_COLOR=3`, which
+/// colour piped output, and GitHub Actions exports `GITHUB_ACTIONS=true`,
+/// which appends `::error::` workflow commands to stderr.
+const CALLER_ENV: [&str; 6] = [
     "CLICOLOR",
     "CLICOLOR_FORCE",
     "FORCE_COLOR",
     "NO_COLOR",
     "COLORTERM",
+    "GITHUB_ACTIONS",
 ];
 
 /// The qctl binary with none of [`CALLER_ENV`] and no `QCTL_*` variable,
