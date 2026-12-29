@@ -485,7 +485,7 @@ pub enum UnsetField {
 
 /// How a row left the queue.
 #[derive(Clone, Copy, Debug, EnumStr, ValueEnum)]
-#[bok(rename_all = "lowercase", copy)]
+#[bok(rename_all = "lowercase")]
 pub enum Disposition {
     /// The work is done.
     Completed,
