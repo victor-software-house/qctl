@@ -18,6 +18,7 @@ mod ledger_shape;
 mod mutations;
 mod notes;
 mod openspec;
+mod presentation;
 mod rows_archived;
 mod rows_horizon;
 mod rows_queued;

@@ -1,11 +1,12 @@
+//! Presentation coverage for report variants rendered through `ctl_core::doc!`.
+
 use ctl_core::{Block, Outcome, Present};
 use indoc::indoc;
-use rstest::rstest;
-
-use crate::{
+use qctl::{
     report::{HookOutcome, Report, Task},
     schema::{ArchivedTask, HorizonTask, QueuedTask, Reason},
 };
+use rstest::rstest;
 
 #[test]
 fn show_presents_queued_archived_and_horizon_rows() {
@@ -80,7 +81,7 @@ fn empty_close_reports_produce_empty_documents() {
         refused: Vec::new(),
         retry_push: false,
     };
-    assert!(from_git.present().blocks().is_empty());
+    assert_eq!(from_git.present().blocks(), []);
 
     let from_openspec = Report::ClosedFromOpenspec {
         path: "tasks.yaml".into(),
@@ -88,7 +89,7 @@ fn empty_close_reports_produce_empty_documents() {
         repointed: Vec::new(),
         left: Vec::new(),
     };
-    assert!(from_openspec.present().blocks().is_empty());
+    assert_eq!(from_openspec.present().blocks(), []);
 }
 
 #[rstest]
