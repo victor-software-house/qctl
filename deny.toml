@@ -42,14 +42,14 @@ deny = [
     { crate = "bon", reason = "use bok (builder feature, syn 3)" },
     { crate = "typed-builder", reason = "use bok (builder feature, syn 3)" },
     { crate = "derive_builder", reason = "use bok (builder feature, syn 3)" },
-    { crate = "strum", reason = "use bok (enum-str feature, syn 3)" },
-    { crate = "strum_macros", reason = "use bok (enum-str feature, syn 3)" },
     { crate = "getset", reason = "use bok (getter feature, syn 3)" },
     { crate = "derive-getters", reason = "use bok (getter feature, syn 3)" },
     { crate = "o2o", reason = "compose structs or use bok::Partial instead of shadow DTO mappers" },
     { crate = "structural-convert", reason = "compose structs or use bok::Partial instead of shadow DTO mappers" },
     { crate = "struct-mapper", reason = "compose structs or use bok::Partial instead of shadow DTO mappers" },
     { crate = "frunk", reason = "compose structs or use bok::Partial instead of shadow DTO mappers" },
+    { crate = "strum", wrappers = ["jsonschema"], reason = "dev-only jsonschema 0.49 transitively depends on strum; qctl uses bok" },
+    { crate = "strum_macros", wrappers = ["strum"], reason = "dev-only jsonschema 0.49 transitively depends on strum_macros via strum; qctl uses bok" },
 ]
 skip = [
     { crate = "syn@2", reason = "garde_derive 0.23.0, rstest_macros 0.28.0 and strum_macros 0.28.0, their latest releases, require syn 2" },

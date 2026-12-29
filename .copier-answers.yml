@@ -9,7 +9,16 @@ ci_runner: github-hosted
 clippy_disallowed_methods: []
 clippy_disallowed_types: []
 default_branch: main
-deny_bans: []
+deny_bans:
+-   crate: strum
+    reason: dev-only jsonschema 0.49 transitively depends on strum; qctl uses bok
+    wrappers:
+    - jsonschema
+-   crate: strum_macros
+    reason: dev-only jsonschema 0.49 transitively depends on strum_macros via strum;
+        qctl uses bok
+    wrappers:
+    - strum
 deny_ignore: []
 deny_licenses:
 -   license: MIT-0
