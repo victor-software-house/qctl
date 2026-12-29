@@ -1,5 +1,12 @@
 # Changelog
 
+## qctl [0.8.0-rc.10](https://github.com/victor-software-house/qctl/compare/v0.8.0-rc.9...v0.8.0-rc.10) - 2026-12-29
+
+- Upgrade `ctl-core` to `0.9.0-rc.19` ([#247](https://github.com/victor-software-house/qctl/pull/247)).
+- Upgrade `bok` to `0.0.5`, `ctl-core` to `0.9.0-rc.25`, and `templates` to `v0.0.265` ([#250](https://github.com/victor-software-house/qctl/pull/250)).
+- Upgrade `ctl-core` to `0.9.0-rc.16`, dropping `bon` and `darling` from the build graph ([#243](https://github.com/victor-software-house/qctl/pull/243)).
+- Upgrade `ctl-core` to `0.9.0-rc.24` with opt-in `diagnostics` enabled so invalid ledgers render underlined source excerpts in human mode and keep the typed `problems[]` JSON envelope in machine mode, and adopt `bok::EnumStr` ([#249](https://github.com/victor-software-house/qctl/pull/249)).
+
 ## qctl [0.8.0-rc.9](https://github.com/victor-software-house/qctl/compare/v0.8.0-rc.8...v0.8.0-rc.9) - 2026-12-24
 
 - Upgrade `ctl-core` to `0.9.0-rc.13`.
