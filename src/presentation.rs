@@ -354,3 +354,6 @@ fn hook(path: &str, outcome: HookOutcome, snippet: Option<&str>) -> Document {
         },
     }
 }
+
+#[cfg(test)]
+mod tests;
