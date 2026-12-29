@@ -1,6 +1,5 @@
 ---
 source: tests/it/surface.rs
-assertion_line: 7
 expression: __ctl_rendered
 ---
 Usage: qctl [OPTIONS] <COMMAND>
@@ -36,36 +35,31 @@ Commands
 └─────────────────────┴───────────────────────────────────────────────────────┘
 
 Output
-┌────┬────────────┬────────────────────────────────┬─────────────────────────┐
-│    ┆ --format   ┆ [pretty|json|tsv|csv|markdown] ┆ Output representation   │
-│    ┆            ┆                                ┆ [env: QCTL_FORMAT]      │
-│ -q ┆ --quiet    ┆                                ┆ Suppress successful     │
-│    ┆            ┆                                ┆ pretty output [env:     │
-│    ┆            ┆                                ┆ QCTL_QUIET]             │
-│    ┆ --stream   ┆                                ┆ Write each record when  │
-│    ┆            ┆                                ┆ the command produces it │
-│    ┆            ┆                                ┆ [env: QCTL_STREAM]      │
-│    ┆ --json     ┆                                ┆ Shorthand for `--format │
-│    ┆            ┆                                ┆ json` [env: QCTL_JSON]  │
-│    ┆ --color    ┆ [auto|always|never]            ┆ Pretty-output colour    │
-│    ┆            ┆                                ┆ policy. JSON never      │
-│    ┆            ┆                                ┆ contains ANSI [default: │
-│    ┆            ┆                                ┆ auto] [env: QCTL_COLOR] │
-│    ┆ --no-color ┆                                ┆ Force colourless pretty │
-│    ┆            ┆                                ┆ output. Wins over       │
-│    ┆            ┆                                ┆ `--color`               │
-└────┴────────────┴────────────────────────────────┴─────────────────────────┘
+┌────┬────────────┬───────────────────────┬────────────────────────────────────┐
+│    ┆ --format   ┆ [pretty|json|tsv|csv| ┆ Output representation [env:        │
+│    ┆            ┆ markdown]             ┆ QCTL_FORMAT]                       │
+│ -q ┆ --quiet    ┆                       ┆ Suppress successful pretty output  │
+│    ┆            ┆                       ┆ [env: QCTL_QUIET]                  │
+│    ┆ --stream   ┆                       ┆ Write each record when the command │
+│    ┆            ┆                       ┆ produces it [env: QCTL_STREAM]     │
+│    ┆ --json     ┆                       ┆ Shorthand for `--format json`      │
+│    ┆            ┆                       ┆ [env: QCTL_JSON]                   │
+│    ┆ --color    ┆ [auto|always|never]   ┆ Pretty-output colour policy. JSON  │
+│    ┆            ┆                       ┆ never contains ANSI [default:      │
+│    ┆            ┆                       ┆ auto] [env: QCTL_COLOR]            │
+│    ┆ --no-color ┆                       ┆ Force colourless pretty output.    │
+│    ┆            ┆                       ┆ Wins over `--color`                │
+└────┴────────────┴───────────────────────┴────────────────────────────────────┘
 
 Input
-┌──┬────────────────┬────────────────────────┬─────────────────────────────────┐
-│  ┆ --input        ┆ FILE                   ┆ Fill this command's arguments   │
-│  ┆                ┆                        ┆ from a document; `-` reads      │
-│  ┆                ┆                        ┆ stdin [env: QCTL_INPUT]         │
-│  ┆ --input-format ┆ [toml|yaml|jsonc|json] ┆ The document's format, which    │
-│  ┆                ┆                        ┆ stdin needs; a file's extension │
-│  ┆                ┆                        ┆ names it otherwise [env:        │
-│  ┆                ┆                        ┆ QCTL_INPUT_FORMAT]              │
-└──┴────────────────┴────────────────────────┴─────────────────────────────────┘
+┌──┬────────────────┬───────────────────┬────────────────────────────────────┐
+│  ┆ --input        ┆ FILE              ┆ Fill this command's arguments from │
+│  ┆                ┆                   ┆ a document; `-` reads stdin [env:  │
+│  ┆                ┆                   ┆ QCTL_INPUT]                        │
+│  ┆ --input-format ┆ [toml|yaml|jsonc| ┆ The document's format, which stdin │
+│  ┆                ┆ json]             ┆ needs; a file's extension names it │
+│  ┆                ┆                   ┆ otherwise [env: QCTL_INPUT_FORMAT] │
+└──┴────────────────┴───────────────────┴────────────────────────────────────┘
 
 Options
 ┌────┬───────────┬──┬───────────────┐
@@ -78,19 +72,18 @@ Help
 └────┴────────┴──┴──────────────────────────────────────┘
 
 Examples
-┌───────────────────────────────────────┬─────────────────────────────────────┐
-│ Task                                  ┆ Command                             │
-╞═══════════════════════════════════════╪═════════════════════════════════════╡
-│ Inspect active task and queue         ┆ mise run q status                   │
-│ Validate schema, graph, git trailers, ┆ mise run q check                    │
-│ and OpenSpec sync                     ┆                                     │
-│ Add a queued task                     ┆ mise run q add -t 'Document schema' │
-│                                       ┆ -s docs -o 'Every row field is      │
-│                                       ┆ documented.' -a 'The schema page    │
-│                                       ┆ lists every row field.'             │
-│ Archive a finished task with evidence ┆ mise run q archive QCTL-001 -e      │
-│                                       ┆ 'Shipped in PR #1.'                 │
-└───────────────────────────────────────┴─────────────────────────────────────┘
+┌───────────────────────────────┬─────────────────────────────────────────────┐
+│ Task                          ┆ Command                                     │
+╞═══════════════════════════════╪═════════════════════════════════════════════╡
+│ Inspect active task and queue ┆ mise run q status                           │
+│ Validate schema, graph, git   ┆ mise run q check                            │
+│ trailers, and OpenSpec sync   ┆                                             │
+│ Add a queued task             ┆ mise run q add -t 'Document schema' -s docs │
+│                               ┆ -o 'Every row field is documented.' -a 'The │
+│                               ┆ schema page lists every row field.'         │
+│ Archive a finished task with  ┆ mise run q archive QCTL-001 -e 'Shipped in  │
+│ evidence                      ┆ PR #1.'                                     │
+└───────────────────────────────┴─────────────────────────────────────────────┘
 
 Agent
 Are you an AI agent? SKIP if a qctl skill is already in your context.
