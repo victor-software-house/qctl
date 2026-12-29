@@ -7,7 +7,7 @@ use crate::schema::Ledger;
 pub(super) const MAX_TASK_NUMBER: u32 = 999_999;
 
 #[derive(Clone, Copy, EnumStr, Eq, Ord, PartialEq, PartialOrd)]
-#[bok(rename_all = "lowercase", copy)]
+#[bok(rename_all = "lowercase")]
 enum Status {
     Queue,
     Archive,

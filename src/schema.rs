@@ -524,7 +524,7 @@ pub enum Disposition {
 #[derive(
     Debug, Clone, Copy, EnumStr, PartialEq, Eq, Serialize, Deserialize, schemars::JsonSchema,
 )]
-#[bok(rename_all = "lowercase", copy)]
+#[bok(rename_all = "lowercase")]
 #[serde(rename_all = "lowercase")]
 pub enum Reason {
     /// Facts are missing.
