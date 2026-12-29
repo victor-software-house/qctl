@@ -1,9 +1,7 @@
 //! Each report as a ctl-core document, which ctl-core renders as pretty text.
 //! `--format json` serializes the report itself. Nothing here prints.
 
-use ctl_core::{
-    Column, Document, Fields, Notice, NoticeLevel, Outcome, Present, Section, Table, Text,
-};
+use ctl_core::{Column, Document, Outcome, Present, Table, doc};
 
 use crate::{
     report::{HookOutcome, Report, Task},
@@ -21,22 +19,12 @@ impl Present for Report {
                 id,
                 path: _,
                 destination: _,
-            } => Document::new().paragraph(Text::new().id(id)),
-            Self::Started { id, path: _ } => {
-                Document::new().paragraph(Text::new().success("active").text("  ").id(id))
-            }
-            Self::Archived { id, path: _ } => {
-                Document::new().paragraph(Text::new().success("archived").text("  ").id(id))
-            }
-            Self::Parked { id, path: _ } => {
-                Document::new().paragraph(Text::new().success("parked").text("  ").id(id))
-            }
-            Self::Edited { id, path: _ } => {
-                Document::new().paragraph(Text::new().success("edited").text("  ").id(id))
-            }
-            Self::Promoted { id, path: _ } => {
-                Document::new().paragraph(Text::new().success("queued").text("  ").id(id))
-            }
+            } => doc! { p { id(id) } },
+            Self::Started { id, path: _ } => doc! { p { success("active") "  " id(id) } },
+            Self::Archived { id, path: _ } => doc! { p { success("archived") "  " id(id) } },
+            Self::Parked { id, path: _ } => doc! { p { success("parked") "  " id(id) } },
+            Self::Edited { id, path: _ } => doc! { p { success("edited") "  " id(id) } },
+            Self::Promoted { id, path: _ } => doc! { p { success("queued") "  " id(id) } },
             Self::ClosedFromGit {
                 path,
                 archived,
@@ -144,12 +132,6 @@ impl Present for Report {
 
 fn status(path: &str, ledger: &Ledger) -> Document {
     let active = ledger.active.as_deref().unwrap_or("none");
-    let mut document = Document::new().fields(
-        Fields::new()
-            .row("ledger", path)
-            .row("active", Text::new().id(active)),
-    );
-
     let mut queue = Table::new([
         Column::text("priority"),
         Column::id("id"),
@@ -164,94 +146,97 @@ fn status(path: &str, ledger: &Ledger) -> Document {
         };
         queue = queue.row([priority.as_str(), task.id.as_str(), task.title.as_str()]);
     }
-    let queue_body = if queue.is_empty() {
-        Document::new().paragraph(Text::new().muted("empty"))
-    } else {
-        Document::new().table(queue)
-    };
-    document = document.section(Section::new("queue", queue_body));
-
-    if !ledger.horizon.is_empty() {
-        let mut horizon = Table::new([
+    let horizon = (!ledger.horizon.is_empty()).then(|| {
+        let mut table = Table::new([
             Column::id("id"),
             Column::text("reason"),
             Column::text("title"),
         ])
         .stacked_below(80, 2);
         for task in &ledger.horizon {
-            horizon = horizon.row([task.id.as_str(), task.reason.as_str(), task.title.as_str()]);
+            table = table.row([task.id.as_str(), task.reason.as_str(), task.title.as_str()]);
         }
-        document = document.section(Section::new("horizon", Document::new().table(horizon)));
+        table
+    });
+
+    doc! {
+        fields {
+            "ledger" => path,
+            "active" => { id(active) },
+        }
+        section("queue") {
+            @if (queue.is_empty()) {
+                p { muted("empty") }
+            } else {
+                (queue)
+            }
+        }
+        @if let Some(horizon) = horizon {
+            section("horizon") {
+                (horizon)
+            }
+        }
     }
-    document
 }
 
 fn check(path: &str, problems: &[String]) -> Document {
     if problems.is_empty() {
-        return Document::new().notice(Notice::new(
-            NoticeLevel::Success,
-            Text::new().success("ok").text("  ").code(path),
-        ));
+        return doc! {
+            notice(success) { success("ok") "  " code(path) }
+        };
     }
 
-    let mut table = Table::new(["problem"]);
-    for problem in problems {
-        table = table.row([problem.as_str()]);
+    let count = problems.len();
+    doc! {
+        section("problems") {
+            table {
+                head { "problem" }
+                @for problem in problems {
+                    row { problem.as_str() }
+                }
+            }
+        }
+        notice(error) { #(count) " problem(s) in " #(path) }
     }
-    Document::new()
-        .section(Section::new("problems", Document::new().table(table)))
-        .notice(Notice::new(
-            NoticeLevel::Error,
-            format!("{} problem(s) in {path}", problems.len()),
-        ))
 }
 
 fn show(task: &Task) -> Document {
     match task {
-        Task::Queued { task } => {
-            let mut fields = Fields::new()
-                .row("scope", task.scope.as_str())
-                .row("outcome", task.outcome.as_str());
-            if let Some(patch) = &task.patch {
-                fields = fields.row("patch", patch.as_str());
+        Task::Queued { task } => doc! {
+            h { id(&task.id) "  " (task.title.as_str()) }
+            fields {
+                "scope" => task.scope.as_str(),
+                "outcome" => task.outcome.as_str(),
+                @if let Some(patch) = &task.patch {
+                    "patch" => patch.as_str(),
+                }
             }
-            Document::new()
-                .heading(Text::new().id(&task.id).text("  ").text(&task.title))
-                .fields(fields)
-        }
+        },
         Task::Archived { task } => {
             let completed = task.completed.replacen('T', " ", 1);
-            let mut document = Document::new().heading(
-                Text::new()
-                    .id(&task.id)
-                    .text("  ")
-                    .text(&task.title)
-                    .muted(format!("  (archived {completed})")),
-            );
-            if !task.notes.is_empty() {
-                document = document.fields(Fields::new().row("notes", task.notes.join(" · ")));
+            let notes = (!task.notes.is_empty()).then(|| task.notes.join(" · "));
+            doc! {
+                h { id(&task.id) "  " (task.title.as_str()) muted { "  (archived " #(completed) ")" } }
+                @if let Some(notes) = notes {
+                    fields {
+                        "notes" => notes,
+                    }
+                }
             }
-            document
         }
-        Task::Horizon { task } => Document::new()
-            .heading(
-                Text::new()
-                    .id(&task.id)
-                    .text("  ")
-                    .text(&task.title)
-                    .muted(format!("  (horizon {})", task.reason)),
-            )
-            .fields(
-                Fields::new()
-                    .row("scope", task.scope.as_str())
-                    .row("outcome", task.outcome.as_str())
-                    .row("open", task.open.as_str()),
-            ),
+        Task::Horizon { task } => doc! {
+            h { id(&task.id) "  " (task.title.as_str()) muted { "  (horizon " #(task.reason) ")" } }
+            fields {
+                "scope" => task.scope.as_str(),
+                "outcome" => task.outcome.as_str(),
+                "open" => task.open.as_str(),
+            }
+        },
     }
 }
 
 fn wrote(path: &str) -> Document {
-    Document::new().paragraph(Text::new().success("wrote").text(" ").code(path))
+    doc! { p { success("wrote") " " code(path) } }
 }
 
 #[derive(Clone, Copy, Eq, PartialEq)]
@@ -269,29 +254,29 @@ fn closed_from_git(
     if archived.is_empty() && refused.is_empty() {
         return Document::new();
     }
-    let mut document = Document::new().fields(Fields::new().row("ledger", path));
-    if !archived.is_empty() {
-        let mut table = Table::new([Column::id("archived")]);
-        for id in archived {
-            table = table.row([id.as_str()]);
+    doc! {
+        fields {
+            "ledger" => path,
         }
-        document = document.table(table);
+        @if (!archived.is_empty()) {
+            table {
+                head { id("archived") }
+                @for entry in archived {
+                    row { entry.as_str() }
+                }
+            }
+        }
+        @for entry in refused {
+            notice(warning) {
+                id(entry) " stays queued: its OpenSpec change is still open; see qctl check"
+            }
+        }
+        @if (push_action == PushAction::Retry) {
+            notice(error) {
+                "commit the updated ledger and push again; the hook does not amend"
+            }
+        }
     }
-    for id in refused {
-        document = document.notice(Notice::new(
-            NoticeLevel::Warning,
-            Text::new()
-                .id(id)
-                .text(" stays queued: its OpenSpec change is still open; see qctl check"),
-        ));
-    }
-    if push_action == PushAction::Retry {
-        document = document.notice(Notice::new(
-            NoticeLevel::Error,
-            "commit the updated ledger and push again; the hook does not amend",
-        ));
-    }
-    document
 }
 
 fn closed_from_openspec(
@@ -303,19 +288,23 @@ fn closed_from_openspec(
     if archived.is_empty() && repointed.is_empty() && left.is_empty() {
         return Document::new();
     }
-    let mut table = Table::new([Column::id("id"), Column::text("result")]);
-    for id in archived {
-        table = table.row([id.as_str(), "archived, plan repointed"]);
+    doc! {
+        fields {
+            "ledger" => path,
+        }
+        table {
+            head { id("id"), "result" }
+            @for entry in archived {
+                row { entry.as_str(), "archived, plan repointed" }
+            }
+            @for entry in repointed {
+                row { entry.as_str(), "plan repointed" }
+            }
+            @for entry in left {
+                row { entry.as_str(), "left for the operator" }
+            }
+        }
     }
-    for id in repointed {
-        table = table.row([id.as_str(), "plan repointed"]);
-    }
-    for id in left {
-        table = table.row([id.as_str(), "left for the operator"]);
-    }
-    Document::new()
-        .fields(Fields::new().row("ledger", path))
-        .table(table)
 }
 
 #[derive(Clone, Copy)]
@@ -327,49 +316,41 @@ enum FormatPresentation<'a> {
 
 fn formatted(path: &str, outcome: FormatPresentation<'_>) -> Document {
     match outcome {
-        FormatPresentation::Unchanged => Document::new().notice(Notice::new(
-            NoticeLevel::Success,
-            Text::new().success("ok").text("  ").code(path),
-        )),
+        FormatPresentation::Unchanged => doc! {
+            notice(success) { success("ok") "  " code(path) }
+        },
         FormatPresentation::Written => wrote(path),
-        FormatPresentation::CheckFailed(differences) => {
-            let mut table = Table::new(["difference"]);
-            for difference in differences {
-                table = table.row([difference.as_str()]);
+        FormatPresentation::CheckFailed(differences) => doc! {
+            table {
+                head { "difference" }
+                @for difference in differences {
+                    row { difference.as_str() }
+                }
             }
-            Document::new().table(table).notice(Notice::new(
-                NoticeLevel::Error,
-                format!("{path} is not in its declared style"),
-            ))
-        }
+            notice(error) { #(path) " is not in its declared style" }
+        },
     }
 }
 
 fn hook(path: &str, outcome: HookOutcome, snippet: Option<&str>) -> Document {
     match outcome {
-        HookOutcome::AlreadyConfigured => Document::new().paragraph(
-            Text::new()
-                .success("lefthook already runs close-from-git")
-                .text(" (")
-                .code(path)
-                .text(")"),
-        ),
+        HookOutcome::AlreadyConfigured => doc! {
+            p { success("lefthook already runs close-from-git") " (" code(path) ")" }
+        },
         HookOutcome::Installed => wrote(path),
-        HookOutcome::NeedsConfiguration | HookOutcome::ForceNotApplicable => {
-            let mut document = Document::new();
-            if let Some(snippet) = snippet {
-                document = document.verbatim(snippet);
+        HookOutcome::NeedsConfiguration | HookOutcome::ForceNotApplicable => doc! {
+            @if let Some(snippet) = snippet {
+                verbatim { snippet }
             }
-            let message = if outcome == HookOutcome::ForceNotApplicable {
-                format!(
-                    "--force does not apply when {path} exists; qctl does not edit Lefthook config; hook not installed"
-                )
+            @if (outcome == HookOutcome::ForceNotApplicable) {
+                notice(error) {
+                    "--force does not apply when " #(path) " exists; qctl does not edit Lefthook config; hook not installed"
+                }
             } else {
-                format!(
-                    "add the command under pre-push.commands in {path}; qctl does not edit Lefthook config; hook not installed"
-                )
-            };
-            document.notice(Notice::new(NoticeLevel::Error, message))
-        }
+                notice(error) {
+                    "add the command under pre-push.commands in " #(path) "; qctl does not edit Lefthook config; hook not installed"
+                }
+            }
+        },
     }
 }
