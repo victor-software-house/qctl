@@ -1,5 +1,9 @@
 # Changelog
 
+## qctl [0.8.0-rc.11](https://github.com/victor-software-house/qctl/compare/v0.8.0-rc.10...v0.8.0-rc.11) - 2026-12-30
+
+- Upgrade `ctl-core` to `0.9.0-rc.31` so `qctl skill` omits the duplicated description paragraph below the top-level heading ([#253](https://github.com/victor-software-house/qctl/pull/253)).
+
 ## qctl [0.8.0-rc.10](https://github.com/victor-software-house/qctl/compare/v0.8.0-rc.9...v0.8.0-rc.10) - 2026-12-29
 
 - Upgrade `ctl-core` to `0.9.0-rc.19` ([#247](https://github.com/victor-software-house/qctl/pull/247)).
