@@ -28,7 +28,7 @@ jobs:
       pull-requests: write # the Version PR without the App
       id-token: write # crates.io trusted publishing
       attestations: write # attest the tarballs signed into the packslip
-    uses: victor-software-house/verctl/.github/workflows/release.yml@45f0b31cf0d1f79a0df78039c4fef284131f2c27 # v0.10.0-rc.13
+    uses: victor-software-house/verctl/.github/workflows/release.yml@83bc5f3f237b91ea5e458d3410c5a2b853e41729 # v0.10.0-rc.25
     with:
       mise-version: 2026.12.20
       mise-env: ci,release
