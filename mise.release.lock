@@ -3,44 +3,44 @@
 lockfile_version = 5
 
 [[tools.packslip]]
-version = "1.11.6"
+version = "1.13.0"
 backend = "packslip:packslip.dev"
-specifiers = ["1.11.6"]
+specifiers = ["1.13.0"]
 
 [tools.packslip."platforms.linux-arm64"]
-checksum = "sha256:4b13f48f6ec4a019ef27edf7950e9b3fb64d6ec8f318ad948765d524084d17c9"
-url = "https://packslip.dev/v1.11.6/packslip-v1.11.6-linux-arm64.tar.xz"
+checksum = "sha256:75b3b5704f42b88a6b311e5e425c001b2baa2685f0d21f82e7c688d96b0110ad"
+url = "https://packslip.dev/v1.13.0/packslip-v1.13.0-linux-arm64.tar.xz"
 signer = "sigstore-oidc:https://github.com/jdx/packslip/.github/workflows/release.yml"
 
 [tools.packslip."platforms.linux-x64"]
-checksum = "sha256:cdbbb4469518f27188e352d36a590f61368a864b7e7a65b502801bbaf13f532c"
-url = "https://packslip.dev/v1.11.6/packslip-v1.11.6-linux-x64.tar.xz"
+checksum = "sha256:5a43e20839192ceae8bcf34d07df9a29b9977c575b99513a2a02f2c085b8cf00"
+url = "https://packslip.dev/v1.13.0/packslip-v1.13.0-linux-x64.tar.xz"
 signer = "sigstore-oidc:https://github.com/jdx/packslip/.github/workflows/release.yml"
 
 [tools.packslip."platforms.macos-arm64"]
-checksum = "sha256:ef09eff1ac9c26bd82f18233dd26e40d3a5aed4e9886f451bc178919e3b10953"
-url = "https://packslip.dev/v1.11.6/packslip-v1.11.6-darwin-arm64.tar.xz"
+checksum = "sha256:df579cbed7674a71f3adb2b7dca6b76412af177c37bb12c01c31a01cda522963"
+url = "https://packslip.dev/v1.13.0/packslip-v1.13.0-darwin-arm64.tar.xz"
 signer = "sigstore-oidc:https://github.com/jdx/packslip/.github/workflows/release.yml"
 
 [[tools."packslip:victor-software-house/verctl"]]
-version = "0.10.0-rc.13"
+version = "0.10.0-rc.25"
 backend = "packslip:victor-software-house/verctl"
-specifiers = ["0.10.0-rc.13"]
+specifiers = ["0.10.0-rc.25"]
 
 [tools."packslip:victor-software-house/verctl"."platforms.linux-arm64"]
-checksum = "sha256:6806614b0d077c7b69f45fcbe2d402ff20255225b371414f0e42b873d84c8232"
-url = "https://github.com/victor-software-house/verctl/releases/download/v0.10.0-rc.13/ver_0.10.0-rc.13_linux_arm64.tar.gz"
+checksum = "sha256:17f8a3643b9edb932bcd3db1639bd69594c6caf87a0ad4f208cef798693d402d"
+url = "https://github.com/victor-software-house/verctl/releases/download/v0.10.0-rc.25/ver_0.10.0-rc.25_linux_arm64.tar.gz"
 signer = "sigstore-oidc:https://github.com/victor-software-house/verctl/.github/workflows/release.yml"
 repository_ids = { repository = "1336420517" }
 
 [tools."packslip:victor-software-house/verctl"."platforms.linux-x64"]
-checksum = "sha256:47c70dcddaff51800efe14a17a1dc8b7fe6a9e559bd8a6094d065baeac82bca4"
-url = "https://github.com/victor-software-house/verctl/releases/download/v0.10.0-rc.13/ver_0.10.0-rc.13_linux_x64.tar.gz"
+checksum = "sha256:764be2586b7d5d1290f237dda6210b911ed0494dd7d96232116bedc6cdf8421c"
+url = "https://github.com/victor-software-house/verctl/releases/download/v0.10.0-rc.25/ver_0.10.0-rc.25_linux_x64.tar.gz"
 signer = "sigstore-oidc:https://github.com/victor-software-house/verctl/.github/workflows/release.yml"
 repository_ids = { repository = "1336420517" }
 
 [tools."packslip:victor-software-house/verctl"."platforms.macos-arm64"]
-checksum = "sha256:ed6a673b592c91781db64061174165f225c2a4cbf840ce713aaf9b5ee60a47cd"
-url = "https://github.com/victor-software-house/verctl/releases/download/v0.10.0-rc.13/ver_0.10.0-rc.13_macos_arm64.tar.gz"
+checksum = "sha256:eba1277b1ff510ef0a634e1df6d6b14de3269c361cae8221c67842eeb851b1ff"
+url = "https://github.com/victor-software-house/verctl/releases/download/v0.10.0-rc.25/ver_0.10.0-rc.25_macos_arm64.tar.gz"
 signer = "sigstore-oidc:https://github.com/victor-software-house/verctl/.github/workflows/release.yml"
 repository_ids = { repository = "1336420517" }
